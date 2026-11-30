@@ -5,8 +5,7 @@ const requiredVariables = [
     'MYSQLHOST',
     'MYSQLUSER',
     'MYSQLPASSWORD',
-    'MYSQLDATABASE',
-    'JWT_SECRET'
+    'MYSQLDATABASE'
 ];
 
 function validateEnvironment() {
@@ -15,20 +14,15 @@ function validateEnvironment() {
     );
 
     if (missingVariables.length > 0) {
-        console.error(
-            'Missing required environment variables:',
-            missingVariables.join(', ')
+        throw new Error(
+            `Missing required environment variables: ${missingVariables.join(', ')}`
         );
-
-        process.exit(1);
     }
 
-    if (process.env.JWT_SECRET.length < 32) {
-        console.error(
-            'JWT_SECRET must contain at least 32 characters.'
-        );
+    const port = Number(process.env.MYSQLPORT || 3306);
 
-        process.exit(1);
+    if (!Number.isInteger(port) || port < 1 || port > 65535) {
+        throw new Error('MYSQLPORT must be a valid port number.');
     }
 
     console.log('Environment configuration validated.');

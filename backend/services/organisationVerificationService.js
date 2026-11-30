@@ -1,14 +1,14 @@
 
 const db = require('../config/db');
 
-async function submitDocument({
-    publisherProfileId,
+async function submitVerification({
+    organisationId,
     userId,
-    documentType,
-    documentUrl
+    documentUrl,
+    documentType
 }) {
-    if (!publisherProfileId || !userId || !documentType || !documentUrl) {
-        throw new Error('Publisher profile, user, document type and document URL are required.');
+    if (!organisationId || !userId || !documentUrl || !documentType) {
+        throw new Error('Organisation, user, document URL and document type are required.');
     }
 
     const connection = await db.getConnection();
@@ -16,50 +16,52 @@ async function submitDocument({
     try {
         await connection.beginTransaction();
 
-        const [profiles] = await connection.query(
-            `SELECT publisher_profile_id, verification_status
-             FROM publisher_profiles
-             WHERE publisher_profile_id = ?
+        const [membership] = await connection.query(
+            `SELECT organisation_member_id
+             FROM organisation_members
+             WHERE organisation_id = ?
                AND user_id = ?
+               AND member_role IN ('owner', 'admin')
+               AND membership_status = 'active'
              LIMIT 1
              FOR UPDATE`,
-            [publisherProfileId, userId]
+            [organisationId, userId]
         );
 
-        if (!profiles.length) {
-            throw new Error('Publisher profile not found or access denied.');
+        if (!membership.length) {
+            throw new Error('You are not authorised to submit verification for this organisation.');
         }
 
         const [result] = await connection.query(
-            `INSERT INTO publisher_documents
+            `INSERT INTO organisation_verifications
                 (
-                    publisher_profile_id,
-                    document_type,
+                    organisation_id,
                     document_url,
-                    verification_status,
-                    uploaded_at
+                    document_type,
+                    review_status,
+                    submitted_at
                 )
              VALUES (?, ?, ?, 'pending', NOW())`,
             [
-                publisherProfileId,
-                String(documentType).trim(),
-                String(documentUrl).trim()
+                organisationId,
+                String(documentUrl).trim(),
+                String(documentType).trim()
             ]
         );
 
         await connection.query(
-            `UPDATE publisher_profiles
+            `UPDATE organisations
              SET verification_status = 'pending'
-             WHERE publisher_profile_id = ?`,
-            [publisherProfileId]
+             WHERE organisation_id = ?`,
+            [organisationId]
         );
 
         await connection.commit();
 
         return {
-            documentId: result.insertId,
-            publisherProfileId,
-            verificationStatus: 'pending'
+            verificationId: result.insertId,
+            organisationId,
+            reviewStatus: 'pending'
         };
 
     } catch (error) {
@@ -71,38 +73,33 @@ async function submitDocument({
     }
 }
 
-async function getPublisherDocuments(publisherProfileId, userId) {
-    const [profiles] = await db.query(
-        `SELECT publisher_profile_id
-         FROM publisher_profiles
-         WHERE publisher_profile_id = ?
+async function getVerificationHistory(organisationId, userId) {
+    const [membership] = await db.query(
+        `SELECT organisation_member_id
+         FROM organisation_members
+         WHERE organisation_id = ?
            AND user_id = ?
+           AND membership_status = 'active'
          LIMIT 1`,
-        [publisherProfileId, userId]
+        [organisationId, userId]
     );
 
-    if (!profiles.length) {
-        throw new Error('Publisher profile not found or access denied.');
+    if (!membership.length) {
+        throw new Error('You do not have access to this organisation.');
     }
 
     const [rows] = await db.query(
-        `SELECT
-            document_id,
-            publisher_profile_id,
-            document_type,
-            document_url,
-            verification_status,
-            uploaded_at
-         FROM publisher_documents
-         WHERE publisher_profile_id = ?
-         ORDER BY uploaded_at DESC`,
-        [publisherProfileId]
+        `SELECT *
+         FROM organisation_verifications
+         WHERE organisation_id = ?
+         ORDER BY submitted_at DESC`,
+        [organisationId]
     );
 
     return rows;
 }
 
-async function getPendingDocuments({
+async function getPendingVerifications({
     limit = 20,
     offset = 0
 } = {}) {
@@ -111,19 +108,16 @@ async function getPendingDocuments({
 
     const [rows] = await db.query(
         `SELECT
-            pd.*,
-            pp.user_id,
-            pp.display_name,
-            pp.publisher_type,
-            pp.verification_status AS profile_verification_status,
-            u.full_name,
-            u.email
-         FROM publisher_documents pd
-         INNER JOIN publisher_profiles pp
-            ON pp.publisher_profile_id = pd.publisher_profile_id
-         INNER JOIN users u ON u.user_id = pp.user_id
-         WHERE pd.verification_status = 'pending'
-         ORDER BY pd.uploaded_at ASC
+            ov.*,
+            o.organisation_name,
+            o.organisation_type,
+            o.email,
+            o.phone
+         FROM organisation_verifications ov
+         INNER JOIN organisations o
+            ON o.organisation_id = ov.organisation_id
+         WHERE ov.review_status = 'pending'
+         ORDER BY ov.submitted_at ASC
          LIMIT ? OFFSET ?`,
         [safeLimit, safeOffset]
     );
@@ -131,13 +125,14 @@ async function getPendingDocuments({
     return rows;
 }
 
-async function reviewDocument({
-    documentId,
+async function reviewVerification({
+    verificationId,
     reviewerId,
-    verificationStatus
+    reviewStatus,
+    reviewNotes = null
 }) {
-    if (!['approved', 'rejected'].includes(verificationStatus)) {
-        throw new Error('Document verification status must be approved or rejected.');
+    if (!['approved', 'rejected'].includes(reviewStatus)) {
+        throw new Error('Review status must be approved or rejected.');
     }
 
     const connection = await db.getConnection();
@@ -145,74 +140,63 @@ async function reviewDocument({
     try {
         await connection.beginTransaction();
 
-        const [documents] = await connection.query(
+        const [records] = await connection.query(
             `SELECT
-                document_id,
-                publisher_profile_id,
-                verification_status
-             FROM publisher_documents
-             WHERE document_id = ?
+                verification_id,
+                organisation_id,
+                review_status
+             FROM organisation_verifications
+             WHERE verification_id = ?
              LIMIT 1
              FOR UPDATE`,
-            [documentId]
+            [verificationId]
         );
 
-        if (!documents.length) {
-            throw new Error('Publisher document not found.');
+        if (!records.length) {
+            throw new Error('Verification record not found.');
         }
 
-        const document = documents[0];
-
-        if (document.verification_status !== 'pending') {
-            throw new Error('This document has already been reviewed.');
+        if (records[0].review_status !== 'pending') {
+            throw new Error('This verification has already been reviewed.');
         }
+
+        const organisationId = records[0].organisation_id;
 
         await connection.query(
-            `UPDATE publisher_documents
-             SET verification_status = ?
-             WHERE document_id = ?`,
-            [verificationStatus, documentId]
+            `UPDATE organisation_verifications
+             SET review_status = ?,
+                 reviewed_by = ?,
+                 reviewed_at = NOW(),
+                 review_notes = ?
+             WHERE verification_id = ?`,
+            [
+                reviewStatus,
+                reviewerId,
+                reviewNotes,
+                verificationId
+            ]
         );
 
-        const [counts] = await connection.query(
-            `SELECT
-                COUNT(*) AS total_documents,
-                SUM(verification_status = 'pending') AS pending_count,
-                SUM(verification_status = 'rejected') AS rejected_count,
-                SUM(verification_status = 'approved') AS approved_count
-             FROM publisher_documents
-             WHERE publisher_profile_id = ?`,
-            [document.publisher_profile_id]
-        );
-
-        const total = Number(counts[0].total_documents || 0);
-        const pending = Number(counts[0].pending_count || 0);
-        const rejected = Number(counts[0].rejected_count || 0);
-        const approved = Number(counts[0].approved_count || 0);
-
-        let profileStatus = 'pending';
-
-        if (rejected > 0) {
-            profileStatus = 'rejected';
-        } else if (total > 0 && pending === 0 && approved === total) {
-            // The publisher profile ENUM uses "verified", not "approved".
-            profileStatus = 'verified';
-        }
+        // The review table uses "approved"; the organisation table
+        // uses "verified". These ENUMs intentionally differ.
+        const organisationStatus = reviewStatus === 'approved'
+            ? 'verified'
+            : 'rejected';
 
         await connection.query(
-            `UPDATE publisher_profiles
+            `UPDATE organisations
              SET verification_status = ?
-             WHERE publisher_profile_id = ?`,
-            [profileStatus, document.publisher_profile_id]
+             WHERE organisation_id = ?`,
+            [organisationStatus, organisationId]
         );
 
         await connection.commit();
 
         return {
             success: true,
-            documentId,
-            documentVerificationStatus: verificationStatus,
-            publisherVerificationStatus: profileStatus
+            verificationId,
+            reviewStatus,
+            organisationVerificationStatus: organisationStatus
         };
 
     } catch (error) {
@@ -225,8 +209,8 @@ async function reviewDocument({
 }
 
 module.exports = {
-    submitDocument,
-    getPublisherDocuments,
-    getPendingDocuments,
-    reviewDocument
+    submitVerification,
+    getVerificationHistory,
+    getPendingVerifications,
+    reviewVerification
 };

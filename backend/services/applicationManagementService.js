@@ -5,10 +5,12 @@ const ALLOWED_STATUSES = [
     'submitted',
     'under_review',
     'shortlisted',
-    'accepted',
-    'rejected',
+    'successful',
+    'unsuccessful',
     'withdrawn'
 ];
+
+const FINAL_STATUSES = ['successful', 'unsuccessful', 'withdrawn'];
 
 async function verifyOpportunityOwnership(opportunityId, publisherUserId) {
     const [rows] = await db.query(
@@ -112,16 +114,16 @@ async function updateApplicationStatus({
         const application = rows[0];
         const previousStatus = application.application_status;
 
-        if (previousStatus === 'withdrawn') {
-            throw new Error('A withdrawn application cannot be changed.');
-        }
-
-        if (previousStatus === 'accepted' || previousStatus === 'rejected') {
-            throw new Error('This application has already received a final decision.');
+        if (FINAL_STATUSES.includes(previousStatus)) {
+            throw new Error('This application has already reached a final status.');
         }
 
         if (previousStatus === newStatus) {
             throw new Error('The application already has this status.');
+        }
+
+        if (newStatus === 'withdrawn') {
+            throw new Error('Only the applicant can withdraw an application.');
         }
 
         await connection.query(
@@ -170,7 +172,7 @@ async function updateApplicationStatus({
     }
 }
 
-async function getApplicationStatusHistory(applicationId, publisherUserId) {
+async function getApplicationStatusHistory(applicationId, requesterUserId) {
     const [permission] = await db.query(
         `SELECT a.application_id
          FROM applications a
@@ -182,7 +184,7 @@ async function getApplicationStatusHistory(applicationId, publisherUserId) {
                 OR a.applicant_user_id = ?
            )
          LIMIT 1`,
-        [applicationId, publisherUserId, publisherUserId]
+        [applicationId, requesterUserId, requesterUserId]
     );
 
     if (!permission.length) {
@@ -207,13 +209,13 @@ async function addApplicationNote({
     applicationId,
     authorUserId,
     noteText,
-    visibility = 'private'
+    visibility = 'internal'
 }) {
     if (!noteText || !String(noteText).trim()) {
         throw new Error('Note content is required.');
     }
 
-    if (!['private', 'shared'].includes(visibility)) {
+    if (!['internal', 'applicant_visible'].includes(visibility)) {
         throw new Error('Invalid note visibility.');
     }
 
@@ -246,8 +248,8 @@ async function addApplicationNote({
         throw new Error('You do not have permission to add a note to this application.');
     }
 
-    if (isApplicant && visibility === 'private') {
-        throw new Error('Applicants cannot create private publisher notes.');
+    if (isApplicant && visibility !== 'applicant_visible') {
+        throw new Error('Applicants may only create applicant-visible notes.');
     }
 
     const [result] = await db.query(
@@ -263,7 +265,7 @@ async function addApplicationNote({
         [
             applicationId,
             authorUserId,
-            noteText.trim(),
+            String(noteText).trim(),
             visibility
         ]
     );
@@ -306,7 +308,7 @@ async function getApplicationNotes(applicationId, requesterUserId) {
 
     const visibilityCondition = isPublisher
         ? ''
-        : "AND an.visibility = 'shared'";
+        : "AND an.visibility = 'applicant_visible'";
 
     const [rows] = await db.query(
         `SELECT
@@ -332,8 +334,8 @@ async function getApplicationStatistics(opportunityId, publisherUserId) {
             SUM(application_status = 'submitted') AS submitted,
             SUM(application_status = 'under_review') AS under_review,
             SUM(application_status = 'shortlisted') AS shortlisted,
-            SUM(application_status = 'accepted') AS accepted,
-            SUM(application_status = 'rejected') AS rejected,
+            SUM(application_status = 'successful') AS successful,
+            SUM(application_status = 'unsuccessful') AS unsuccessful,
             SUM(application_status = 'withdrawn') AS withdrawn
          FROM applications
          WHERE opportunity_id = ?`,

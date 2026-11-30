@@ -34,11 +34,8 @@ async function submitApplication({
         await connection.beginTransaction();
 
         const [opportunities] = await connection.query(
-            `SELECT
-                opportunity_id,
-                application_deadline,
-                publication_status,
-                application_method
+            `SELECT opportunity_id, application_deadline,
+                    publication_status, application_method
              FROM opportunities
              WHERE opportunity_id = ?
              LIMIT 1
@@ -89,17 +86,12 @@ async function submitApplication({
         );
 
         const formId = forms.length ? forms[0].form_id : null;
-
         let questions = [];
 
         if (formId) {
             const [questionRows] = await connection.query(
-                `SELECT
-                    question_id,
-                    question_text,
-                    question_type,
-                    options,
-                    is_required
+                `SELECT question_id, question_text, question_type,
+                        options, is_required
                  FROM application_questions
                  WHERE form_id = ?
                  ORDER BY display_order ASC, question_id ASC`,
@@ -120,6 +112,7 @@ async function submitApplication({
 
         const submittedIds = new Set();
 
+        // Validate all answers before inserting the application.
         for (const answer of answers) {
             const questionId = Number(answer.questionId);
             const question = questionMap.get(questionId);
@@ -130,15 +123,13 @@ async function submitApplication({
 
             submittedIds.add(questionId);
 
-            const answerValue = answer.answer;
+            const value = answer.answer;
 
-            if (question.is_required && !hasAnswer(answerValue)) {
+            if (question.is_required && !hasAnswer(value)) {
                 throw new Error(`Please answer the required question: ${question.question_text}`);
             }
 
-            if (!hasAnswer(answerValue)) {
-                continue;
-            }
+            if (!hasAnswer(value)) continue;
 
             const options = typeof question.options === 'string'
                 ? JSON.parse(question.options)
@@ -146,9 +137,9 @@ async function submitApplication({
 
             if (question.question_type === 'single_choice') {
                 if (
-                    typeof answerValue !== 'string' ||
+                    typeof value !== 'string' ||
                     !Array.isArray(options) ||
-                    !options.includes(answerValue)
+                    !options.includes(value)
                 ) {
                     throw new Error(`Please select a valid option for: ${question.question_text}`);
                 }
@@ -156,45 +147,34 @@ async function submitApplication({
 
             if (question.question_type === 'multiple_choice') {
                 if (
-                    !Array.isArray(answerValue) ||
+                    !Array.isArray(value) ||
                     !Array.isArray(options) ||
-                    answerValue.some(value => !options.includes(value))
+                    value.some(item => !options.includes(item))
                 ) {
                     throw new Error(`Please select valid options for: ${question.question_text}`);
                 }
             }
 
-            if (question.question_type === 'number') {
-                if (!Number.isFinite(Number(answerValue))) {
-                    throw new Error(`Please provide a valid number for: ${question.question_text}`);
-                }
+            if (
+                question.question_type === 'number' &&
+                !Number.isFinite(Number(value))
+            ) {
+                throw new Error(`Please provide a valid number for: ${question.question_text}`);
             }
 
             if (
                 ['short_text', 'long_text', 'email', 'date', 'file'].includes(question.question_type) &&
-                typeof answerValue !== 'string'
+                typeof value !== 'string'
             ) {
                 throw new Error(`Please provide a valid response for: ${question.question_text}`);
             }
 
             if (
                 question.question_type === 'email' &&
-                !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(answerValue)
+                !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
             ) {
                 throw new Error(`Please provide a valid email address for: ${question.question_text}`);
             }
-
-            await connection.query(
-                `INSERT INTO application_answers
-                    (application_id, question_id, answer_text, answer_json)
-                 VALUES (?, ?, ?, ?)`,
-                [
-                    null,
-                    questionId,
-                    null,
-                    null
-                ]
-            ).catch(() => {});
         }
 
         for (const question of questions) {
@@ -235,15 +215,12 @@ async function submitApplication({
 
         const applicationId = applicationResult.insertId;
 
+        // Save validated answers after the application exists.
         for (const answer of answers) {
-            const question = questionMap.get(Number(answer.questionId));
+            if (!hasAnswer(answer.answer)) continue;
 
-            if (!question || !hasAnswer(answer.answer)) {
-                continue;
-            }
-
-            const answerValue = answer.answer;
-            const isText = typeof answerValue === 'string';
+            const value = answer.answer;
+            const isText = typeof value === 'string';
 
             await connection.query(
                 `INSERT INTO application_answers
@@ -252,8 +229,8 @@ async function submitApplication({
                 [
                     applicationId,
                     Number(answer.questionId),
-                    isText ? answerValue : null,
-                    isText ? null : JSON.stringify(answerValue)
+                    isText ? value : null,
+                    isText ? null : JSON.stringify(value)
                 ]
             );
         }

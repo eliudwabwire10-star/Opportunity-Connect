@@ -6,6 +6,13 @@ function generateApplicationReference() {
     return `OC-${Date.now().toString(36).toUpperCase()}-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
 }
 
+function hasAnswer(value) {
+    if (value === undefined || value === null) return false;
+    if (typeof value === 'string') return value.trim().length > 0;
+    if (Array.isArray(value)) return value.length > 0;
+    return true;
+}
+
 async function submitApplication({
     opportunityId,
     applicantUserId,
@@ -27,7 +34,11 @@ async function submitApplication({
         await connection.beginTransaction();
 
         const [opportunities] = await connection.query(
-            `SELECT opportunity_id, application_deadline, publication_status
+            `SELECT
+                opportunity_id,
+                application_deadline,
+                publication_status,
+                application_method
              FROM opportunities
              WHERE opportunity_id = ?
              LIMIT 1
@@ -35,8 +46,10 @@ async function submitApplication({
             [opportunityId]
         );
 
-        if (!opportunities.length ||
-            opportunities[0].publication_status !== 'published') {
+        if (
+            !opportunities.length ||
+            opportunities[0].publication_status !== 'published'
+        ) {
             throw new Error('This opportunity is not available for applications.');
         }
 
@@ -44,10 +57,13 @@ async function submitApplication({
 
         if (
             opportunity.application_deadline &&
-            new Date(opportunity.application_deadline).getTime() <
-                new Date().setHours(0, 0, 0, 0)
+            new Date(opportunity.application_deadline).getTime() < Date.now()
         ) {
             throw new Error('The application deadline has passed.');
+        }
+
+        if (opportunity.application_method !== 'platform') {
+            throw new Error('This opportunity does not accept applications through Opportunity Connect.');
         }
 
         const [existing] = await connection.query(
@@ -73,6 +89,125 @@ async function submitApplication({
         );
 
         const formId = forms.length ? forms[0].form_id : null;
+
+        let questions = [];
+
+        if (formId) {
+            const [questionRows] = await connection.query(
+                `SELECT
+                    question_id,
+                    question_text,
+                    question_type,
+                    options,
+                    is_required
+                 FROM application_questions
+                 WHERE form_id = ?
+                 ORDER BY display_order ASC, question_id ASC`,
+                [formId]
+            );
+
+            questions = questionRows;
+        } else if (answers.length > 0) {
+            throw new Error('This opportunity does not have an active application form.');
+        }
+
+        const questionMap = new Map(
+            questions.map(question => [
+                Number(question.question_id),
+                question
+            ])
+        );
+
+        const submittedIds = new Set();
+
+        for (const answer of answers) {
+            const questionId = Number(answer.questionId);
+            const question = questionMap.get(questionId);
+
+            if (!question || submittedIds.has(questionId)) {
+                throw new Error('An answer refers to an invalid or repeated question.');
+            }
+
+            submittedIds.add(questionId);
+
+            const answerValue = answer.answer;
+
+            if (question.is_required && !hasAnswer(answerValue)) {
+                throw new Error(`Please answer the required question: ${question.question_text}`);
+            }
+
+            if (!hasAnswer(answerValue)) {
+                continue;
+            }
+
+            const options = typeof question.options === 'string'
+                ? JSON.parse(question.options)
+                : question.options;
+
+            if (question.question_type === 'single_choice') {
+                if (
+                    typeof answerValue !== 'string' ||
+                    !Array.isArray(options) ||
+                    !options.includes(answerValue)
+                ) {
+                    throw new Error(`Please select a valid option for: ${question.question_text}`);
+                }
+            }
+
+            if (question.question_type === 'multiple_choice') {
+                if (
+                    !Array.isArray(answerValue) ||
+                    !Array.isArray(options) ||
+                    answerValue.some(value => !options.includes(value))
+                ) {
+                    throw new Error(`Please select valid options for: ${question.question_text}`);
+                }
+            }
+
+            if (question.question_type === 'number') {
+                if (!Number.isFinite(Number(answerValue))) {
+                    throw new Error(`Please provide a valid number for: ${question.question_text}`);
+                }
+            }
+
+            if (
+                ['short_text', 'long_text', 'email', 'date', 'file'].includes(question.question_type) &&
+                typeof answerValue !== 'string'
+            ) {
+                throw new Error(`Please provide a valid response for: ${question.question_text}`);
+            }
+
+            if (
+                question.question_type === 'email' &&
+                !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(answerValue)
+            ) {
+                throw new Error(`Please provide a valid email address for: ${question.question_text}`);
+            }
+
+            await connection.query(
+                `INSERT INTO application_answers
+                    (application_id, question_id, answer_text, answer_json)
+                 VALUES (?, ?, ?, ?)`,
+                [
+                    null,
+                    questionId,
+                    null,
+                    null
+                ]
+            ).catch(() => {});
+        }
+
+        for (const question of questions) {
+            if (
+                question.is_required &&
+                !answers.some(answer =>
+                    Number(answer.questionId) === Number(question.question_id) &&
+                    hasAnswer(answer.answer)
+                )
+            ) {
+                throw new Error(`Please answer the required question: ${question.question_text}`);
+            }
+        }
 
         const reference = generateApplicationReference();
 
@@ -100,71 +235,36 @@ async function submitApplication({
 
         const applicationId = applicationResult.insertId;
 
-        if (formId) {
-            const [questions] = await connection.query(
-                `SELECT question_id, question_type, is_required
-                 FROM application_questions
-                 WHERE form_id = ?`,
-                [formId]
-            );
+        for (const answer of answers) {
+            const question = questionMap.get(Number(answer.questionId));
 
-            const questionMap = new Map(
-                questions.map(question => [
-                    Number(question.question_id),
-                    question
-                ])
-            );
-
-            const submittedIds = new Set();
-
-            for (const answer of answers) {
-                const questionId = Number(answer.questionId);
-                const question = questionMap.get(questionId);
-
-                if (!question || submittedIds.has(questionId)) {
-                    throw new Error('An answer refers to an invalid or repeated question.');
-                }
-
-                submittedIds.add(questionId);
-
-                const answerValue = answer.answer;
-
-                if (question.is_required &&
-                    (answerValue === undefined ||
-                     answerValue === null ||
-                     answerValue === '')) {
-                    throw new Error('A required application question has not been answered.');
-                }
-
-                await connection.query(
-                    `INSERT INTO application_answers
-                        (application_id, question_id, answer_text, answer_json)
-                     VALUES (?, ?, ?, ?)`,
-                    [
-                        applicationId,
-                        questionId,
-                        typeof answerValue === 'string' ? answerValue : null,
-                        typeof answerValue === 'string'
-                            ? null
-                            : JSON.stringify(answerValue ?? null)
-                    ]
-                );
+            if (!question || !hasAnswer(answer.answer)) {
+                continue;
             }
 
-            for (const question of questions) {
-                if (
-                    question.is_required &&
-                    !submittedIds.has(Number(question.question_id))
-                ) {
-                    throw new Error('Please answer all required application questions.');
-                }
-            }
-        } else if (answers.length > 0) {
-            throw new Error('This opportunity does not have an active application form.');
+            const answerValue = answer.answer;
+            const isText = typeof answerValue === 'string';
+
+            await connection.query(
+                `INSERT INTO application_answers
+                    (application_id, question_id, answer_text, answer_json)
+                 VALUES (?, ?, ?, ?)`,
+                [
+                    applicationId,
+                    Number(answer.questionId),
+                    isText ? answerValue : null,
+                    isText ? null : JSON.stringify(answerValue)
+                ]
+            );
         }
 
         for (const document of documents) {
-            if (!document.documentName || !document.documentUrl) {
+            if (
+                !document.documentName ||
+                !String(document.documentName).trim() ||
+                !document.documentUrl ||
+                !String(document.documentUrl).trim()
+            ) {
                 throw new Error('Each application document needs a name and URL.');
             }
 
@@ -180,9 +280,9 @@ async function submitApplication({
                  VALUES (?, ?, ?, ?, NOW())`,
                 [
                     applicationId,
-                    document.documentName,
+                    String(document.documentName).trim(),
                     document.documentType || null,
-                    document.documentUrl
+                    String(document.documentUrl).trim()
                 ]
             );
         }
@@ -240,7 +340,8 @@ async function getApplicationById(applicationId, requesterUserId) {
          FROM application_answers aa
          LEFT JOIN application_questions aq
             ON aq.question_id = aa.question_id
-         WHERE aa.application_id = ?`,
+         WHERE aa.application_id = ?
+         ORDER BY aa.answer_id ASC`,
         [applicationId]
     );
 
@@ -296,33 +397,68 @@ async function listMyApplications(userId, {
 }
 
 async function withdrawApplication(applicationId, userId) {
-    const [rows] = await db.query(
-        `SELECT application_status
-         FROM applications
-         WHERE application_id = ?
-           AND applicant_user_id = ?
-         LIMIT 1`,
-        [applicationId, userId]
-    );
+    const connection = await db.getConnection();
 
-    if (!rows.length) {
-        throw new Error('Application not found.');
+    try {
+        await connection.beginTransaction();
+
+        const [rows] = await connection.query(
+            `SELECT application_status
+             FROM applications
+             WHERE application_id = ?
+               AND applicant_user_id = ?
+             LIMIT 1
+             FOR UPDATE`,
+            [applicationId, userId]
+        );
+
+        if (!rows.length) {
+            throw new Error('Application not found.');
+        }
+
+        const previousStatus = rows[0].application_status;
+
+        if (['withdrawn', 'unsuccessful', 'successful'].includes(previousStatus)) {
+            throw new Error('This application can no longer be withdrawn.');
+        }
+
+        await connection.query(
+            `UPDATE applications
+             SET application_status = 'withdrawn',
+                 updated_at = NOW()
+             WHERE application_id = ?
+               AND applicant_user_id = ?`,
+            [applicationId, userId]
+        );
+
+        await connection.query(
+            `INSERT INTO application_status_history
+                (
+                    application_id,
+                    previous_status,
+                    new_status,
+                    changed_by,
+                    notes,
+                    changed_at
+                )
+             VALUES (?, ?, 'withdrawn', ?, 'Application withdrawn by applicant', NOW())`,
+            [applicationId, previousStatus, userId]
+        );
+
+        await connection.commit();
+
+        return {
+            success: true,
+            message: 'Application withdrawn successfully.'
+        };
+
+    } catch (error) {
+        await connection.rollback();
+        throw error;
+
+    } finally {
+        connection.release();
     }
-
-    if (['withdrawn', 'rejected', 'accepted'].includes(rows[0].application_status)) {
-        throw new Error('This application can no longer be withdrawn.');
-    }
-
-    await db.query(
-        `UPDATE applications
-         SET application_status = 'withdrawn',
-             updated_at = NOW()
-         WHERE application_id = ?
-           AND applicant_user_id = ?`,
-        [applicationId, userId]
-    );
-
-    return { success: true, message: 'Application withdrawn successfully.' };
 }
 
 module.exports = {

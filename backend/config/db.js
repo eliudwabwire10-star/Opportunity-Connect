@@ -28,7 +28,9 @@ async function testDatabaseConnection() {
         connection = await pool.getConnection();
 
         const [rows] = await connection.query(
-            'SELECT DATABASE() AS database_name, NOW() AS server_time'
+            `SELECT
+                DATABASE() AS database_name,
+                NOW() AS server_time`
         );
 
         console.log('-----------------------------------');
@@ -52,5 +54,13 @@ async function testDatabaseConnection() {
 
 module.exports = {
     pool,
-    testDatabaseConnection
+
+    // These methods allow services to use db.query() and db.getConnection().
+    query: (...args) => pool.query(...args),
+    execute: (...args) => pool.execute(...args),
+    getConnection: () => pool.getConnection(),
+
+    testDatabaseConnection,
+
+    closeDatabaseConnection: () => pool.end()
 };

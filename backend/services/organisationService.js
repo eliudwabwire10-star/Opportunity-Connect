@@ -1,10 +1,23 @@
 
 const db = require('../config/db');
 
+const ORGANISATION_TYPES = [
+    'company',
+    'ngo',
+    'government',
+    'school',
+    'university',
+    'agency',
+    'foundation',
+    'other'
+];
+
+const MEMBER_ROLES = ['owner', 'admin', 'editor', 'member'];
+
 async function createOrganisation(data, userId) {
     const {
         organisationName,
-        organisationType,
+        organisationType = 'other',
         registrationNumber = null,
         description = null,
         logoUrl = null,
@@ -16,8 +29,12 @@ async function createOrganisation(data, userId) {
         address = null
     } = data;
 
-    if (!organisationName || !organisationType) {
-        throw new Error('Organisation name and type are required.');
+    if (!userId || !organisationName || !String(organisationName).trim()) {
+        throw new Error('User and organisation name are required.');
+    }
+
+    if (!ORGANISATION_TYPES.includes(organisationType)) {
+        throw new Error('Invalid organisation type.');
     }
 
     const connection = await db.getConnection();
@@ -45,7 +62,7 @@ async function createOrganisation(data, userId) {
                 )
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', NOW())`,
             [
-                organisationName.trim(),
+                String(organisationName).trim(),
                 organisationType,
                 registrationNumber,
                 description,
@@ -120,12 +137,27 @@ async function updateOrganisation(organisationId, userId, data) {
 
     for (const [key, column] of Object.entries(allowedFields)) {
         if (data[key] !== undefined) {
+            if (key === 'organisationName' && !String(data[key]).trim()) {
+                throw new Error('Organisation name cannot be empty.');
+            }
+
+            if (
+                key === 'organisationType' &&
+                !ORGANISATION_TYPES.includes(data[key])
+            ) {
+                throw new Error('Invalid organisation type.');
+            }
+
             updates.push(`${column} = ?`);
-            values.push(data[key]);
+            values.push(
+                key === 'organisationName'
+                    ? String(data[key]).trim()
+                    : data[key]
+            );
         }
     }
 
-    if (updates.length === 0) {
+    if (!updates.length) {
         throw new Error('No organisation details were provided.');
     }
 
@@ -140,7 +172,7 @@ async function updateOrganisation(organisationId, userId, data) {
         [organisationId, userId]
     );
 
-    if (membership.length === 0) {
+    if (!membership.length) {
         throw new Error('You do not have permission to update this organisation.');
     }
 
@@ -153,14 +185,27 @@ async function updateOrganisation(organisationId, userId, data) {
         values
     );
 
-    if (result.affectedRows === 0) {
+    if (!result.affectedRows) {
         throw new Error('Organisation not found.');
     }
 
     return getOrganisationById(organisationId);
 }
 
-async function addMember(organisationId, userId, memberUserId, memberRole = 'member') {
+async function addMember(
+    organisationId,
+    userId,
+    memberUserId,
+    memberRole = 'member'
+) {
+    if (!organisationId || !userId || !memberUserId) {
+        throw new Error('Organisation, requesting user and new member are required.');
+    }
+
+    if (!MEMBER_ROLES.includes(memberRole) || memberRole === 'owner') {
+        throw new Error('Invalid member role. Ownership must be transferred separately.');
+    }
+
     const [permission] = await db.query(
         `SELECT organisation_member_id
          FROM organisation_members
@@ -172,8 +217,41 @@ async function addMember(organisationId, userId, memberUserId, memberRole = 'mem
         [organisationId, userId]
     );
 
-    if (permission.length === 0) {
+    if (!permission.length) {
         throw new Error('You do not have permission to add members.');
+    }
+
+    const [existing] = await db.query(
+        `SELECT organisation_member_id, membership_status
+         FROM organisation_members
+         WHERE organisation_id = ?
+           AND user_id = ?
+         LIMIT 1`,
+        [organisationId, memberUserId]
+    );
+
+    if (existing.length) {
+        if (existing[0].membership_status === 'active') {
+            throw new Error('This user is already an active member.');
+        }
+
+        const [updated] = await db.query(
+            `UPDATE organisation_members
+             SET member_role = ?,
+                 membership_status = 'active',
+                 joined_at = NOW()
+             WHERE organisation_id = ?
+               AND user_id = ?`,
+            [memberRole, organisationId, memberUserId]
+        );
+
+        return {
+            organisationMemberId: existing[0].organisation_member_id,
+            organisationId,
+            userId: memberUserId,
+            memberRole,
+            membershipStatus: 'active'
+        };
     }
 
     const [result] = await db.query(
@@ -193,7 +271,8 @@ async function addMember(organisationId, userId, memberUserId, memberRole = 'mem
         organisationMemberId: result.insertId,
         organisationId,
         userId: memberUserId,
-        memberRole
+        memberRole,
+        membershipStatus: 'active'
     };
 }
 
@@ -208,7 +287,7 @@ async function getOrganisationMembers(organisationId, requesterId) {
         [organisationId, requesterId]
     );
 
-    if (permission.length === 0) {
+    if (!permission.length) {
         throw new Error('You do not have access to this organisation.');
     }
 
@@ -231,7 +310,16 @@ async function getOrganisationMembers(organisationId, requesterId) {
     return rows;
 }
 
-async function updateMemberRole(organisationId, requesterId, memberUserId, memberRole) {
+async function updateMemberRole(
+    organisationId,
+    requesterId,
+    memberUserId,
+    memberRole
+) {
+    if (!MEMBER_ROLES.includes(memberRole) || memberRole === 'owner') {
+        throw new Error('Invalid member role. Ownership must be transferred separately.');
+    }
+
     const [permission] = await db.query(
         `SELECT organisation_member_id
          FROM organisation_members
@@ -243,7 +331,7 @@ async function updateMemberRole(organisationId, requesterId, memberUserId, membe
         [organisationId, requesterId]
     );
 
-    if (permission.length === 0) {
+    if (!permission.length) {
         throw new Error('Only an organisation owner can change member roles.');
     }
 
@@ -251,12 +339,14 @@ async function updateMemberRole(organisationId, requesterId, memberUserId, membe
         `UPDATE organisation_members
          SET member_role = ?
          WHERE organisation_id = ?
-           AND user_id = ?`,
+           AND user_id = ?
+           AND membership_status = 'active'
+           AND member_role <> 'owner'`,
         [memberRole, organisationId, memberUserId]
     );
 
-    if (result.affectedRows === 0) {
-        throw new Error('Organisation member not found.');
+    if (!result.affectedRows) {
+        throw new Error('Active non-owner organisation member not found.');
     }
 
     return { success: true };
@@ -264,7 +354,7 @@ async function updateMemberRole(organisationId, requesterId, memberUserId, membe
 
 async function removeMember(organisationId, requesterId, memberUserId) {
     if (Number(requesterId) === Number(memberUserId)) {
-        throw new Error('Use the organisation transfer process before removing yourself as owner.');
+        throw new Error('The organisation owner cannot remove themselves.');
     }
 
     const [permission] = await db.query(
@@ -278,23 +368,58 @@ async function removeMember(organisationId, requesterId, memberUserId) {
         [organisationId, requesterId]
     );
 
-    if (permission.length === 0) {
+    if (!permission.length) {
         throw new Error('You do not have permission to remove members.');
+    }
+
+    const [target] = await db.query(
+        `SELECT member_role
+         FROM organisation_members
+         WHERE organisation_id = ?
+           AND user_id = ?
+           AND membership_status = 'active'
+         LIMIT 1`,
+        [organisationId, memberUserId]
+    );
+
+    if (!target.length) {
+        throw new Error('Active organisation member not found.');
+    }
+
+    if (target[0].member_role === 'owner') {
+        throw new Error('The organisation owner cannot be removed. Transfer ownership first.');
+    }
+
+    if (
+        target[0].member_role === 'admin' &&
+        Number(requesterId) !== Number(memberUserId)
+    ) {
+        const [requester] = await db.query(
+            `SELECT member_role
+             FROM organisation_members
+             WHERE organisation_id = ?
+               AND user_id = ?
+               AND membership_status = 'active'
+             LIMIT 1`,
+            [organisationId, requesterId]
+        );
+
+        if (!requester.length || requester[0].member_role !== 'owner') {
+            throw new Error('Only the owner can remove another administrator.');
+        }
     }
 
     const [result] = await db.query(
         `UPDATE organisation_members
-         SET membership_status = 'removed'
+         SET membership_status = 'suspended'
          WHERE organisation_id = ?
            AND user_id = ?`,
         [organisationId, memberUserId]
     );
 
-    if (result.affectedRows === 0) {
-        throw new Error('Organisation member not found.');
-    }
-
-    return { success: true };
+    return {
+        success: result.affectedRows > 0
+    };
 }
 
 async function listUserOrganisations(userId) {

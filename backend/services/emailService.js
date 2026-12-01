@@ -167,11 +167,11 @@ async function sendVerificationEmail({
 
     return sendEmail({
         to,
-        subject: 'Verify Your Opportunity Connect Account',
+        subject: 'Verify Your Opnect Account',
 
         text: `Hello ${name},
 
-Thank you for registering with Opportunity Connect.
+Thank you for registering with Opnect.
 
 Please verify your email address using this link:
 
@@ -181,7 +181,7 @@ If you did not create this account, you can ignore this email.`,
 
         html: `
             <div style="font-family:Arial,sans-serif;line-height:1.6;color:#333;">
-                <h2>Welcome to Opportunity Connect</h2>
+                <h2>Welcome to Opnect</h2>
 
                 <p>Hello ${safeName},</p>
 
@@ -201,7 +201,7 @@ If you did not create this account, you can ignore this email.`,
                     If you did not create this account, you can ignore this email.
                 </p>
 
-                <p>Opportunity Connect Team</p>
+                <p>Opnect Team</p>
             </div>
         `
     });
@@ -221,11 +221,11 @@ async function sendPasswordResetEmail({
 
     return sendEmail({
         to,
-        subject: 'Reset Your Opportunity Connect Password',
+        subject: 'Reset Your Opnect Password',
 
         text: `Hello ${name},
 
-We received a request to reset your Opportunity Connect password.
+We received a request to reset your Opnect password.
 
 Use this link to reset your password:
 
@@ -254,7 +254,7 @@ If you did not request this, you can ignore this email.`,
                     If you did not request this, you can ignore this email.
                 </p>
 
-                <p>Opportunity Connect Team</p>
+                <p>Opnect Team</p>
             </div>
         `
     });
@@ -274,13 +274,13 @@ async function sendNotificationEmail({
 
         html: `
             <div style="font-family:Arial,sans-serif;line-height:1.6;color:#333;">
-                <h2>Opportunity Connect</h2>
+                <h2>Opnect</h2>
 
                 <p>Hello ${escapeHtml(name)},</p>
 
                 <p>${escapeHtml(message)}</p>
 
-                <p>Opportunity Connect Team</p>
+                <p>Opnect Team</p>
             </div>
         `
     });

@@ -1,0 +1,88 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Dashboard | OpConnect</title>
+<style>
+:root{--navy:#102a43;--blue:#1769aa;--gold:#d6a83b;--bg:#f3f6fa;--text:#243b53;--muted:#627d98;--white:#fff;--border:#d9e2ec}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--text)}header{background:var(--navy);color:white;padding:17px 6%;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}.brand{font-size:22px;font-weight:800;color:white;text-decoration:none}.brand span{color:var(--gold)}nav{display:flex;gap:18px;flex-wrap:wrap}nav a{color:white;text-decoration:none;font-size:14px}.wrap{max-width:1150px;margin:35px auto;padding:0 20px}.welcome{background:linear-gradient(120deg,#102a43,#1769aa);color:white;padding:30px;border-radius:14px;margin-bottom:24px}.welcome h1{margin:0 0 8px;font-size:28px}.welcome p{margin:0;color:#e3edf7}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:17px;margin-bottom:25px}.card{background:white;border:1px solid var(--border);border-radius:12px;padding:21px;box-shadow:0 4px 14px #102a430b}.stat{font-size:30px;font-weight:800;color:var(--blue);margin:10px 0 4px}.muted{color:var(--muted);font-size:14px}.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.section-head a,.link{color:var(--blue);font-weight:700;text-decoration:none}.actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}.action{display:block;background:white;border:1px solid var(--border);border-radius:10px;padding:19px;text-decoration:none;color:var(--navy);font-weight:700}.action small{display:block;color:var(--muted);font-weight:400;margin-top:7px}.notice{padding:13px;border-radius:8px;background:#fff4d6;color:#755300;margin:15px 0}.error{background:#fde8e7;color:#9b1c1c;padding:13px;border-radius:8px}.loading{color:var(--muted)}footer{text-align:center;padding:28px;color:var(--muted);font-size:13px}@media(max-width:600px){header{padding:16px 5%}.wrap{margin:22px auto}.welcome{padding:23px}.welcome h1{font-size:23px}}
+</style>
+</head>
+<body>
+<header>
+<a class="brand" href="index.html">Op<span>Connect</span></a>
+<nav>
+<a href="opportunities.html">Opportunities</a>
+<a href="profile.html">My Profile</a>
+<a href="applications.html">Applications</a>
+<a href="notifications.html">Notifications</a>
+<a href="#" id="logoutLink">Log out</a>
+</nav>
+</header>
+<main class="wrap">
+<section class="welcome">
+<h1 id="welcomeTitle">Welcome to OpConnect</h1>
+<p>Your space to discover opportunities, manage applications and build connections.</p>
+</section>
+<div id="pageMessage" class="loading">Loading your dashboard...</div>
+<section class="grid">
+<div class="card"><div class="muted">Applications submitted</div><div class="stat" id="applicationCount">—</div><div class="muted">Your submitted applications</div></div>
+<div class="card"><div class="muted">Saved opportunities</div><div class="stat" id="savedCount">—</div><div class="muted">Opportunities you have saved</div></div>
+<div class="card"><div class="muted">Account status</div><div class="stat" style="font-size:21px" id="accountStatus">—</div><div class="muted">Your account standing</div></div>
+</section>
+<section class="card" style="margin-bottom:22px">
+<div class="section-head"><h2>Quick actions</h2></div>
+<div class="actions">
+<a class="action" href="opportunities.html">Explore opportunities<small>Discover available opportunities</small></a>
+<a class="action" href="applications.html">My applications<small>Review your application progress</small></a>
+<a class="action" href="saved-opportunities.html">Saved opportunities<small>Return to opportunities you saved</small></a>
+<a class="action" href="edit-profile.html">Update my profile<small>Keep your information current</small></a>
+</div>
+</section>
+<section class="card">
+<div class="section-head"><h2>Recent applications</h2><a href="applications.html">View all</a></div>
+<div id="recentApplications" class="muted">Loading applications...</div>
+</section>
+</main>
+<footer>© <span id="year"></span> OpConnect. Connecting people to opportunities.</footer>
+<script>
+const API_BASE='https://opportunity-connect-production.up.railway.app/api';
+const token=sessionStorage.getItem('opconnectSessionToken');
+const storedUser=JSON.parse(sessionStorage.getItem('opconnectUser')||'null');
+const headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'};
+document.getElementById('year').textContent=new Date().getFullYear();
+function requireLogin(){if(!token){location.href='login.html?redirect=dashboard.html';return false}return true}
+function niceDate(value){if(!value)return 'Date not available';const d=new Date(value);return isNaN(d)?'Date not available':d.toLocaleDateString()}
+function statusLabel(value){return String(value||'pending').replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase())}
+async function loadDashboard(){
+if(!requireLogin())return;
+try{
+const [userRes,appsRes,savedRes]=await Promise.all([
+fetch(API_BASE+'/users/me',{headers}),
+fetch(API_BASE+'/applications/my?limit=5&offset=0',{headers}),
+fetch(API_BASE+'/opportunities/user/saved?limit=100&offset=0',{headers})
+]);
+const userData=await userRes.json();const appsData=await appsRes.json();const savedData=await savedRes.json();
+if(!userRes.ok)throw new Error(userData.message||'Could not load your account.');
+if(!appsRes.ok)throw new Error(appsData.message||'Could not load your applications.');
+if(!savedRes.ok)throw new Error(savedData.message||'Could not load saved opportunities.');
+const user=userData.user||{};const applications=appsData.applications||[];const saved=savedData.opportunities||[];
+const name=user.full_name||storedUser?.fullName||'Member';
+document.getElementById('welcomeTitle').textContent='Welcome, '+name;
+document.getElementById('applicationCount').textContent=applications.length;
+document.getElementById('savedCount').textContent=saved.length;
+document.getElementById('accountStatus').textContent=statusLabel(user.account_status);
+const recent=document.getElementById('recentApplications');
+if(!applications.length){recent.innerHTML='<p class="muted">You have not submitted any applications yet. Explore opportunities to get started.</p>'}
+else{recent.innerHTML=applications.slice(0,5).map(a=>`<div style="padding:13px 0;border-bottom:1px solid #d9e2ec"><strong>${escapeHTML(a.opportunity_title||'Opportunity')}</strong><div class="muted">Reference: ${escapeHTML(a.application_reference||'—')} · ${escapeHTML(statusLabel(a.application_status))} · ${niceDate(a.submitted_at)}</div><a class="link" href="application-details.html?id=${encodeURIComponent(a.application_id)}">View application</a></div>`).join('')}
+document.getElementById('pageMessage').textContent='Your dashboard is up to date.';
+}catch(error){document.getElementById('pageMessage').className='error';document.getElementById('pageMessage').textContent=error.message+' If this continues, sign in again or try later.'}
+}
+function escapeHTML(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.getElementById('logoutLink').addEventListener('click',async e=>{e.preventDefault();if(token){try{await fetch(API_BASE+'/auth/logout',{method:'POST',headers})}catch(e){}}sessionStorage.removeItem('opconnectSessionToken');sessionStorage.removeItem('opconnectUser');location.href='login.html'});
+loadDashboard();
+</script>
+</body>
+</html>

@@ -65,4 +65,3 @@ module.exports = {
     getPaymentStatus,
     getMyPayments
 };
-S

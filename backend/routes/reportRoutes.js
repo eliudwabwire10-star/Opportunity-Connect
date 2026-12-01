@@ -1,4 +1,3 @@
-
 const express = require('express');
 const router = express.Router();
 
@@ -11,13 +10,18 @@ router.use(authenticateUser);
 router.post('/', reportController.submitReport);
 router.get('/my', reportController.getMyReports);
 
+// Moderation queues and individual report records are restricted.
 router.get(
     '/moderation',
     requireRoles(SYSTEM_ROLES.MODERATOR, SYSTEM_ROLES.SUPER_ADMIN),
     reportController.getReportsForModeration
 );
 
-router.get('/:reportId', reportController.getReport);
+router.get(
+    '/:reportId',
+    requireRoles(SYSTEM_ROLES.MODERATOR, SYSTEM_ROLES.SUPER_ADMIN),
+    reportController.getReport
+);
 
 router.patch(
     '/:reportId/status',

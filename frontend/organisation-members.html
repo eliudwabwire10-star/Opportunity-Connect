@@ -1,0 +1,113 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Organisation Members | OpConnect</title>
+<style>
+:root{--navy:#142d4e;--blue:#245b91;--gold:#d6a83e;--bg:#f3f6fa;--text:#243449;--muted:#68788b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--text)}
+header{background:var(--navy);color:white;padding:20px 6%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+header a{color:white;text-decoration:none;margin-left:14px}.brand{font-size:22px;font-weight:bold}
+main{max-width:1050px;margin:35px auto;padding:0 18px}
+h1,h2{color:var(--navy)}.muted{color:var(--muted)}
+.panel{background:white;padding:22px;border-radius:12px;box-shadow:0 3px 14px #172b4d12;margin:20px 0}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:13px;align-items:end}
+label{display:block;font-size:13px;font-weight:bold;margin-bottom:6px}
+input,select{width:100%;padding:12px;border:1px solid #ccd5e0;border-radius:7px;font-size:14px}
+button,.btn{background:var(--blue);color:white;border:0;padding:11px 15px;border-radius:7px;cursor:pointer;text-decoration:none;display:inline-block}
+.danger{background:#a93434}.secondary{background:#e8edf4;color:var(--navy)}
+table{width:100%;border-collapse:collapse;margin-top:15px}
+th,td{text-align:left;padding:13px;border-bottom:1px solid #e5eaf0;font-size:14px}
+th{background:#f5f7fa;color:var(--navy)}
+.actions{display:flex;gap:7px;flex-wrap:wrap}
+#message{padding:12px;border-radius:7px;margin:15px 0;display:none}
+.error{background:#ffe5e5;color:#9b2525}.success{background:#e2f5e8;color:#176536}
+.table-wrap{overflow-x:auto}
+@media(max-width:650px){header nav{width:100%}header a{margin:0 10px 0 0}main{margin:22px auto}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand">OpConnect</div>
+<nav><a href="organisation-dashboard.html">Organisation Dashboard</a><a href="organisations.html">Organisations</a><a href="dashboard.html">My Dashboard</a></nav>
+</header>
+<main>
+<a class="btn secondary" href="organisation-dashboard.html">← Back to Organisations</a>
+<h1>Organisation Members</h1>
+<p class="muted" id="organisationName">Manage access and roles for this organisation.</p>
+<div id="message"></div>
+<section class="panel">
+<h2>Add a Member</h2>
+<p class="muted">Enter the OpConnect user ID of the person you want to add. The person must already have an OpConnect account.</p>
+<form id="addForm">
+<div><label for="memberUserId">Member User ID</label><input id="memberUserId" type="number" min="1" required></div>
+<div><label for="memberRole">Member Role</label><select id="memberRole"><option value="member">Member</option><option value="editor">Editor</option><option value="admin">Administrator</option></select></div>
+<button type="submit">Add Member</button>
+</form>
+</section>
+<section class="panel">
+<h2>Current Members</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead>
+<tbody id="membersBody"><tr><td colspan="5">Loading members...</td></tr></tbody>
+</table></div>
+</section>
+</main>
+<script>
+const API='https://opportunity-connect-production.up.railway.app/api';
+const token=sessionStorage.getItem('opconnectSessionToken');
+const params=new URLSearchParams(location.search);
+const organisationId=params.get('id');
+const body=document.getElementById('membersBody');
+const message=document.getElementById('message');
+function headers(){return {'Authorization':'Bearer '+token,'Content-Type':'application/json'}}
+function notify(t,type='error'){message.textContent=t;message.className=type;message.style.display='block'}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function request(url,options={}){const r=await fetch(API+url,{...options,headers:{...headers(),...(options.headers||{})}});const d=await r.json();if(!r.ok)throw new Error(d.message||'Request failed.');return d}
+async function load(){
+ if(!token){location.href='login.html';return}
+ if(!organisationId){notify('Organisation ID is missing. Open this page from your organisation dashboard.');body.innerHTML='';return}
+ try{
+  const [orgData,memberData]=await Promise.all([
+   request('/organisations/'+encodeURIComponent(organisationId)),
+   request('/organisations/'+encodeURIComponent(organisationId)+'/members')
+  ]);
+  const org=orgData.organisation||{};
+  document.getElementById('organisationName').textContent=org.organisation_name||'Organisation members';
+  const members=memberData.members||[];
+  if(!members.length){body.innerHTML='<tr><td colspan="5">No members found.</td></tr>';return}
+  body.innerHTML=members.map(m=>{
+   const isOwner=m.member_role==='owner';
+   const active=m.membership_status==='active';
+   return `<tr>
+    <td>${esc(m.full_name)}</td><td>${esc(m.email)}</td>
+    <td>${esc(m.member_role)}</td><td>${esc(m.membership_status)}</td>
+    <td><div class="actions">
+     ${active&&!isOwner?`<select aria-label="Role for ${esc(m.full_name)}" id="role-${m.user_id}"><option value="member" ${m.member_role==='member'?'selected':''}>Member</option><option value="editor" ${m.member_role==='editor'?'selected':''}>Editor</option><option value="admin" ${m.member_role==='admin'?'selected':''}>Administrator</option></select><button onclick="changeRole('${m.user_id}')">Save Role</button><button class="danger" onclick="removeMember('${m.user_id}')">Remove</button>`:'—'}
+    </div></td></tr>`;
+  }).join('');
+ }catch(e){notify(e.message);body.innerHTML='<tr><td colspan="5">Unable to load members.</td></tr>'}
+}
+document.getElementById('addForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ try{
+  await request('/organisations/'+encodeURIComponent(organisationId)+'/members',{method:'POST',body:JSON.stringify({memberUserId:Number(document.getElementById('memberUserId').value),memberRole:document.getElementById('memberRole').value})});
+  notify('Member added successfully.','success');e.target.reset();await load();
+ }catch(err){notify(err.message)}
+});
+async function changeRole(userId){
+ const role=document.getElementById('role-'+userId).value;
+ try{await request('/organisations/'+encodeURIComponent(organisationId)+'/members/'+encodeURIComponent(userId)+'/role',{method:'PATCH',body:JSON.stringify({memberRole:role})});notify('Member role updated.','success');await load()}
+ catch(e){notify(e.message)}
+}
+async function removeMember(userId){
+ if(!confirm('Remove this member from the organisation?'))return;
+ try{await request('/organisations/'+encodeURIComponent(organisationId)+'/members/'+encodeURIComponent(userId),{method:'DELETE'});notify('Member removed.','success');await load()}
+ catch(e){notify(e.message)}
+}
+load();
+</script>
+</body>
+</html>

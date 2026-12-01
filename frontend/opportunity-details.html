@@ -171,6 +171,18 @@ function formatDate(value) {
     return Number.isNaN(date.getTime()) ? "Not specified" : date.toLocaleDateString();
 }
 
+function safeHttpUrl(value) {
+    try {
+        const url = new URL(String(value || ""));
+        if (url.protocol === "http:" || url.protocol === "https:") {
+            return url.href;
+        }
+    } catch {
+        // Invalid or unsafe URLs are not rendered as clickable links.
+    }
+    return null;
+}
+
 function renderText(value, fallback = "No additional information provided.") {
     const text = String(value ?? "").trim();
     return text ? `<p>${escapeHTML(text)}</p>` : `<p>${fallback}</p>`;
@@ -259,8 +271,13 @@ function renderOpportunity(item) {
     const action = document.getElementById("applicationAction");
     const method = item.application_method;
 
-    if (method === "external_link" && item.application_url) {
-        action.innerHTML = `<a class="btn primary" href="${escapeHTML(item.application_url)}" target="_blank" rel="noopener noreferrer">Visit application website ↗</a>`;
+    if (method === "external_link") {
+        const applicationUrl = safeHttpUrl(item.application_url);
+        if (applicationUrl) {
+            action.innerHTML = `<a class="btn primary" href="${escapeHTML(applicationUrl)}" target="_blank" rel="noopener noreferrer">Visit application website ↗</a>`;
+        } else {
+            action.innerHTML = `<p>The publisher has not provided a valid secure application website link. Please contact the publisher for instructions.</p>`;
+        }
     } else if (method === "email" && item.application_email) {
         action.innerHTML = `<a class="btn primary" href="mailto:${escapeHTML(item.application_email)}">Apply by email</a>`;
     } else if (method === "platform") {

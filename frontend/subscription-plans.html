@@ -1,0 +1,37 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Subscription Plans | OpConnect</title>
+<style>
+:root{--navy:#102747;--blue:#2457a7;--gold:#d6a63b;--bg:#f4f7fb;--text:#243247;--muted:#718096;--border:#e1e7ef}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--text)}
+header{background:var(--navy);color:white;padding:18px 5%;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}header a{color:white;text-decoration:none}
+main{max-width:950px;margin:40px auto;padding:0 18px}.card{background:white;border:1px solid var(--border);border-radius:13px;padding:28px;margin:20px 0}
+.notice{background:#fff8e7;border:1px solid #f0d99f;padding:18px;border-radius:9px;line-height:1.6}
+.muted{color:var(--muted)}button{border:0;border-radius:8px;background:var(--blue);color:white;padding:12px 18px;font-weight:600;cursor:pointer}
+.links{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+</style>
+</head>
+<body>
+<header><strong>OpConnect</strong><nav><a href="dashboard.html">Dashboard</a>　<a href="payment-history.html">Payment History</a></nav></header>
+<main>
+<h1>Subscription Plans</h1>
+<p class="muted">Explore the available OpConnect subscription options.</p>
+<section class="card">
+<h2>Plan catalogue</h2>
+<div class="notice">
+<strong>Subscription plans are not yet available for display.</strong>
+<p>The payment backend can process a payment for an existing plan ID, but the public API does not currently provide an endpoint for retrieving available plans.</p>
+<p>We will connect this page to the real plan catalogue after adding the plan-listing API. No sample prices or fictional plans are displayed here.</p>
+</div>
+<div class="links">
+<button onclick="location.href='dashboard.html'">Return to Dashboard</button>
+<button onclick="location.href='payment-history.html'">View Payment History</button>
+</div>
+</section>
+</main>
+</body>
+</html>

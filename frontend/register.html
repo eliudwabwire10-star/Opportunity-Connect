@@ -1,9 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Create one OpConnect account to discover opportunities, publish opportunities, or do both.">
 <title>Create Account | OpConnect</title>
 <style>
 :root {
@@ -13,6 +13,7 @@
     --light: #f4f7fb;
     --text: #26364a;
     --muted: #68778a;
+    --border: #d5deea;
 }
 * { box-sizing: border-box; }
 body {
@@ -40,33 +41,56 @@ main {
 }
 .card {
     width: 100%;
-    max-width: 520px;
+    max-width: 650px;
     background: white;
     padding: 35px;
     border-radius: 18px;
     box-shadow: 0 10px 35px rgba(20,43,74,.09);
 }
 h1 { color: var(--navy); margin: 0 0 8px; font-size: 30px; }
-.subtitle { color: var(--muted); margin-bottom: 25px; }
-label {
+.subtitle { color: var(--muted); margin: 0 0 25px; line-height: 1.6; }
+label.field-label {
     display: block;
     font-weight: bold;
     margin: 15px 0 7px;
     font-size: 14px;
 }
-input {
+input[type="text"], input[type="email"], input[type="tel"], input[type="password"] {
     width: 100%;
     padding: 13px;
     border: 1px solid #ccd5e0;
     border-radius: 8px;
     font-size: 16px;
+    background: #fff;
 }
 input:focus { outline: 2px solid #b9d2f1; border-color: var(--blue); }
-.hint {
-    color: var(--muted);
-    font-size: 13px;
-    margin: 7px 0;
+fieldset {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 17px;
+    margin: 20px 0 0;
 }
+legend { color: var(--navy); font-weight: 700; padding: 0 7px; }
+.choice {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    margin-top: 10px;
+    cursor: pointer;
+}
+.choice:has(input:checked) {
+    border-color: var(--blue);
+    background: #f0f6ff;
+}
+.choice input { margin-top: 3px; accent-color: var(--blue); }
+.choice strong { display: block; color: var(--navy); margin-bottom: 4px; }
+.choice span { display: block; color: var(--muted); font-size: 13px; line-height: 1.45; }
+.publisher-options { margin-top: 16px; }
+.publisher-options[hidden] { display: none; }
+.hint { color: var(--muted); font-size: 13px; line-height: 1.5; margin: 7px 0; }
 button {
     width: 100%;
     padding: 14px;
@@ -88,6 +112,7 @@ button:disabled { opacity: .6; cursor: wait; }
     margin-top: 15px;
     font-size: 14px;
     overflow-wrap: anywhere;
+    line-height: 1.5;
 }
 .message.show { display: block; }
 .message.error { background: #fff0f0; color: #a32222; }
@@ -101,51 +126,74 @@ footer {
     padding: 20px;
     font-size: 13px;
 }
-footer a { color: var(--gold); text-decoration: none; }
-@media(max-width:480px) { .card { padding: 25px 20px; } }
+@media(max-width:520px) {
+    .card { padding: 25px 20px; }
+    h1 { font-size: 26px; }
+}
 </style>
 </head>
 <body>
-
 <header>
     <a class="logo" href="index.html">Op<span>Connect</span></a>
 </header>
 
 <main>
 <section class="card">
-    <h1>Create your account</h1>
-    <p class="subtitle">Join OpConnect and start discovering opportunities.</p>
+    <h1>Create your OpConnect account</h1>
+    <p class="subtitle">Use one account to find opportunities, publish opportunities, or access both experiences. You can add or complete your publisher profile after verifying your email.</p>
 
     <form id="registerForm">
-        <label for="fullName">Full name</label>
-        <input id="fullName" name="fullName" type="text"
-               autocomplete="name" required minlength="2" maxlength="150">
+        <label class="field-label" for="fullName">Full name</label>
+        <input id="fullName" name="fullName" type="text" autocomplete="name" required minlength="2" maxlength="150">
 
-        <label for="email">Email address</label>
-        <input id="email" name="email" type="email"
-               autocomplete="email" required maxlength="190">
+        <label class="field-label" for="email">Email address</label>
+        <input id="email" name="email" type="email" autocomplete="email" required maxlength="190">
 
-        <label for="phone">Phone number (optional)</label>
-        <input id="phone" name="phone" type="tel"
-               autocomplete="tel" maxlength="30">
+        <label class="field-label" for="phone">Phone number (optional)</label>
+        <input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="30">
 
-        <label for="password">Create password</label>
-        <input id="password" name="password" type="password"
-               autocomplete="new-password" required minlength="12" maxlength="128">
-        <p class="hint">
-            At least 12 characters, including uppercase, lowercase,
-            a number and a special character.
-        </p>
+        <fieldset>
+            <legend>How will you use OpConnect?</legend>
+            <label class="choice">
+                <input type="radio" name="accountType" value="seeker" required>
+                <span><strong>Find opportunities</strong><span>Register as an opportunity seeker to discover and apply for opportunities.</span></span>
+            </label>
+            <label class="choice">
+                <input type="radio" name="accountType" value="publisher">
+                <span><strong>Publish opportunities</strong><span>Register as a publisher to share opportunities with the OpConnect community.</span></span>
+            </label>
+            <label class="choice">
+                <input type="radio" name="accountType" value="both">
+                <span><strong>Both find and publish</strong><span>Use the same account to seek opportunities and publish opportunities.</span></span>
+            </label>
 
-        <label for="confirmPassword">Confirm password</label>
-        <input id="confirmPassword" name="confirmPassword"
-               type="password" autocomplete="new-password"
-               required minlength="12" maxlength="128">
+            <div id="publisherOptions" class="publisher-options" hidden>
+                <fieldset>
+                    <legend>Publisher account type</legend>
+                    <label class="choice">
+                        <input type="radio" name="publisherType" value="individual">
+                        <span><strong>Individual publisher</strong><span>I will publish opportunities in my own name.</span></span>
+                    </label>
+                    <label class="choice">
+                        <input type="radio" name="publisherType" value="organisation">
+                        <span><strong>Organisation publisher</strong><span>I represent an organisation, institution or business.</span></span>
+                    </label>
+                    <p class="hint">Organisation access and publisher verification are completed after registration. Choosing this option does not automatically create or verify an organisation.</p>
+                </fieldset>
+            </div>
+        </fieldset>
+
+        <label class="field-label" for="password">Create password</label>
+        <input id="password" name="password" type="password" autocomplete="new-password" required minlength="12" maxlength="128">
+        <p class="hint">At least 12 characters, including uppercase and lowercase letters, a number and a special character.</p>
+
+        <label class="field-label" for="confirmPassword">Confirm password</label>
+        <input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" required minlength="12" maxlength="128">
 
         <button id="registerButton" type="submit">Create Account</button>
     </form>
 
-    <div id="message" class="message" role="status"></div>
+    <div id="message" class="message" role="status" aria-live="polite"></div>
 
     <div class="links">
         <p>Already registered? <a href="login.html">Log in</a></p>
@@ -159,15 +207,17 @@ footer a { color: var(--gold); text-decoration: none; }
 </footer>
 
 <script>
-const API_BASE =
-    "https://opportunity-connect-production.up.railway.app/api";
+const API_BASE = "https://opportunity-connect-production.up.railway.app/api";
 
 const form = document.getElementById("registerForm");
 const button = document.getElementById("registerButton");
 const messageBox = document.getElementById("message");
+const publisherOptions = document.getElementById("publisherOptions");
+const publisherTypeInputs = Array.from(
+    document.querySelectorAll('input[name="publisherType"]')
+);
 
-document.getElementById("year").textContent =
-    new Date().getFullYear();
+document.getElementById("year").textContent = new Date().getFullYear();
 
 function showMessage(message, type) {
     messageBox.textContent = message;
@@ -182,6 +232,26 @@ function isStrongPassword(password) {
         /[^A-Za-z0-9]/.test(password);
 }
 
+function updatePublisherOptions() {
+    const selectedAccountType = form.querySelector(
+        'input[name="accountType"]:checked'
+    )?.value;
+
+    const needsPublisher = ["publisher", "both"].includes(selectedAccountType);
+    publisherOptions.hidden = !needsPublisher;
+
+    publisherTypeInputs.forEach(input => {
+        input.required = needsPublisher;
+        if (!needsPublisher) input.checked = false;
+    });
+}
+
+form.querySelectorAll('input[name="accountType"]').forEach(input => {
+    input.addEventListener("change", updatePublisherOptions);
+});
+
+updatePublisherOptions();
+
 form.addEventListener("submit", async function(event) {
     event.preventDefault();
 
@@ -189,14 +259,26 @@ form.addEventListener("submit", async function(event) {
     const email = document.getElementById("email").value.trim();
     const phone = document.getElementById("phone").value.trim();
     const password = document.getElementById("password").value;
-    const confirmPassword =
-        document.getElementById("confirmPassword").value;
+    const confirmPassword = document.getElementById("confirmPassword").value;
+    const accountType = form.querySelector(
+        'input[name="accountType"]:checked'
+    )?.value;
+    const publisherType = form.querySelector(
+        'input[name="publisherType"]:checked'
+    )?.value || null;
+
+    if (!accountType) {
+        showMessage("Please choose how you will use OpConnect.", "error");
+        return;
+    }
+
+    if (["publisher", "both"].includes(accountType) && !publisherType) {
+        showMessage("Please choose an individual or organisation publisher account.", "error");
+        return;
+    }
 
     if (!isStrongPassword(password)) {
-        showMessage(
-            "Your password must meet all the requirements shown above.",
-            "error"
-        );
+        showMessage("Your password must meet all the requirements shown above.", "error");
         return;
     }
 
@@ -213,46 +295,38 @@ form.addEventListener("submit", async function(event) {
         fullName,
         email,
         phone: phone || null,
-        password
+        password,
+        accountType,
+        publisherType
     };
 
     try {
         const response = await fetch(API_BASE + "/auth/register", {
             method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify(payload)
         });
 
         const data = await response.json();
 
         if (!response.ok || !data.success) {
-            throw new Error(
-                data.message || "Registration failed. Please try again."
-            );
+            throw new Error(data.message || "Registration failed. Please try again.");
         }
 
         showMessage(
-            data.message ||
-            "Account created. Please check your email for the verification link.",
+            data.message || "Account created. Please check your email for the verification link.",
             "success"
         );
 
         form.reset();
+        updatePublisherOptions();
         button.textContent = "Account Created";
-
     } catch (error) {
-        showMessage(
-            error.message || "A connection error occurred. Please try again.",
-            "error"
-        );
-
+        showMessage(error.message || "A connection error occurred. Please try again.", "error");
         button.disabled = false;
         button.textContent = "Create Account";
     }
 });
 </script>
-
 </body>
 </html>

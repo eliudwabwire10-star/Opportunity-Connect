@@ -1,4 +1,3 @@
-
 const express = require('express');
 const router = express.Router();
 
@@ -17,8 +16,14 @@ router.patch('/:organisationId', organisationController.updateOrganisation);
 router.post('/:organisationId/members', organisationController.addMember);
 router.get('/:organisationId/members', organisationController.getMembers);
 
-router.patch('/:organisationId/members/:memberId/role', organisationController.updateMemberRole);
-router.delete('/:organisationId/members/:memberId', organisationController.removeMember);
+router.patch(
+    '/:organisationId/members/:memberUserId/role',
+    organisationController.updateMemberRole
+);
+router.delete(
+    '/:organisationId/members/:memberUserId',
+    organisationController.removeMember
+);
 
 router.post('/:organisationId/verification', organisationController.submitVerification);
 router.get('/:organisationId/verification/history', organisationController.getVerificationHistory);

@@ -1,0 +1,79 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Opportunity Administration | OpConnect</title>
+<style>
+:root{--navy:#102a43;--blue:#1769aa;--gold:#d5a62e;--bg:#f3f6fa;--text:#243b53;--muted:#627d98}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--text)}
+header{background:var(--navy);color:white;padding:17px 5%;display:flex;justify-content:space-between;align-items:center}
+.brand{color:white;text-decoration:none;font-size:21px;font-weight:bold}
+button{cursor:pointer}.logout{background:#b42318;color:white;border:0;padding:10px 14px;border-radius:5px}
+.layout{display:grid;grid-template-columns:230px 1fr;min-height:calc(100vh - 60px)}
+aside{background:#173b59;padding:20px 14px}aside a{display:block;color:white;text-decoration:none;padding:12px;border-radius:5px;margin-bottom:5px;font-size:14px}aside a:hover,aside a.active{background:#285779}
+main{padding:30px;max-width:1100px}h1{color:var(--navy);margin-top:0}.muted{color:var(--muted);line-height:1.6}
+.panel{background:white;padding:25px;border-radius:10px;box-shadow:0 3px 12px #102a4310;margin:20px 0}
+.notice{background:#fff8e6;border-left:4px solid var(--gold);padding:18px;line-height:1.6}
+ul{line-height:1.9;color:var(--text)}
+a.link{display:inline-block;background:var(--blue);color:white;text-decoration:none;padding:12px 17px;border-radius:6px;margin-top:10px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}aside{display:flex;overflow:auto;gap:5px;padding:9px}aside a{white-space:nowrap;margin:0}main{padding:18px}}
+</style>
+</head>
+<body>
+<header>
+<a class="brand" href="admin-dashboard.html">OpConnect Administration</a>
+<button class="logout" id="logout">Log out</button>
+</header>
+<div class="layout">
+<aside>
+<a href="admin-dashboard.html">Dashboard</a>
+<a href="admin-users.html">Users</a>
+<a href="admin-organisations.html">Organisations</a>
+<a class="active" href="admin-opportunities.html">Opportunities</a>
+<a href="admin-reports.html">Reports</a>
+<a href="admin-moderation.html">Moderation</a>
+<a href="admin-payments.html">Payments</a>
+<a href="admin-plans.html">Plans</a>
+<a href="admin-email-logs.html">Email logs</a>
+<a href="admin-activity-logs.html">Activity logs</a>
+</aside>
+<main>
+<h1>Opportunity Administration</h1>
+<p class="muted">Platform-wide oversight of published and submitted opportunities.</p>
+
+<section class="panel">
+<div class="notice">
+<strong>Administrator opportunity management is not yet available in the backend.</strong>
+<p>The current API allows publishers to create, edit, change publication status and delete their own opportunity listings. It does not yet provide a dedicated administrator endpoint to list and manage all publishers' opportunities.</p>
+</div>
+<h2>Existing supported functionality</h2>
+<ul>
+<li>Public opportunity search and discovery.</li>
+<li>Viewing individual opportunity details.</li>
+<li>Publisher access to their own opportunity listings.</li>
+<li>Publisher updates to opportunity details and publication status.</li>
+<li>Publisher deletion of their own listings.</li>
+</ul>
+<a class="link" href="manage-opportunities.html">Open publisher opportunity management</a>
+</section>
+
+<section class="panel">
+<h2>What needs to be added</h2>
+<p class="muted">To complete this administrator module, the backend will need administrator-only routes for viewing all opportunity records, filtering by publisher and publication status, reviewing listings, and taking moderation actions with an audit trail.</p>
+<p class="muted">This page intentionally does not use the publisher's personal listing endpoint as though it were a platform-wide administrator endpoint.</p>
+</section>
+</main>
+</div>
+<script>
+const API='https://opportunity-connect-production.up.railway.app/api';
+if(!sessionStorage.getItem('opconnectSessionToken'))location.href='admin-login.html';
+document.getElementById('logout').onclick=async()=>{
+const token=sessionStorage.getItem('opconnectSessionToken');
+try{await fetch(API+'/auth/logout',{method:'POST',headers:{Authorization:'Bearer '+token}});}catch(e){}
+sessionStorage.removeItem('opconnectSessionToken');sessionStorage.removeItem('opconnectUser');location.href='admin-login.html';
+};
+</script>
+</body>
+</html>

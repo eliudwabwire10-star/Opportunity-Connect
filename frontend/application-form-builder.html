@@ -1,0 +1,159 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Application Form Builder | OpConnect</title>
+<style>
+:root{--navy:#102747;--blue:#2457a7;--gold:#d6a63b;--bg:#f4f7fb;--text:#243247;--muted:#718096;--border:#e1e7ef}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--text)}
+header{background:var(--navy);color:white;padding:18px 5%;display:flex;justify-content:space-between;align-items:center;gap:15px}
+header a{color:white;text-decoration:none}main{max-width:1000px;margin:35px auto;padding:0 18px}
+h1{margin-bottom:8px}.muted{color:var(--muted)}.card{background:white;border:1px solid var(--border);border-radius:13px;padding:23px;margin:20px 0;box-shadow:0 3px 12px #10274708}
+label{display:block;font-weight:600;margin:14px 0 7px}input,select,textarea{width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;font:inherit}
+textarea{min-height:85px;resize:vertical}.btn{border:0;border-radius:8px;padding:12px 17px;background:var(--blue);color:white;font-weight:600;cursor:pointer;margin:8px 5px 0 0}.secondary{background:#eaf0f8;color:var(--navy)}.danger{background:#b83232}
+.question{border:1px solid var(--border);padding:17px;border-radius:10px;margin:14px 0}.question h3{margin:0 0 8px}.hidden{display:none}.notice{padding:12px;border-radius:8px;margin:12px 0;background:#edf4ff}.error{background:#fff0f0;color:#a32626}.success{background:#eaf8ef;color:#176b38}
+.row{display:flex;gap:12px;flex-wrap:wrap}.row>*{flex:1;min-width:180px}
+@media(max-width:600px){header{align-items:flex-start;flex-direction:column}.card{padding:16px}}
+</style>
+</head>
+<body>
+<header><strong>OpConnect</strong><nav><a href="publisher-dashboard.html">Publisher Dashboard</a>　<a href="manage-opportunities.html">My Opportunities</a></nav></header>
+<main>
+<h1>Application Form Builder</h1>
+<p class="muted">Create and manage the questions applicants answer when applying for your opportunities.</p>
+<div id="message"></div>
+
+<section class="card">
+<h2>1. Select an opportunity</h2>
+<label for="opportunity">Your opportunities</label>
+<select id="opportunity"><option value="">Loading opportunities...</option></select>
+<button class="btn" id="loadForm">Load Application Form</button>
+</section>
+
+<section class="card hidden" id="createPanel">
+<h2>2. Create an application form</h2>
+<label for="formTitle">Form title</label>
+<input id="formTitle" maxlength="190" placeholder="e.g. Application Form – Project Officer">
+<label for="instructions">Instructions for applicants</label>
+<textarea id="instructions" placeholder="Explain what applicants should prepare before completing this form."></textarea>
+<button class="btn" id="createForm">Create Form</button>
+</section>
+
+<section class="card hidden" id="builder">
+<h2 id="currentFormTitle">Application Form</h2>
+<p class="muted" id="formInstructions"></p>
+<div id="questions"></div>
+<hr>
+<h2>Add a question</h2>
+<label for="questionText">Question</label>
+<input id="questionText" maxlength="1000" placeholder="Enter your question">
+<div class="row">
+<div><label for="questionType">Answer type</label>
+<select id="questionType">
+<option value="short_text">Short text</option>
+<option value="long_text">Long text</option>
+<option value="number">Number</option>
+<option value="date">Date</option>
+<option value="email">Email</option>
+<option value="single_choice">Single choice</option>
+<option value="multiple_choice">Multiple choice</option>
+<option value="file">File</option>
+</select></div>
+<div><label for="required">Required?</label>
+<select id="required"><option value="true">Yes</option><option value="false">No</option></select></div>
+</div>
+<div id="optionsPanel" class="hidden">
+<label for="options">Answer options (one per line)</label>
+<textarea id="options" placeholder="Option one&#10;Option two&#10;Option three"></textarea>
+</div>
+<button class="btn" id="addQuestion">Add Question</button>
+<button class="btn secondary" id="deactivateForm">Deactivate Form</button>
+</section>
+</main>
+<script>
+const API='https://opportunity-connect-production.up.railway.app/api';
+const token=sessionStorage.getItem('opconnectSessionToken');
+let selectedOpportunity='',activeForm=null;
+const $=id=>document.getElementById(id);
+function message(text,type='notice'){ $('message').innerHTML=`<div class="${type}">${text}</div>`; }
+async function api(path,options={}){
+ if(!token){location.href='login.html';throw Error('Please sign in first.');}
+ const response=await fetch(API+path,{...options,headers:{'Content-Type':'application/json','Authorization':'Bearer '+token,...options.headers}});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok||data.success===false)throw Error(data.message||'The request could not be completed.');
+ return data;
+}
+async function loadOpportunities(){
+ try{
+ const data=await api('/opportunities/my/list?limit=100&offset=0');
+ const list=data.opportunities||[];
+ $('opportunity').innerHTML='<option value="">Choose an opportunity</option>'+list.map(o=>`<option value="${o.opportunity_id}">${escapeHtml(o.title)}</option>`).join('');
+ if(!list.length)message('You have not created any opportunities yet. Create one before building an application form.');
+ }catch(e){message(escapeHtml(e.message),'error');}
+}
+function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+async function loadForm(){
+ selectedOpportunity=$('opportunity').value;
+ if(!selectedOpportunity)return message('Please select an opportunity.','error');
+ try{
+ const data=await api('/application-forms/'+selectedOpportunity+'/active');
+ activeForm=data.form;
+ if(!activeForm){$('builder').classList.add('hidden');$('createPanel').classList.remove('hidden');message('No active form exists for this opportunity. Create one below.');return;}
+ $('createPanel').classList.add('hidden');$('builder').classList.remove('hidden');renderForm();
+ }catch(e){message(escapeHtml(e.message),'error');}
+}
+function renderForm(){
+ $('currentFormTitle').textContent=activeForm.form_title;
+ $('formInstructions').textContent=activeForm.instructions||'No additional instructions.';
+ const questions=activeForm.questions||[];
+ $('questions').innerHTML=questions.length?questions.map(q=>`
+ <article class="question">
+ <h3>${escapeHtml(q.question_text)}</h3>
+ <p class="muted">${escapeHtml(q.question_type)} · ${q.is_required?'Required':'Optional'} · Order ${q.display_order}</p>
+ ${q.options?.length?'<p>Options: '+q.options.map(escapeHtml).join(', ')+'</p>':''}
+ <button class="btn secondary" onclick="editQuestion(${Number(q.question_id)})">Edit</button>
+ <button class="btn danger" onclick="deleteQuestion(${Number(q.question_id)})">Delete</button>
+ </article>`).join(''):'<p class="muted">No questions have been added yet.</p>';
+}
+$('loadForm').onclick=loadForm;
+$('createForm').onclick=async()=>{
+ try{
+ const formTitle=$('formTitle').value.trim();
+ if(!formTitle)return message('Enter a form title.','error');
+ const data=await api('/application-forms/'+selectedOpportunity,{method:'POST',body:JSON.stringify({formTitle,instructions:$('instructions').value.trim()||null})});
+ activeForm=data.form;$('createPanel').classList.add('hidden');$('builder').classList.remove('hidden');renderForm();message('Application form created.','success');
+ }catch(e){message(escapeHtml(e.message),'error');}
+};
+$('questionType').onchange=()=> $('optionsPanel').classList.toggle('hidden',!['single_choice','multiple_choice'].includes($('questionType').value));
+$('addQuestion').onclick=async()=>{
+ const questionText=$('questionText').value.trim(),questionType=$('questionType').value;
+ const options=['single_choice','multiple_choice'].includes(questionType)?$('options').value.split('\n').map(x=>x.trim()).filter(Boolean):null;
+ if(!questionText)return message('Enter the question text.','error');
+ if(options&&(!options.length||new Set(options.map(x=>x.toLowerCase())).size!==options.length))return message('Enter at least one unique answer option.','error');
+ try{
+ await api('/application-forms/forms/'+activeForm.form_id+'/questions',{method:'POST',body:JSON.stringify({questionText,questionType,options,isRequired:$('required').value==='true',displayOrder:(activeForm.questions||[]).length})});
+ $('questionText').value='';$('options').value='';await loadForm();message('Question added successfully.','success');
+ }catch(e){message(escapeHtml(e.message),'error');}
+};
+window.editQuestion=async id=>{
+ const q=activeForm.questions.find(x=>Number(x.question_id)===id);if(!q)return;
+ const questionText=prompt('Edit question:',q.question_text);if(questionText===null)return;
+ const isRequired=confirm('Should this question be required? Press OK for required, Cancel for optional.');
+ let options=q.options;
+ if(['single_choice','multiple_choice'].includes(q.question_type)){const value=prompt('Enter answer options separated by commas:',(options||[]).join(', '));if(value===null)return;options=value.split(',').map(x=>x.trim()).filter(Boolean);}
+ try{await api('/application-forms/questions/'+id,{method:'PATCH',body:JSON.stringify({questionText,questionType:q.question_type,options,isRequired})});await loadForm();message('Question updated.','success');}catch(e){message(escapeHtml(e.message),'error');}
+};
+window.deleteQuestion=async id=>{
+ if(!confirm('Delete this question?'))return;
+ try{await api('/application-forms/questions/'+id,{method:'DELETE'});await loadForm();message('Question deleted.','success');}catch(e){message(escapeHtml(e.message),'error');}
+};
+$('deactivateForm').onclick=async()=>{
+ if(!confirm('Deactivate this application form?'))return;
+ try{await api('/application-forms/forms/'+activeForm.form_id+'/deactivate',{method:'PATCH',body:'{}'});activeForm=null;$('builder').classList.add('hidden');$('createPanel').classList.remove('hidden');message('Form deactivated.','success');}catch(e){message(escapeHtml(e.message),'error');}
+};
+loadOpportunities();
+</script>
+</body>
+</html>

@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Saved Opportunities | OpConnect</title>
+<title>Saved Opportunities | Opnect</title>
 <style>
 :root{--navy:#102a43;--blue:#1769aa;--gold:#d6a83b;--bg:#f3f6fa;--text:#243b53;--muted:#627d98;--border:#d9e2ec}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--text)}header{background:var(--navy);padding:17px 6%;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}.brand{font-size:22px;font-weight:800;color:white;text-decoration:none}.brand span{color:var(--gold)}nav{display:flex;gap:18px;flex-wrap:wrap}nav a{color:white;text-decoration:none;font-size:14px}.wrap{max-width:1100px;margin:35px auto;padding:0 20px}.intro{margin-bottom:23px}.intro p{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:17px}.card{background:white;border:1px solid var(--border);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:12px}.card h2{font-size:19px;margin:0;color:var(--navy)}.meta{font-size:13px;color:var(--muted);line-height:1.7}.summary{font-size:14px;line-height:1.6;flex:1}.actions{display:flex;gap:9px;flex-wrap:wrap}.btn{padding:10px 13px;border:0;border-radius:7px;background:var(--blue);color:white;text-decoration:none;font-size:13px;font-weight:700;cursor:pointer}.remove{background:#fce8e6;color:#9b1c1c}.notice{padding:15px;background:white;border:1px solid var(--border);border-radius:9px;color:var(--muted)}.error{background:#fde8e7;color:#9b1c1c;padding:13px;border-radius:8px}.pagination{display:flex;justify-content:center;gap:12px;align-items:center;margin:25px}.pagination button{padding:9px 14px;border:1px solid var(--border);border-radius:6px;background:white;cursor:pointer}.pagination button:disabled{opacity:.4;cursor:not-allowed}footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}
@@ -17,7 +17,7 @@
 <section id="savedGrid" class="grid"></section>
 <div class="pagination"><button id="previous" disabled>Previous</button><span id="pageNumber">Page 1</span><button id="next" disabled>Next</button></div>
 </main>
-<footer>© <span id="year"></span> OpConnect</footer>
+<footer>© <span id="year"></span> Opnect</footer>
 <script>
 const API='https://opportunity-connect-production.up.railway.app/api';const token=sessionStorage.getItem('opconnectSessionToken');const headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'};const LIMIT=12;let offset=0;let currentItems=[];
 document.getElementById('year').textContent=new Date().getFullYear();

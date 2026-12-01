@@ -13,7 +13,7 @@ main{max-width:1100px;margin:30px auto;padding:0 18px}h1,h2{color:var(--navy)}.m
 .panel{background:white;padding:22px;border-radius:12px;box-shadow:0 3px 14px #172b4d12;margin:18px 0}
 select,input,textarea{padding:10px;border:1px solid #ccd5e0;border-radius:7px;font:inherit}
 #opportunity{width:100%;max-width:650px}
-button,.btn{background:var(--blue);color:white;border:0;padding:10px 14px;border-radius:7px;cursor:pointer;text-decoration:none;display:inline-block}
+button,.btn{background:var(--blue);color:white;border:0;padding:10px 14px;border-radius:7px;cursor:pointer;text-decoration:none;display:inline-block}button:disabled{opacity:.45;cursor:not-allowed}
 table{width:100%;border-collapse:collapse;margin-top:15px;min-width:700px}
 th,td{text-align:left;padding:12px;border-bottom:1px solid #e5eaf0;font-size:14px}
 th{background:#f5f7fa;color:var(--navy)}.tablewrap{overflow-x:auto}
@@ -30,21 +30,22 @@ th{background:#f5f7fa;color:var(--navy)}.tablewrap{overflow-x:auto}
 <div id="message"></div>
 <section class="panel">
 <h2>Select an Opportunity</h2>
-<select id="opportunity"><option value="">Loading your opportunities...</option></select>
+<select id="opportunity"><option value="">Loading your opportunities...</option></select><div id="opportunityPagination" class="actions" style="margin-top:12px"></div>
 <div id="statistics" class="statgrid"></div>
 </section>
 <section class="panel">
 <h2>Received Applications</h2>
 <label for="statusFilter">Filter by status: </label>
 <select id="statusFilter"><option value="">All statuses</option><option>submitted</option><option>under_review</option><option>shortlisted</option><option>successful</option><option>unsuccessful</option><option>withdrawn</option></select>
-<div class="tablewrap"><table><thead><tr><th>Applicant</th><th>Email</th><th>Reference</th><th>Submitted</th><th>Status</th><th>Update</th></tr></thead><tbody id="applications"><tr><td colspan="6">Select an opportunity.</td></tr></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>Applicant</th><th>Email</th><th>Reference</th><th>Submitted</th><th>Status</th><th>Update</th></tr></thead><tbody id="applications"><tr><td colspan="6">Select an opportunity.</td></tr></tbody></table></div><div id="applicationPagination" class="actions" style="justify-content:center;margin-top:15px"></div>
 </section>
 </main>
 <script>
 const API='https://opportunity-connect-production.up.railway.app/api';
 const token=sessionStorage.getItem('opconnectSessionToken');
 const select=document.getElementById('opportunity'),body=document.getElementById('applications'),msg=document.getElementById('message');
-let currentId=null;
+const PAGE_SIZE=20;
+let currentId=null,opportunityOffset=0,applicationOffset=0;
 function headers(){return {'Authorization':'Bearer '+token,'Content-Type':'application/json'}}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function notify(t,type='error'){msg.textContent=t;msg.className=type;msg.style.display='block'}
@@ -52,8 +53,12 @@ async function request(path,options={}){const r=await fetch(API+path,{...options
 async function loadOpportunities(){
  if(!token){location.href='login.html';return}
  try{
-  const d=await request('/opportunities/my/list?limit=100&offset=0'),items=d.opportunities||[];
+  const d=await request('/opportunities/my/list?limit=100&offset='+opportunityOffset),items=d.opportunities||[];
   select.innerHTML='<option value="">Choose an opportunity</option>'+items.map(o=>`<option value="${o.opportunity_id}">${esc(o.title)}</option>`).join('');
+  const opPager=document.getElementById('opportunityPagination');
+  opPager.innerHTML='<button class="secondary" '+(opportunityOffset===0?'disabled':'')+' onclick="changeOpportunityPage(-1)">Previous opportunities</button>'+
+   '<span class="muted" style="padding:10px">Page '+(Math.floor(opportunityOffset/100)+1)+'</span>'+
+   '<button '+(items.length<100?'disabled':'')+' onclick="changeOpportunityPage(1)">Next opportunities</button>';
   const requested=new URLSearchParams(location.search).get('id');
   if(requested&&items.some(o=>String(o.opportunity_id)===requested)){select.value=requested;await loadApplications()}
  }catch(e){notify(e.message);select.innerHTML='<option value="">Unable to load opportunities</option>'}
@@ -63,7 +68,7 @@ async function loadApplications(){
  if(!currentId){body.innerHTML='<tr><td colspan="6">Select an opportunity.</td></tr>';return}
  try{
   const filter=document.getElementById('statusFilter').value;
-  const query=new URLSearchParams({limit:'100',offset:'0'});if(filter)query.set('status',filter);
+  const query=new URLSearchParams({limit:String(PAGE_SIZE+1),offset:String(applicationOffset)});if(filter)query.set('status',filter);
   const [a,s]=await Promise.all([
    request('/applications/opportunities/'+encodeURIComponent(currentId)+'/received?'+query),
    request('/applications/opportunities/'+encodeURIComponent(currentId)+'/statistics')
@@ -73,7 +78,13 @@ async function loadApplications(){
    ['Total',stats.total_applications],['Submitted',stats.submitted],['Under Review',stats.under_review],
    ['Shortlisted',stats.shortlisted],['Successful',stats.successful],['Unsuccessful',stats.unsuccessful]
   ].map(([label,value])=>`<div class="stat"><strong>${Number(value||0)}</strong><span>${label}</span></div>`).join('');
-  const items=a.applications||[];
+  const allItems=a.applications||[];
+  const hasNext=allItems.length>PAGE_SIZE;
+  const items=allItems.slice(0,PAGE_SIZE);
+  const appPager=document.getElementById('applicationPagination');
+  appPager.innerHTML='<button class="secondary" '+(applicationOffset===0?'disabled':'')+' onclick="changeApplicationPage(-1)">Previous</button>'+
+   '<span class="muted" style="padding:10px">Page '+(Math.floor(applicationOffset/PAGE_SIZE)+1)+'</span>'+
+   '<button '+(!hasNext?'disabled':'')+' onclick="changeApplicationPage(1)">Next</button>';
   if(!items.length){body.innerHTML='<tr><td colspan="6">No applications found for this opportunity.</td></tr>';return}
   body.innerHTML=items.map(x=>{
    const final=['successful','unsuccessful','withdrawn'].includes(x.application_status);
@@ -83,10 +94,18 @@ async function loadApplications(){
     <td>${esc(x.application_reference)}</td>
     <td>${x.submitted_at?new Date(x.submitted_at).toLocaleDateString():'—'}</td>
     <td>${esc(x.application_status)}</td>
-    <td>${final?'Final status':`<div class="actions"><select id="status-${x.application_id}">${opts}</select><button onclick="updateStatus(${Number(x.application_id)})">Save</button><a class="btn secondary" href="application-details.html?id=${encodeURIComponent(x.application_id)}">Details</a></div>`}</td>
+    <td><div class="actions">${final?'Final status':`<><select id="status-${x.application_id}">${opts}</select><button onclick="updateStatus(${Number(x.application_id)})">Save</button></>`}<a class="btn secondary" href="application-details.html?id=${encodeURIComponent(x.application_id)}">Details</a></div></td>
    </tr>`;
   }).join('');
  }catch(e){notify(e.message);body.innerHTML='<tr><td colspan="6">Unable to load applications.</td></tr>'}
+}
+async function changeOpportunityPage(direction){
+ opportunityOffset=Math.max(0,opportunityOffset+(direction*100));
+ await loadOpportunities();
+}
+async function changeApplicationPage(direction){
+ applicationOffset=Math.max(0,applicationOffset+(direction*PAGE_SIZE));
+ await loadApplications();
 }
 async function updateStatus(id){
  const newStatus=document.getElementById('status-'+id).value;
@@ -96,8 +115,8 @@ async function updateStatus(id){
   notify('Application status updated.','success');await loadApplications();
  }catch(e){notify(e.message)}
 }
-select.addEventListener('change',loadApplications);
-document.getElementById('statusFilter').addEventListener('change',loadApplications);
+select.addEventListener('change',()=>{applicationOffset=0;loadApplications()});
+document.getElementById('statusFilter').addEventListener('change',()=>{applicationOffset=0;loadApplications()});
 loadOpportunities();
 </script>
 </body>

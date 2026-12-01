@@ -1,0 +1,104 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Administrator Login | OpConnect</title>
+<style>
+:root{--navy:#102a43;--blue:#1769aa;--gold:#d5a62e;--bg:#f3f6fa;--text:#243b53}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(135deg,#102a43,#1769aa);font-family:Arial,sans-serif;display:grid;place-items:center;padding:20px}
+.card{background:white;width:100%;max-width:440px;padding:35px;border-radius:14px;box-shadow:0 12px 40px #0003}
+.brand{text-align:center;font-size:27px;font-weight:bold;color:var(--navy)}
+h1{text-align:center;color:var(--navy);font-size:23px}
+p{color:#627d98;line-height:1.6;text-align:center}
+label{display:block;font-weight:bold;margin:17px 0 7px;color:var(--text)}
+input{width:100%;padding:13px;border:1px solid #bcccdc;border-radius:6px;font-size:15px}
+button{width:100%;padding:14px;background:var(--blue);color:white;border:0;border-radius:6px;font-weight:bold;font-size:15px;margin-top:22px;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
+.message{padding:12px;border-radius:6px;margin-top:15px;display:none;line-height:1.5}
+.error{background:#fde8e7;color:#9b1c1c}
+.success{background:#e3f9e5;color:#1b5e20}
+.back{text-align:center;margin-top:22px}
+.back a{color:var(--blue);text-decoration:none}
+.small{font-size:12px}
+</style>
+</head>
+<body>
+<main class="card">
+<div class="brand">OpConnect</div>
+<h1>Administrator Login</h1>
+<p>Sign in using your registered administrator account.</p>
+
+<form id="loginForm">
+<label for="email">Email address</label>
+<input id="email" type="email" autocomplete="username" required maxlength="190">
+
+<label for="password">Password</label>
+<input id="password" type="password" autocomplete="current-password" required>
+
+<button id="submitButton" type="submit">Sign in as administrator</button>
+<div id="message" class="message" role="alert"></div>
+</form>
+
+<div class="back"><a href="index.html">Return to OpConnect</a></div>
+<p class="small">Administrator access is restricted to accounts assigned the Super Admin role.</p>
+</main>
+
+<script>
+const API_BASE='https://opportunity-connect-production.up.railway.app/api';
+const form=document.getElementById('loginForm');
+const message=document.getElementById('message');
+const button=document.getElementById('submitButton');
+
+function showMessage(text,type){
+message.textContent=text;
+message.className='message '+type;
+message.style.display='block';
+}
+
+form.addEventListener('submit',async function(event){
+event.preventDefault();
+button.disabled=true;
+button.textContent='Signing in...';
+message.style.display='none';
+
+try{
+const response=await fetch(API_BASE+'/auth/login',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({
+email:document.getElementById('email').value.trim(),
+password:document.getElementById('password').value
+})
+});
+const data=await response.json();
+
+if(!response.ok||!data.success){
+throw new Error(data.message||'Unable to sign in.');
+}
+
+const roles=Array.isArray(data.user?.roles)?data.user.roles:[];
+const isSuperAdmin=roles.some(role=>
+String(typeof role==='string'?role:role?.role_name||role?.name||'')
+.trim().toLowerCase().replace(/[_-]+/g,' ').replace(/\s+/g,' ')==='super admin'
+);
+
+if(!isSuperAdmin){
+throw new Error('This account does not have the Super Admin role. Administrator access was not granted.');
+}
+
+sessionStorage.setItem('opconnectSessionToken',data.sessionToken);
+sessionStorage.setItem('opconnectUser',JSON.stringify(data.user));
+location.href='admin-dashboard.html';
+
+}catch(error){
+showMessage(error.message,'error');
+button.disabled=false;
+button.textContent='Sign in as administrator';
+}
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reports | OpConnect Administration</title>
+<style>
+:root{--navy:#102a43;--blue:#1769aa;--bg:#f3f6fa;--text:#243b53;--muted:#627d98;--border:#d9e2ec}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--text)}
+header{background:var(--navy);color:white;padding:17px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{color:white;text-decoration:none;font-size:21px;font-weight:bold}.logout{background:#b42318;color:white;border:0;padding:10px 14px;border-radius:5px;cursor:pointer}
+.layout{display:grid;grid-template-columns:230px 1fr;min-height:calc(100vh - 60px)}
+aside{background:#173b59;padding:20px 14px}aside a{display:block;color:white;text-decoration:none;padding:12px;border-radius:5px;margin-bottom:5px;font-size:14px}aside a:hover,aside a.active{background:#285779}
+main{padding:30px;min-width:0}h1{color:var(--navy);margin-top:0}.muted{color:var(--muted);line-height:1.5}
+.panel{background:white;padding:22px;border-radius:10px;box-shadow:0 3px 12px #102a4310;margin-bottom:20px}
+.notice{background:#fff8e6;border-left:4px solid #d5a62e;padding:13px;line-height:1.5;margin-bottom:18px}
+.message{display:none;padding:12px;border-radius:6px;margin-bottom:15px}.message.error{display:block;background:#fde8e7;color:#9b1c1c}.message.success{display:block;background:#e5f5e9;color:#237a45}
+button{cursor:pointer}.refresh,.save{background:var(--blue);color:white;border:0;padding:10px 14px;border-radius:5px}
+.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:850px}th,td{padding:13px;text-align:left;border-bottom:1px solid var(--border);font-size:13px}th{background:#f5f8fb;color:var(--navy)}
+.status-form{display:flex;gap:6px;min-width:190px}.status-form input{width:120px;padding:8px;border:1px solid var(--border);border-radius:5px}.status-form button{padding:8px;border:0;border-radius:5px;background:var(--blue);color:white}
+.empty{text-align:center;padding:30px;color:var(--muted)}
+@media(max-width:800px){.layout{grid-template-columns:1fr}aside{display:flex;overflow:auto;gap:5px;padding:9px}aside a{white-space:nowrap;margin:0}main{padding:18px}}
+</style>
+</head>
+<body>
+<header>
+<a class="brand" href="admin-dashboard.html">OpConnect Administration</a>
+<button class="logout" id="logout">Log out</button>
+</header>
+<div class="layout">
+<aside>
+<a href="admin-dashboard.html">Dashboard</a>
+<a href="admin-users.html">Users</a>
+<a href="admin-organisations.html">Organisations</a>
+<a href="admin-opportunities.html">Opportunities</a>
+<a class="active" href="admin-reports.html">Reports</a>
+<a href="admin-moderation.html">Moderation</a>
+<a href="admin-payments.html">Payments</a>
+<a href="admin-plans.html">Plans</a>
+<a href="admin-email-logs.html">Email logs</a>
+<a href="admin-activity-logs.html">Activity logs</a>
+</aside>
+<main>
+<h1>Reports Management</h1>
+<p class="muted">Review reports submitted by OpConnect users.</p>
+<div id="message" class="message"></div>
+<section class="panel">
+<div class="notice"><strong>Moderator access required.</strong> The report moderation endpoints permit Moderator and Super Admin roles.</div>
+<button class="refresh" id="refresh">Refresh reports</button>
+<p class="muted" id="summary">Loading report queue...</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Report</th><th>Reporter</th><th>Target</th><th>Reason</th><th>Details</th><th>Status</th><th>Update status</th></tr></thead>
+<tbody id="rows"><tr><td colspan="7" class="empty">Loading...</td></tr></tbody>
+</table>
+</div>
+</section>
+</main>
+</div>
+<script>
+const API='https://opportunity-connect-production.up.railway.app/api';
+const token=sessionStorage.getItem('opconnectSessionToken');
+const rows=document.getElementById('rows'),msg=document.getElementById('message');
+if(!token)location.href='admin-login.html';
+function esc(v){return String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function say(t,type='success'){msg.textContent=t;msg.className='message '+type;}
+function date(v){if(!v)return '—';const d=new Date(v);return isNaN(d)?'—':d.toLocaleString('en-KE');}
+async function request(path,options={}){
+const r=await fetch(API+path,{...options,headers:{Authorization:'Bearer '+token,...(options.body?{'Content-Type':'application/json'}:{}),...(options.headers||{})}});
+const d=await r.json().catch(()=>({}));
+if(r.status===401){sessionStorage.clear();location.href='admin-login.html';throw Error('Session expired.');}
+if(!r.ok||d.success===false)throw Error(d.message||'Request failed.');
+return d;
+}
+async function load(){
+rows.innerHTML='<tr><td colspan="7" class="empty">Loading reports...</td></tr>';
+try{
+const d=await request('/reports/moderation?limit=100&offset=0');
+const reports=Array.isArray(d.reports)?d.reports:[];
+document.getElementById('summary').textContent=reports.length+' report(s) returned.';
+if(!reports.length){rows.innerHTML='<tr><td colspan="7" class="empty">No reports were returned.</td></tr>';return;}
+rows.innerHTML=reports.map(r=>`<tr>
+<td>#${esc(r.report_id)}<br><small>${esc(date(r.created_at))}</small></td>
+<td>${esc(r.reporter_name)}<br><small>${esc(r.reporter_email)}</small></td>
+<td>${esc(r.target_type)}<br>ID: ${esc(r.target_id)}</td>
+<td>${esc(r.reason)}</td>
+<td>${esc(r.details||'—')}</td>
+<td>${esc(r.report_status||'—')}</td>
+<td><form class="status-form" data-report-id="${esc(r.report_id)}"><input name="reportStatus" maxlength="60" required placeholder="New status"><button type="submit">Save</button></form></td>
+</tr>`).join('');
+}catch(e){rows.innerHTML='<tr><td colspan="7" class="empty">Could not load reports.</td></tr>';say(e.message,'error');}
+}
+rows.addEventListener('submit',async e=>{
+const form=e.target.closest('form[data-report-id]');if(!form)return;e.preventDefault();
+const status=form.elements.reportStatus.value.trim();if(!status)return;
+const button=form.querySelector('button');button.disabled=true;
+try{
+await request('/reports/'+encodeURIComponent(form.dataset.reportId)+'/status',{method:'PATCH',body:JSON.stringify({reportStatus:status})});
+say('Report status updated.');await load();
+}catch(err){say(err.message,'error');button.disabled=false;}
+});
+document.getElementById('refresh').onclick=load;
+document.getElementById('logout').onclick=async()=>{
+try{await fetch(API+'/auth/logout',{method:'POST',headers:{Authorization:'Bearer '+token}});}catch(e){}
+sessionStorage.removeItem('opconnectSessionToken');sessionStorage.removeItem('opconnectUser');location.href='admin-login.html';
+};
+if(token)load();
+</script>
+</body>
+</html>

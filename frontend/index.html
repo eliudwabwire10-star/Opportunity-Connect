@@ -1,0 +1,961 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Discover opportunities, connect with organisations and publishers, and take your next step with OpConnect.">
+    <meta name="theme-color" content="#102b46">
+    <title>OpConnect | Discover Opportunities. Make Connections.</title>
+
+    <style>
+        :root {
+            --navy: #102b46;
+            --navy-light: #193d60;
+            --blue: #2463a6;
+            --gold: #e7ad42;
+            --background: #f5f7fa;
+            --white: #ffffff;
+            --text: #263445;
+            --muted: #718096;
+            --border: #e3e9ef;
+            --success: #16845b;
+            --shadow: 0 12px 35px rgba(16, 43, 70, .08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: var(--background);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        button {
+            font: inherit;
+            cursor: pointer;
+        }
+
+        .container {
+            width: min(1160px, 92%);
+            margin: auto;
+        }
+
+        header {
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar {
+            min-height: 76px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 25px;
+        }
+
+        .brand {
+            font-size: 25px;
+            font-weight: 800;
+            color: var(--navy);
+            letter-spacing: -.8px;
+        }
+
+        .brand span {
+            color: var(--gold);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            font-size: 14px;
+            font-weight: 600;
+            color: #46566a;
+        }
+
+        .nav-links a:hover {
+            color: var(--blue);
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            padding: 11px 19px;
+            border-radius: 7px;
+            border: 1px solid transparent;
+            font-weight: 700;
+            font-size: 14px;
+            transition: .2s;
+        }
+
+        .btn-primary {
+            background: var(--blue);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--navy);
+        }
+
+        .btn-outline {
+            border-color: var(--border);
+            color: var(--navy);
+            background: white;
+        }
+
+        .btn-outline:hover {
+            border-color: var(--blue);
+        }
+
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: 0;
+            font-size: 27px;
+            color: var(--navy);
+        }
+
+        .hero {
+            background: linear-gradient(115deg, #102b46, #1d527d);
+            color: white;
+            padding: 100px 0 90px;
+        }
+
+        .hero-content {
+            max-width: 760px;
+        }
+
+        .hero-label {
+            display: inline-block;
+            color: #ffcf75;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+
+        .hero h1 {
+            font-size: clamp(37px, 6vw, 61px);
+            line-height: 1.1;
+            letter-spacing: -2px;
+            margin-bottom: 23px;
+        }
+
+        .hero h1 span {
+            color: #ffca68;
+        }
+
+        .hero p {
+            color: #e0eaf3;
+            font-size: 17px;
+            max-width: 650px;
+            margin-bottom: 30px;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .hero .btn-primary {
+            background: var(--gold);
+            color: var(--navy);
+        }
+
+        .hero .btn-outline {
+            background: transparent;
+            border-color: rgba(255,255,255,.5);
+            color: white;
+        }
+
+        .search-section {
+            margin-top: -32px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .search-box {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            display: flex;
+            gap: 12px;
+        }
+
+        .search-box input {
+            flex: 1;
+            min-width: 0;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            padding: 14px;
+            font-size: 15px;
+            outline: none;
+        }
+
+        .search-box input:focus {
+            border-color: var(--blue);
+        }
+
+        section {
+            padding: 75px 0;
+        }
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: end;
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+
+        .section-heading h2 {
+            color: var(--navy);
+            font-size: 29px;
+            line-height: 1.2;
+            margin-bottom: 7px;
+        }
+
+        .section-heading p {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .text-link {
+            color: var(--blue);
+            font-weight: 700;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        .opportunity-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .opportunity-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            padding: 23px;
+            box-shadow: 0 4px 15px rgba(16,43,70,.03);
+            display: flex;
+            flex-direction: column;
+            min-height: 245px;
+            transition: .2s;
+        }
+
+        .opportunity-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow);
+        }
+
+        .card-category {
+            display: inline-block;
+            align-self: flex-start;
+            padding: 5px 10px;
+            background: #edf4fb;
+            color: var(--blue);
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .opportunity-card h3 {
+            font-size: 18px;
+            line-height: 1.4;
+            color: var(--navy);
+            margin-bottom: 9px;
+        }
+
+        .opportunity-card p {
+            color: var(--muted);
+            font-size: 13px;
+            margin-bottom: 17px;
+        }
+
+        .card-meta {
+            color: #63758a;
+            font-size: 12px;
+            margin-top: auto;
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+        }
+
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+        }
+
+        .card-footer a {
+            color: var(--blue);
+            font-weight: 700;
+            font-size: 13px;
+        }
+
+        .empty-state,
+        .loading-state,
+        .error-state {
+            background: white;
+            border: 1px solid var(--border);
+            padding: 35px;
+            border-radius: 10px;
+            text-align: center;
+            color: var(--muted);
+            grid-column: 1 / -1;
+        }
+
+        .error-state button {
+            margin-top: 12px;
+        }
+
+        .features {
+            background: white;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+        }
+
+        .feature {
+            padding: 25px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+
+        .feature-icon {
+            width: 45px;
+            height: 45px;
+            display: grid;
+            place-items: center;
+            background: #edf4fb;
+            border-radius: 9px;
+            color: var(--blue);
+            font-size: 21px;
+            margin-bottom: 17px;
+        }
+
+        .feature h3 {
+            color: var(--navy);
+            font-size: 17px;
+            margin-bottom: 9px;
+        }
+
+        .feature p {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .cta {
+            background: #eaf1f7;
+            text-align: center;
+        }
+
+        .cta h2 {
+            color: var(--navy);
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+        .cta p {
+            max-width: 600px;
+            margin: 0 auto 24px;
+            color: var(--muted);
+        }
+
+        footer {
+            background: #0c2238;
+            color: white;
+            padding: 50px 0 22px;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 35px;
+        }
+
+        .footer-brand {
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 12px;
+        }
+
+        .footer-brand span {
+            color: var(--gold);
+        }
+
+        footer p,
+        footer a {
+            color: #c4d0dc;
+            font-size: 13px;
+        }
+
+        footer h4 {
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .footer-links {
+            list-style: none;
+            display: grid;
+            gap: 10px;
+        }
+
+        .copyright {
+            border-top: 1px solid rgba(255,255,255,.15);
+            padding-top: 20px;
+            text-align: center;
+            color: #aab8c6;
+            font-size: 12px;
+        }
+
+        .notice {
+            display: none;
+            padding: 12px 16px;
+            margin: 15px auto;
+            border-radius: 7px;
+            font-size: 13px;
+            background: #fff2e5;
+            color: #89501b;
+        }
+
+        @media (max-width: 900px) {
+            .nav-links {
+                gap: 13px;
+            }
+
+            .opportunity-grid,
+            .feature-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 680px) {
+            .navbar {
+                min-height: 68px;
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 68px;
+                left: 0;
+                right: 0;
+                background: white;
+                padding: 20px 5%;
+                border-bottom: 1px solid var(--border);
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .nav-links.open {
+                display: flex;
+            }
+
+            .nav-actions .btn-outline {
+                display: none;
+            }
+
+            .hero {
+                padding: 75px 0 75px;
+            }
+
+            .hero h1 {
+                letter-spacing: -1px;
+            }
+
+            .search-box {
+                flex-direction: column;
+            }
+
+            .search-box .btn {
+                width: 100%;
+            }
+
+            .opportunity-grid,
+            .feature-grid,
+            .footer-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .section-heading {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            section {
+                padding: 55px 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="container navbar">
+        <a href="index.html" class="brand">Op<span>Connect</span></a>
+
+        <button class="menu-toggle" id="menuToggle"
+                aria-label="Toggle navigation" aria-expanded="false">
+            ☰
+        </button>
+
+        <ul class="nav-links" id="navLinks">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="opportunities.html">Opportunities</a></li>
+            <li><a href="organisations.html">Organisations</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="contact.html">Contact</a></li>
+        </ul>
+
+        <div class="nav-actions" id="navActions">
+            <a href="login.html" class="btn btn-outline">Log in</a>
+            <a href="register.html" class="btn btn-primary">Get started</a>
+        </div>
+    </div>
+</header>
+
+<main>
+    <section class="hero">
+        <div class="container hero-content">
+            <span class="hero-label">Discover. Connect. Grow.</span>
+
+            <h1>
+                Your next opportunity
+                <span>starts here.</span>
+            </h1>
+
+            <p>
+                Discover opportunities, connect with organisations and
+                publishers, and find meaningful ways to take your next step.
+            </p>
+
+            <div class="hero-actions">
+                <a href="opportunities.html" class="btn btn-primary">
+                    Explore opportunities
+                </a>
+
+                <a href="register.html" class="btn btn-outline">
+                    Create an account
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <div class="container search-section">
+        <form class="search-box" id="homeSearch">
+            <input
+                type="search"
+                id="searchInput"
+                placeholder="Search scholarships, jobs, internships, grants..."
+                aria-label="Search opportunities"
+            >
+
+            <button type="submit" class="btn btn-primary">
+                Search opportunities
+            </button>
+        </form>
+    </div>
+
+    <div class="container">
+        <div class="notice" id="apiNotice" role="status"></div>
+    </div>
+
+    <section>
+        <div class="container">
+            <div class="section-heading">
+                <div>
+                    <h2>Featured opportunities</h2>
+                    <p>Explore opportunities selected for discovery.</p>
+                </div>
+
+                <a href="opportunities.html" class="text-link">
+                    View all opportunities →
+                </a>
+            </div>
+
+            <div class="opportunity-grid" id="featuredGrid">
+                <div class="loading-state">Loading featured opportunities...</div>
+            </div>
+        </div>
+    </section>
+
+    <section style="padding-top: 0;">
+        <div class="container">
+            <div class="section-heading">
+                <div>
+                    <h2>Recently published</h2>
+                    <p>Find opportunities that have been added recently.</p>
+                </div>
+
+                <a href="opportunities.html" class="text-link">
+                    Explore all →
+                </a>
+            </div>
+
+            <div class="opportunity-grid" id="latestGrid">
+                <div class="loading-state">Loading recent opportunities...</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="features">
+        <div class="container">
+            <div class="section-heading">
+                <div>
+                    <h2>What you can do with OpConnect</h2>
+                    <p>A platform built to make opportunity discovery and connection easier.</p>
+                </div>
+            </div>
+
+            <div class="feature-grid">
+                <article class="feature">
+                    <div class="feature-icon">⌕</div>
+                    <h3>Discover opportunities</h3>
+                    <p>
+                        Search and explore opportunities across different
+                        categories and sectors.
+                    </p>
+                </article>
+
+                <article class="feature">
+                    <div class="feature-icon">◎</div>
+                    <h3>Connect with organisations</h3>
+                    <p>
+                        Find organisations and publishers offering
+                        opportunities and services.
+                    </p>
+                </article>
+
+                <article class="feature">
+                    <div class="feature-icon">✓</div>
+                    <h3>Manage your applications</h3>
+                    <p>
+                        Submit applications and follow their progress
+                        through your account.
+                    </p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta">
+        <div class="container">
+            <h2>Ready to discover your next opportunity?</h2>
+            <p>
+                Create your OpConnect account and begin exploring
+                opportunities and connections.
+            </p>
+
+            <a href="register.html" class="btn btn-primary">
+                Join OpConnect
+            </a>
+        </div>
+    </section>
+</main>
+
+<footer>
+    <div class="container">
+        <div class="footer-grid">
+            <div>
+                <div class="footer-brand">Op<span>Connect</span></div>
+                <p>
+                    Connecting opportunity seekers, organisations and
+                    publishers through opportunity discovery and meaningful
+                    connections.
+                </p>
+            </div>
+
+            <div>
+                <h4>Explore</h4>
+                <ul class="footer-links">
+                    <li><a href="opportunities.html">Opportunities</a></li>
+                    <li><a href="organisations.html">Organisations</a></li>
+                    <li><a href="register.html">Create an account</a></li>
+                    <li><a href="login.html">Log in</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h4>Information</h4>
+                <ul class="footer-links">
+                    <li><a href="about.html">About us</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                    <li><a href="privacy-policy.html">Privacy policy</a></li>
+                    <li><a href="terms-and-conditions.html">Terms and conditions</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="copyright">
+            © <span id="currentYear"></span> OpConnect. All rights reserved.
+        </div>
+    </div>
+</footer>
+
+<script>
+    /*
+     * OpConnect API configuration.
+     * This is the deployed backend URL.
+     */
+    const API_BASE_URL =
+        'https://opportunity-connect-production.up.railway.app/api';
+
+    const featuredGrid = document.getElementById('featuredGrid');
+    const latestGrid = document.getElementById('latestGrid');
+    const apiNotice = document.getElementById('apiNotice');
+
+    document.getElementById('currentYear').textContent =
+        new Date().getFullYear();
+
+    /*
+     * Mobile navigation.
+     */
+    document.getElementById('menuToggle').addEventListener('click', () => {
+        const nav = document.getElementById('navLinks');
+        const button = document.getElementById('menuToggle');
+
+        nav.classList.toggle('open');
+
+        button.setAttribute(
+            'aria-expanded',
+            nav.classList.contains('open') ? 'true' : 'false'
+        );
+    });
+
+    /*
+     * Escape text before displaying API data in HTML.
+     */
+    function escapeHTML(value) {
+        return String(value ?? '').replace(/[&<>"']/g, character => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#039;'
+        })[character]);
+    }
+
+    /*
+     * Read an opportunity property safely.
+     * The backend may return nested category and location objects.
+     */
+    function getOpportunityCategory(opportunity) {
+        return opportunity.category_name ||
+            opportunity.category?.category_name ||
+            opportunity.category?.name ||
+            opportunity.category ||
+            'Opportunity';
+    }
+
+    function getOpportunityLocation(opportunity) {
+        return opportunity.location_name ||
+            opportunity.location?.location_name ||
+            opportunity.location?.name ||
+            opportunity.location ||
+            'Location not specified';
+    }
+
+    function getOpportunityDescription(opportunity) {
+        return opportunity.short_description ||
+            opportunity.description ||
+            opportunity.summary ||
+            opportunity.opportunity_description ||
+            'Explore this opportunity to learn more about its requirements and application process.';
+    }
+
+    function getOpportunityTitle(opportunity) {
+        return opportunity.title ||
+            opportunity.opportunity_title ||
+            'Untitled opportunity';
+    }
+
+    function renderOpportunityCard(opportunity) {
+        const id = Number(opportunity.opportunity_id || opportunity.id);
+
+        if (!Number.isSafeInteger(id) || id <= 0) {
+            return '';
+        }
+
+        const title = escapeHTML(getOpportunityTitle(opportunity));
+        const category = escapeHTML(getOpportunityCategory(opportunity));
+        const location = escapeHTML(getOpportunityLocation(opportunity));
+        const description = escapeHTML(getOpportunityDescription(opportunity));
+
+        return `
+            <article class="opportunity-card">
+                <span class="card-category">${category}</span>
+
+                <h3>${title}</h3>
+
+                <p>${description}</p>
+
+                <div class="card-meta">
+                    Location: ${location}
+                </div>
+
+                <div class="card-footer">
+                    <span></span>
+                    <a href="opportunity-details.html?id=${encodeURIComponent(id)}">
+                        View details →
+                    </a>
+                </div>
+            </article>
+        `;
+    }
+
+    function showEmptyState(container, message) {
+        container.innerHTML = `
+            <div class="empty-state">${escapeHTML(message)}</div>
+        `;
+    }
+
+    function showErrorState(container, message) {
+        container.innerHTML = `
+            <div class="error-state">
+                <p>${escapeHTML(message)}</p>
+                <button class="btn btn-outline" onclick="loadHomepageOpportunities()">
+                    Try again
+                </button>
+            </div>
+        `;
+    }
+
+    /*
+     * Load public opportunities from the existing backend.
+     */
+    async function loadOpportunityList(endpoint, container) {
+        container.innerHTML =
+            '<div class="loading-state">Loading opportunities...</div>';
+
+        try {
+            const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+                method: 'GET',
+                headers: {
+                    'Accept': 'application/json'
+                }
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || data.success !== true) {
+                throw new Error(
+                    data.message || 'Unable to load opportunities.'
+                );
+            }
+
+            const opportunities = Array.isArray(data.opportunities)
+                ? data.opportunities
+                : [];
+
+            if (opportunities.length === 0) {
+                showEmptyState(
+                    container,
+                    'No opportunities are available here at the moment.'
+                );
+                return;
+            }
+
+            const cards = opportunities
+                .map(renderOpportunityCard)
+                .filter(Boolean);
+
+            if (cards.length === 0) {
+                showEmptyState(
+                    container,
+                    'No displayable opportunities were returned.'
+                );
+                return;
+            }
+
+            container.innerHTML = cards.join('');
+
+        } catch (error) {
+            console.error('Opportunity loading error:', error);
+
+            showErrorState(
+                container,
+                'We could not load opportunities. Please try again.'
+            );
+
+            apiNotice.style.display = 'block';
+            apiNotice.textContent =
+                'Some homepage information could not be loaded from the server.';
+        }
+    }
+
+    async function loadHomepageOpportunities() {
+        apiNotice.style.display = 'none';
+
+        await Promise.all([
+            loadOpportunityList('/opportunities/featured', featuredGrid),
+            loadOpportunityList('/opportunities/latest', latestGrid)
+        ]);
+    }
+
+    /*
+     * Search redirects to the dedicated search page.
+     * The search page will connect to the backend search endpoint.
+     */
+    document.getElementById('homeSearch').addEventListener('submit', event => {
+        event.preventDefault();
+
+        const query = document.getElementById('searchInput').value.trim();
+
+        if (!query) {
+            document.getElementById('searchInput').focus();
+            return;
+        }
+
+        window.location.href =
+            `search.html?q=${encodeURIComponent(query)}`;
+    });
+
+    /*
+     * Initial homepage loading.
+     */
+    loadHomepageOpportunities();
+</script>
+
+</body>
+</html>

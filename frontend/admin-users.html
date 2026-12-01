@@ -1,0 +1,1339 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="OpConnect administrator user management">
+<title>Manage Users | OpConnect Administration</title>
+
+<style>
+:root {
+    --navy: #102a43;
+    --navy-light: #173b59;
+    --blue: #1769aa;
+    --blue-light: #e8f2fb;
+    --gold: #d5a62e;
+    --bg: #f3f6fa;
+    --white: #ffffff;
+    --text: #243b53;
+    --muted: #627d98;
+    --border: #d9e2ec;
+    --green: #237a45;
+    --green-bg: #e5f5e9;
+    --red: #b42318;
+    --red-bg: #fde8e7;
+    --orange: #9a6700;
+    --orange-bg: #fff4d6;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+header {
+    background: var(--navy);
+    color: var(--white);
+    padding: 16px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.brand {
+    color: var(--white);
+    text-decoration: none;
+    font-size: 21px;
+    font-weight: bold;
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.admin-label {
+    font-size: 13px;
+    color: #d9e2ec;
+}
+
+.logout-button {
+    background: #b42318;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 10px 15px;
+    cursor: pointer;
+}
+
+.layout {
+    display: grid;
+    grid-template-columns: 235px minmax(0, 1fr);
+    min-height: calc(100vh - 60px);
+}
+
+.sidebar {
+    background: var(--navy-light);
+    padding: 22px 14px;
+}
+
+.sidebar h3 {
+    color: #bcccdc;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 0 12px;
+    margin: 10px 0 15px;
+}
+
+.sidebar a {
+    display: block;
+    color: white;
+    text-decoration: none;
+    padding: 12px;
+    margin-bottom: 5px;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+.sidebar a:hover,
+.sidebar a.active {
+    background: #285779;
+}
+
+.main {
+    padding: 30px;
+    min-width: 0;
+}
+
+.page-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 24px;
+}
+
+h1 {
+    color: var(--navy);
+    margin: 0 0 8px;
+    font-size: 27px;
+}
+
+.subtitle {
+    color: var(--muted);
+    margin: 0;
+    line-height: 1.5;
+    font-size: 14px;
+}
+
+.panel {
+    background: var(--white);
+    padding: 22px;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px #102a4310;
+    margin-bottom: 22px;
+}
+
+.filters {
+    display: grid;
+    grid-template-columns: minmax(180px, 1fr) 190px auto;
+    gap: 12px;
+    align-items: end;
+}
+
+.field label {
+    display: block;
+    font-weight: bold;
+    font-size: 13px;
+    margin-bottom: 7px;
+    color: var(--text);
+}
+
+.field input,
+.field select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 14px;
+    background: white;
+    color: var(--text);
+}
+
+button {
+    font-family: inherit;
+}
+
+.primary-button {
+    background: var(--blue);
+    color: white;
+    border: none;
+    padding: 12px 17px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.primary-button:hover {
+    background: #12558b;
+}
+
+.secondary-button {
+    background: var(--navy);
+    color: white;
+    border: none;
+    padding: 10px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.danger-button {
+    background: var(--red);
+    color: white;
+    border: none;
+    padding: 10px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.table-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 17px;
+}
+
+.table-heading h2 {
+    color: var(--navy);
+    font-size: 18px;
+    margin: 0;
+}
+
+.result-count {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 850px;
+}
+
+th,
+td {
+    padding: 14px 12px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+th {
+    background: #f5f8fb;
+    color: var(--navy);
+    font-weight: bold;
+}
+
+td {
+    color: var(--text);
+}
+
+tbody tr:hover {
+    background: #f8fbfd;
+}
+
+.user-name {
+    font-weight: bold;
+    color: var(--navy);
+}
+
+.user-email {
+    color: var(--muted);
+    margin-top: 4px;
+    font-size: 12px;
+}
+
+.status {
+    display: inline-block;
+    padding: 6px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+    text-transform: capitalize;
+}
+
+.status-active {
+    background: var(--green-bg);
+    color: var(--green);
+}
+
+.status-pending {
+    background: var(--orange-bg);
+    color: var(--orange);
+}
+
+.status-suspended,
+.status-disabled {
+    background: var(--red-bg);
+    color: var(--red);
+}
+
+.status-unknown {
+    background: #edf2f7;
+    color: var(--muted);
+}
+
+.action-button {
+    background: var(--blue-light);
+    color: var(--blue);
+    border: none;
+    padding: 8px 11px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.message {
+    display: none;
+    padding: 13px 15px;
+    border-radius: 6px;
+    margin-bottom: 18px;
+    line-height: 1.5;
+    font-size: 14px;
+}
+
+.message.error {
+    display: block;
+    background: var(--red-bg);
+    color: var(--red);
+}
+
+.message.success {
+    display: block;
+    background: var(--green-bg);
+    color: var(--green);
+}
+
+.message.info {
+    display: block;
+    background: var(--blue-light);
+    color: var(--blue);
+}
+
+.loading,
+.empty-state {
+    padding: 35px 15px;
+    text-align: center;
+    color: var(--muted);
+}
+
+.pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+}
+
+.pagination-buttons {
+    display: flex;
+    gap: 8px;
+}
+
+.pagination button {
+    padding: 9px 14px;
+    border: 1px solid var(--border);
+    background: white;
+    color: var(--navy);
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.pagination button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #0008;
+    z-index: 1000;
+    padding: 20px;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-backdrop.open {
+    display: flex;
+}
+
+.modal {
+    background: white;
+    width: 100%;
+    max-width: 540px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 25px;
+    border-radius: 12px;
+}
+
+.modal h2 {
+    margin-top: 0;
+    color: var(--navy);
+}
+
+.modal-close {
+    float: right;
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--muted);
+}
+
+.detail-row {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    font-size: 13px;
+}
+
+.detail-row strong {
+    color: var(--navy);
+}
+
+.modal .field {
+    margin-top: 20px;
+}
+
+.modal-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 22px;
+}
+
+footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    padding: 25px;
+}
+
+@media(max-width: 850px) {
+    .layout {
+        grid-template-columns: 1fr;
+    }
+
+    .sidebar {
+        display: flex;
+        overflow-x: auto;
+        gap: 5px;
+        padding: 10px;
+    }
+
+    .sidebar h3 {
+        display: none;
+    }
+
+    .sidebar a {
+        white-space: nowrap;
+        margin: 0;
+    }
+
+    .main {
+        padding: 20px;
+    }
+}
+
+@media(max-width: 600px) {
+    .filters {
+        grid-template-columns: 1fr;
+    }
+
+    .page-heading {
+        display: block;
+    }
+
+    .header-right {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .panel {
+        padding: 16px;
+    }
+
+    h1 {
+        font-size: 23px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <a class="brand" href="admin-dashboard.html">OpConnect Administration</a>
+
+    <div class="header-right">
+        <span class="admin-label">Administrator panel</span>
+        <button class="logout-button" id="logoutButton">Log out</button>
+    </div>
+</header>
+
+<div class="layout">
+
+    <aside class="sidebar">
+        <h3>Administration</h3>
+
+        <a href="admin-dashboard.html">Dashboard</a>
+        <a href="admin-users.html" class="active">Manage Users</a>
+        <a href="admin-organisations.html">Organisations</a>
+        <a href="admin-opportunities.html">Opportunities</a>
+        <a href="admin-reports.html">Reports</a>
+        <a href="admin-moderation.html">Moderation</a>
+        <a href="admin-payments.html">Payments</a>
+        <a href="admin-plans.html">Subscription Plans</a>
+        <a href="admin-email-logs.html">Email Logs</a>
+        <a href="admin-activity-logs.html">Activity Logs</a>
+    </aside>
+
+    <main class="main">
+
+        <div class="page-heading">
+            <div>
+                <h1>Manage Users</h1>
+                <p class="subtitle">
+                    View registered users, search accounts and manage account statuses.
+                </p>
+            </div>
+        </div>
+
+        <div id="message" class="message" role="alert"></div>
+
+        <section class="panel">
+
+            <div class="table-heading">
+                <h2>Search and filter users</h2>
+            </div>
+
+            <form id="filterForm" class="filters">
+
+                <div class="field">
+                    <label for="searchInput">Search users</label>
+                    <input
+                        type="search"
+                        id="searchInput"
+                        placeholder="Name, email or phone number"
+                    >
+                </div>
+
+                <div class="field">
+                    <label for="statusFilter">Account status</label>
+                    <select id="statusFilter">
+                        <option value="">All statuses</option>
+                        <option value="active">Active</option>
+                        <option value="pending">Pending</option>
+                        <option value="suspended">Suspended</option>
+                        <option value="disabled">Disabled</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="primary-button">
+                    Search users
+                </button>
+
+            </form>
+
+        </section>
+
+        <section class="panel">
+
+            <div class="table-heading">
+                <h2>Registered users</h2>
+                <span class="result-count" id="resultCount">
+                    Loading users...
+                </span>
+            </div>
+
+            <div class="table-wrapper">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>Phone</th>
+                            <th>Account status</th>
+                            <th>Email verified</th>
+                            <th>Registration date</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="usersTableBody">
+                        <tr>
+                            <td colspan="6" class="loading">
+                                Loading registered users...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+            </div>
+
+            <div class="pagination">
+
+                <span id="paginationInfo" class="result-count">
+                    Page 1
+                </span>
+
+                <div class="pagination-buttons">
+                    <button id="previousButton" disabled>
+                        Previous
+                    </button>
+
+                    <button id="nextButton" disabled>
+                        Next
+                    </button>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<!-- USER DETAILS AND STATUS MODAL -->
+
+<div class="modal-backdrop" id="userModal">
+
+    <div class="modal">
+
+        <button class="modal-close" id="closeModal" aria-label="Close">
+            &times;
+        </button>
+
+        <h2>User details</h2>
+
+        <div id="userDetails">
+            Select a user to view their details.
+        </div>
+
+        <div class="field">
+            <label for="newStatus">Change account status</label>
+
+            <select id="newStatus">
+                <option value="active">Active</option>
+                <option value="pending">Pending</option>
+                <option value="suspended">Suspended</option>
+                <option value="disabled">Disabled</option>
+            </select>
+        </div>
+
+        <div class="modal-actions">
+            <button class="primary-button" id="saveStatusButton">
+                Save status
+            </button>
+
+            <button class="secondary-button" id="cancelModalButton">
+                Close
+            </button>
+        </div>
+
+    </div>
+
+</div>
+
+<footer>
+    © <span id="year"></span> OpConnect Administration. All rights reserved.
+</footer>
+
+<script>
+'use strict';
+
+/* ==========================================
+   CONFIGURATION
+========================================== */
+
+const API_BASE =
+    'https://opportunity-connect-production.up.railway.app/api';
+
+const token =
+    sessionStorage.getItem('opconnectSessionToken');
+
+const PAGE_LIMIT = 20;
+
+let currentPage = 1;
+let currentUsers = [];
+let selectedUser = null;
+let isLoading = false;
+
+
+/* ==========================================
+   ELEMENT REFERENCES
+========================================== */
+
+const messageBox =
+    document.getElementById('message');
+
+const usersTableBody =
+    document.getElementById('usersTableBody');
+
+const resultCount =
+    document.getElementById('resultCount');
+
+const paginationInfo =
+    document.getElementById('paginationInfo');
+
+const previousButton =
+    document.getElementById('previousButton');
+
+const nextButton =
+    document.getElementById('nextButton');
+
+const userModal =
+    document.getElementById('userModal');
+
+const userDetails =
+    document.getElementById('userDetails');
+
+const newStatus =
+    document.getElementById('newStatus');
+
+const saveStatusButton =
+    document.getElementById('saveStatusButton');
+
+
+/* ==========================================
+   AUTHENTICATION CHECK
+========================================== */
+
+if (!token) {
+    window.location.href = 'admin-login.html';
+}
+
+
+/* ==========================================
+   GENERAL FUNCTIONS
+========================================== */
+
+function showMessage(text, type = 'info') {
+    messageBox.textContent = text;
+    messageBox.className = 'message ' + type;
+
+    window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+    });
+}
+
+function clearMessage() {
+    messageBox.textContent = '';
+    messageBox.className = 'message';
+}
+
+function escapeHTML(value) {
+    return String(value ?? '').replace(/[&<>"']/g, function(character) {
+        const entities = {
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#039;'
+        };
+
+        return entities[character];
+    });
+}
+
+function formatDate(value) {
+    if (!value) {
+        return 'Not available';
+    }
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+        return 'Not available';
+    }
+
+    return date.toLocaleDateString('en-KE', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric'
+    });
+}
+
+function formatStatus(status) {
+    return String(status || 'unknown')
+        .replace(/[_-]+/g, ' ')
+        .replace(/\b\w/g, character => character.toUpperCase());
+}
+
+function getStatusClass(status) {
+    const value = String(status || '').toLowerCase();
+
+    if (value === 'active') return 'status-active';
+    if (value === 'pending') return 'status-pending';
+    if (value === 'suspended') return 'status-suspended';
+    if (value === 'disabled') return 'status-disabled';
+
+    return 'status-unknown';
+}
+
+
+/* ==========================================
+   API REQUEST FUNCTION
+========================================== */
+
+async function apiRequest(endpoint, options = {}) {
+
+    const headers = {
+        'Authorization': 'Bearer ' + token,
+        ...(options.headers || {})
+    };
+
+    if (options.body && !headers['Content-Type']) {
+        headers['Content-Type'] = 'application/json';
+    }
+
+    const response = await fetch(API_BASE + endpoint, {
+        ...options,
+        headers
+    });
+
+    let data;
+
+    try {
+        data = await response.json();
+    } catch (error) {
+        throw new Error('The server returned an invalid response.');
+    }
+
+    if (response.status === 401) {
+        sessionStorage.removeItem('opconnectSessionToken');
+        sessionStorage.removeItem('opconnectUser');
+
+        window.location.href = 'admin-login.html';
+
+        throw new Error('Your session has expired. Please sign in again.');
+    }
+
+    if (response.status === 403) {
+        throw new Error(
+            data.message ||
+            'You do not have permission to manage users.'
+        );
+    }
+
+    if (!response.ok || data.success === false) {
+        throw new Error(
+            data.message ||
+            'The requested operation could not be completed.'
+        );
+    }
+
+    return data;
+}
+
+
+/* ==========================================
+   LOAD USERS
+========================================== */
+
+async function loadUsers() {
+
+    if (isLoading) return;
+
+    isLoading = true;
+    clearMessage();
+
+    usersTableBody.innerHTML = `
+        <tr>
+            <td colspan="6" class="loading">
+                Loading registered users...
+            </td>
+        </tr>
+    `;
+
+    resultCount.textContent = 'Loading...';
+
+    previousButton.disabled = true;
+    nextButton.disabled = true;
+
+    const search =
+        document.getElementById('searchInput').value.trim();
+
+    const status =
+        document.getElementById('statusFilter').value;
+
+    const offset = (currentPage - 1) * PAGE_LIMIT;
+
+    const params = new URLSearchParams();
+
+    params.set('limit', PAGE_LIMIT);
+    params.set('offset', offset);
+
+    if (search) {
+        params.set('search', search);
+    }
+
+    if (status) {
+        params.set('status', status);
+    }
+
+    try {
+
+        const data = await apiRequest(
+            '/admin/users?' + params.toString()
+        );
+
+        /*
+         * The current backend returns:
+         * {
+         *   success: true,
+         *   result: [user records]
+         * }
+         */
+
+        const users = Array.isArray(data.result)
+            ? data.result
+            : [];
+
+        currentUsers = users;
+
+        renderUsers(users);
+
+        resultCount.textContent =
+            users.length + ' user(s) on this page';
+
+        paginationInfo.textContent =
+            'Page ' + currentPage;
+
+        previousButton.disabled =
+            currentPage <= 1;
+
+        /*
+         * The current users endpoint returns an array,
+         * not a total-count field.
+         *
+         * Therefore, the Next button is enabled when
+         * the current page is full. A shorter page
+         * indicates that there are no more results.
+         */
+
+        nextButton.disabled =
+            users.length < PAGE_LIMIT;
+
+    } catch (error) {
+
+        usersTableBody.innerHTML = `
+            <tr>
+                <td colspan="6" class="empty-state">
+                    Unable to load users.
+                </td>
+            </tr>
+        `;
+
+        resultCount.textContent = 'Unable to load users';
+
+        showMessage(error.message, 'error');
+
+    } finally {
+        isLoading = false;
+    }
+}
+
+
+/* ==========================================
+   DISPLAY USERS IN TABLE
+========================================== */
+
+function renderUsers(users) {
+
+    if (!users.length) {
+
+        usersTableBody.innerHTML = `
+            <tr>
+                <td colspan="6" class="empty-state">
+                    No users were found matching your search.
+                </td>
+            </tr>
+        `;
+
+        return;
+    }
+
+    usersTableBody.innerHTML = users.map(user => {
+
+        const userId = escapeHTML(user.user_id);
+        const name = escapeHTML(user.full_name || 'Unnamed user');
+        const email = escapeHTML(user.email || 'No email');
+        const phone = escapeHTML(user.phone || 'Not provided');
+
+        const status = String(
+            user.account_status || 'unknown'
+        ).toLowerCase();
+
+        const statusClass = getStatusClass(status);
+
+        const verified = user.email_verified_at
+            ? 'Verified'
+            : 'Not verified';
+
+        const verifiedColor = user.email_verified_at
+            ? 'var(--green)'
+            : 'var(--orange)';
+
+        return `
+            <tr>
+                <td>
+                    <div class="user-name">${name}</div>
+                    <div class="user-email">${email}</div>
+                </td>
+
+                <td>${phone}</td>
+
+                <td>
+                    <span class="status ${statusClass}">
+                        ${escapeHTML(formatStatus(status))}
+                    </span>
+                </td>
+
+                <td>
+                    <span style="color:${verifiedColor};font-weight:bold">
+                        ${verified}
+                    </span>
+                </td>
+
+                <td>${escapeHTML(formatDate(user.created_at))}</td>
+
+                <td>
+                    <button
+                        class="action-button"
+                        data-user-id="${userId}"
+                        type="button"
+                    >
+                        Manage
+                    </button>
+                </td>
+            </tr>
+        `;
+
+    }).join('');
+}
+
+
+/* ==========================================
+   OPEN USER DETAILS
+========================================== */
+
+function openUserModal(userId) {
+
+    selectedUser = currentUsers.find(
+        user => String(user.user_id) === String(userId)
+    );
+
+    if (!selectedUser) {
+        showMessage('The selected user could not be found.', 'error');
+        return;
+    }
+
+    const user = selectedUser;
+
+    userDetails.innerHTML = `
+        <div class="detail-row">
+            <strong>User ID</strong>
+            <span>${escapeHTML(user.user_id)}</span>
+        </div>
+
+        <div class="detail-row">
+            <strong>Full name</strong>
+            <span>${escapeHTML(user.full_name || 'Not provided')}</span>
+        </div>
+
+        <div class="detail-row">
+            <strong>Email</strong>
+            <span>${escapeHTML(user.email || 'Not provided')}</span>
+        </div>
+
+        <div class="detail-row">
+            <strong>Phone</strong>
+            <span>${escapeHTML(user.phone || 'Not provided')}</span>
+        </div>
+
+        <div class="detail-row">
+            <strong>Account status</strong>
+            <span>${escapeHTML(formatStatus(user.account_status))}</span>
+        </div>
+
+        <div class="detail-row">
+            <strong>Email verification</strong>
+            <span>${user.email_verified_at ? 'Verified' : 'Not verified'}</span>
+        </div>
+
+        <div class="detail-row">
+            <strong>Registration date</strong>
+            <span>${escapeHTML(formatDate(user.created_at))}</span>
+        </div>
+    `;
+
+    newStatus.value =
+        String(user.account_status || 'pending').toLowerCase();
+
+    userModal.classList.add('open');
+}
+
+
+/* ==========================================
+   CLOSE USER MODAL
+========================================== */
+
+function closeUserModal() {
+
+    userModal.classList.remove('open');
+
+    selectedUser = null;
+}
+
+document.getElementById('closeModal')
+    .addEventListener('click', closeUserModal);
+
+document.getElementById('cancelModalButton')
+    .addEventListener('click', closeUserModal);
+
+userModal.addEventListener('click', function(event) {
+
+    if (event.target === userModal) {
+        closeUserModal();
+    }
+
+});
+
+
+/* ==========================================
+   SAVE USER ACCOUNT STATUS
+========================================== */
+
+saveStatusButton.addEventListener('click', async function() {
+
+    if (!selectedUser) {
+        showMessage('Please select a user first.', 'error');
+        return;
+    }
+
+    const userId = selectedUser.user_id;
+
+    const status = newStatus.value;
+
+    const currentStatus =
+        String(selectedUser.account_status || '').toLowerCase();
+
+    if (status === currentStatus) {
+        showMessage(
+            'The selected user already has this account status.',
+            'info'
+        );
+
+        closeUserModal();
+        return;
+    }
+
+    const confirmation = window.confirm(
+        'Are you sure you want to change this user account status to "' +
+        formatStatus(status) +
+        '"?'
+    );
+
+    if (!confirmation) return;
+
+    saveStatusButton.disabled = true;
+    saveStatusButton.textContent = 'Saving...';
+
+    try {
+
+        /*
+         * The backend expects:
+         * PATCH /api/admin/users/:userId/status
+         *
+         * Request body:
+         * { "status": "active" }
+         */
+
+        await apiRequest(
+            '/admin/users/' +
+            encodeURIComponent(userId) +
+            '/status',
+            {
+                method: 'PATCH',
+                body: JSON.stringify({
+                    status: status
+                })
+            }
+        );
+
+        closeUserModal();
+
+        showMessage(
+            'The user account status was updated successfully.',
+            'success'
+        );
+
+        await loadUsers();
+
+    } catch (error) {
+
+        showMessage(error.message, 'error');
+
+    } finally {
+
+        saveStatusButton.disabled = false;
+        saveStatusButton.textContent = 'Save status';
+
+    }
+
+});
+
+
+/* ==========================================
+   TABLE ACTION BUTTONS
+========================================== */
+
+usersTableBody.addEventListener('click', function(event) {
+
+    const button = event.target.closest('[data-user-id]');
+
+    if (!button) return;
+
+    openUserModal(button.dataset.userId);
+
+});
+
+
+/* ==========================================
+   SEARCH AND FILTER
+========================================== */
+
+document.getElementById('filterForm')
+    .addEventListener('submit', function(event) {
+
+        event.preventDefault();
+
+        currentPage = 1;
+
+        loadUsers();
+
+    });
+
+
+/* ==========================================
+   PAGINATION
+========================================== */
+
+previousButton.addEventListener('click', function() {
+
+    if (currentPage > 1) {
+
+        currentPage--;
+
+        loadUsers();
+
+    }
+
+});
+
+nextButton.addEventListener('click', function() {
+
+    if (!nextButton.disabled) {
+
+        currentPage++;
+
+        loadUsers();
+
+    }
+
+});
+
+
+/* ==========================================
+   LOG OUT
+========================================== */
+
+document.getElementById('logoutButton')
+    .addEventListener('click', async function() {
+
+        const confirmation = window.confirm(
+            'Are you sure you want to log out of the administration panel?'
+        );
+
+        if (!confirmation) return;
+
+        try {
+
+            await fetch(API_BASE + '/auth/logout', {
+                method: 'POST',
+                headers: {
+                    'Authorization': 'Bearer ' + token
+                }
+            });
+
+        } catch (error) {
+            // Local session is cleared even if the request fails.
+        }
+
+        sessionStorage.removeItem('opconnectSessionToken');
+        sessionStorage.removeItem('opconnectUser');
+
+        window.location.href = 'admin-login.html';
+
+    });
+
+
+/* ==========================================
+   INITIALISE PAGE
+========================================== */
+
+document.getElementById('year').textContent =
+    new Date().getFullYear();
+
+if (token) {
+    loadUsers();
+}
+
+</script>
+
+</body>
+</html>

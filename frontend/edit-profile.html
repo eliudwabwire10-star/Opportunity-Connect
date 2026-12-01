@@ -1,0 +1,61 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Edit Profile | OpConnect</title>
+<style>
+:root{--navy:#102a43;--blue:#1769aa;--gold:#d6a83b;--bg:#f3f6fa;--text:#243b53;--muted:#627d98;--border:#d9e2ec}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--text)}header{background:var(--navy);padding:17px 6%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px}.brand{font-size:22px;font-weight:800;color:white;text-decoration:none}.brand span{color:var(--gold)}nav{display:flex;gap:18px;flex-wrap:wrap}nav a{color:white;text-decoration:none;font-size:14px}.wrap{max-width:850px;margin:35px auto;padding:0 20px}.panel{background:white;border:1px solid var(--border);border-radius:13px;padding:28px}.muted{color:var(--muted);font-size:14px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.group{display:flex;flex-direction:column;gap:7px}.full{grid-column:1/-1}label{font-size:13px;font-weight:700}input,textarea,select{width:100%;padding:12px;border:1px solid #bcccdc;border-radius:7px;font:inherit;color:var(--text);background:white}textarea{min-height:115px;resize:vertical}.help{font-size:12px;color:var(--muted)}.buttons{display:flex;gap:12px;margin-top:23px;flex-wrap:wrap}.btn{padding:12px 19px;border:0;border-radius:7px;background:var(--blue);color:white;font-weight:700;cursor:pointer;text-decoration:none}.secondary{background:#e8eef5;color:var(--navy)}.message{display:none;padding:13px;border-radius:8px;margin:15px 0}.success{display:block;background:#e5f5ec;color:#17633a}.error{display:block;background:#fde8e7;color:#9b1c1c}footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}@media(max-width:650px){.form-grid{grid-template-columns:1fr}.full{grid-column:auto}.panel{padding:20px}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="index.html">Op<span>Connect</span></a><nav><a href="dashboard.html">Dashboard</a><a href="profile.html">My Profile</a><a href="opportunities.html">Opportunities</a></nav></header>
+<main class="wrap"><section class="panel">
+<h1>Edit your profile</h1><p class="muted">Keep your personal and professional information accurate and up to date.</p>
+<div id="message" class="message" role="status"></div>
+<form id="profileForm">
+<div class="form-grid">
+<div class="group"><label for="fullName">Full name</label><input id="fullName" maxlength="150" required></div>
+<div class="group"><label for="phone">Phone number</label><input id="phone" type="tel" maxlength="30"></div>
+<div class="group full"><label for="bio">Biography</label><textarea id="bio" maxlength="2000" placeholder="Introduce yourself, your interests and experience."></textarea><span class="help">Maximum 2,000 characters.</span></div>
+<div class="group"><label for="country">Country</label><input id="country" maxlength="100"></div>
+<div class="group"><label for="county">County / State</label><input id="county" maxlength="100"></div>
+<div class="group"><label for="town">Town / City</label><input id="town" maxlength="100"></div>
+<div class="group"><label for="educationLevel">Education level</label><select id="educationLevel"><option value="">Select education level</option><option>Primary</option><option>Secondary</option><option>Certificate</option><option>Diploma</option><option>Bachelor's degree</option><option>Postgraduate diploma</option><option>Master's degree</option><option>Doctorate</option><option>Other</option></select></div>
+<div class="group"><label for="professionalField">Professional field</label><input id="professionalField" maxlength="150" placeholder="e.g. Education, Technology"></div>
+<div class="group"><label for="website">Personal website</label><input id="website" type="url" maxlength="255" placeholder="https://example.com"></div>
+<div class="group"><label for="linkedinUrl">LinkedIn profile URL</label><input id="linkedinUrl" type="url" maxlength="255" placeholder="https://linkedin.com/in/yourname"></div>
+<div class="group full"><label for="profilePhoto">Profile photo URL</label><input id="profilePhoto" type="url" maxlength="500" placeholder="https://..."><span class="help">Enter a publicly accessible image URL. This form does not upload image files.</span></div>
+</div>
+<div class="buttons"><button class="btn" id="saveButton" type="submit">Save changes</button><a class="btn secondary" href="profile.html">Cancel</a></div>
+</form>
+</section></main><footer>© <span id="year"></span> OpConnect</footer>
+<script>
+const API='https://opportunity-connect-production.up.railway.app/api';const token=sessionStorage.getItem('opconnectSessionToken');const headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'};const form=document.getElementById('profileForm');const message=document.getElementById('message');
+document.getElementById('year').textContent=new Date().getFullYear();
+function show(text,type){message.textContent=text;message.className='message '+type}
+function set(id,value){document.getElementById(id).value=value??''}
+async function load(){
+if(!token){location.href='login.html?redirect=edit-profile.html';return}
+try{
+const [uRes,pRes]=await Promise.all([fetch(API+'/users/me',{headers}),fetch(API+'/users/me/profile',{headers})]);const u=await uRes.json();const p=await pRes.json();if(!uRes.ok)throw new Error(u.message||'Could not load account details.');if(!pRes.ok)throw new Error(p.message||'Could not load profile details.');
+const user=u.user||{},profile=p.profile||{};set('fullName',user.full_name);set('phone',user.phone);set('bio',profile.bio);set('country',profile.country);set('county',profile.county);set('town',profile.town);set('educationLevel',profile.education_level);set('professionalField',profile.professional_field);set('website',profile.website);set('linkedinUrl',profile.linkedin_url);set('profilePhoto',profile.profile_photo);
+}catch(e){show(e.message,'error')}
+}
+form.addEventListener('submit',async e=>{
+e.preventDefault();if(!token){location.href='login.html';return}
+const button=document.getElementById('saveButton');button.disabled=true;button.textContent='Saving...';message.className='message';
+try{
+const account={fullName:document.getElementById('fullName').value.trim(),phone:document.getElementById('phone').value.trim()};
+const profile={bio:document.getElementById('bio').value.trim(),country:document.getElementById('country').value.trim(),county:document.getElementById('county').value.trim(),town:document.getElementById('town').value.trim(),educationLevel:document.getElementById('educationLevel').value,professionalField:document.getElementById('professionalField').value.trim(),website:document.getElementById('website').value.trim(),linkedinUrl:document.getElementById('linkedinUrl').value.trim(),profilePhoto:document.getElementById('profilePhoto').value.trim()};
+const [aRes,pRes]=await Promise.all([fetch(API+'/users/me',{method:'PATCH',headers,body:JSON.stringify(account)}),fetch(API+'/users/me/profile',{method:'PATCH',headers,body:JSON.stringify(profile)})]);
+const a=await aRes.json();const p=await pRes.json();if(!aRes.ok)throw new Error(a.message||'Could not update account details.');if(!pRes.ok)throw new Error(p.message||'Account details saved, but profile details could not be saved.');
+show('Your profile has been updated successfully.','success');
+}catch(err){show(err.message,'error')}
+finally{button.disabled=false;button.textContent='Save changes'}
+});
+load();
+</script>
+</body>
+</html>

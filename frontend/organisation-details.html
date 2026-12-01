@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Organisation Details | OpConnect</title>
+<title>Organisation Details | Opnect</title>
 <style>
 :root{--navy:#102a43;--blue:#1769aa;--gold:#d6a83b;--bg:#f3f6fa;--text:#243b53;--muted:#627d98;--border:#d9e2ec}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--text)}header{background:var(--navy);padding:17px 6%;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}.brand{font-size:22px;font-weight:800;color:white;text-decoration:none}.brand span{color:var(--gold)}nav{display:flex;gap:18px;flex-wrap:wrap}nav a{color:white;text-decoration:none;font-size:14px}.wrap{max-width:1050px;margin:32px auto;padding:0 20px}.panel{background:white;border:1px solid var(--border);border-radius:12px;padding:23px;margin-bottom:18px}.muted{color:var(--muted);font-size:14px}.hero{display:flex;gap:20px;align-items:center;flex-wrap:wrap}.logo{width:90px;height:90px;border-radius:12px;object-fit:cover;background:#e8eef5}.hero h1{margin:0 0 8px}.tag{display:inline-block;background:#e8eef5;padding:6px 10px;border-radius:20px;font-size:12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.group{display:flex;flex-direction:column;gap:7px;margin-bottom:14px}label{font-size:13px;font-weight:700}input,select,textarea{padding:11px;border:1px solid #bcccdc;border-radius:7px;font:inherit;width:100%}textarea{min-height:100px;resize:vertical}.btn{padding:10px 15px;border:0;border-radius:7px;background:var(--blue);color:white;font-weight:700;cursor:pointer}.member{padding:13px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.member:last-child{border:0}.message{padding:13px;border-radius:8px;background:#f3f6fa;color:var(--muted);margin:12px 0}.error{background:#fde8e7;color:#9b1c1c}.success{background:#e5f5ec;color:#17633a}.history{padding:12px 0;border-bottom:1px solid var(--border)}.history:last-child{border:0}footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}@media(max-width:650px){.grid{grid-template-columns:1fr}.panel{padding:18px}}
@@ -56,7 +56,7 @@
 <h3>Verification history</h3><div id="verificationHistory" class="muted">Loading verification history...</div>
 </section>
 </main>
-<footer>© <span id="year"></span> OpConnect</footer>
+<footer>© <span id="year"></span> Opnect</footer>
 <script>
 const API='https://opportunity-connect-production.up.railway.app/api';const token=sessionStorage.getItem('opconnectSessionToken');const headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'};const id=new URLSearchParams(location.search).get('id');let organisation=null;
 document.getElementById('year').textContent=new Date().getFullYear();

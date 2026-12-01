@@ -1,0 +1,74 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checkout | OpConnect</title>
+<style>
+:root{--navy:#102747;--blue:#2457a7;--gold:#d6a63b;--bg:#f4f7fb;--text:#243247;--muted:#718096;--border:#e1e7ef}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--text)}
+header{background:var(--navy);color:white;padding:18px 5%;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}header a{color:white;text-decoration:none}
+main{max-width:650px;margin:40px auto;padding:0 18px}.card{background:white;border:1px solid var(--border);border-radius:13px;padding:25px}
+label{display:block;font-weight:600;margin:18px 0 7px}input{width:100%;padding:13px;border:1px solid var(--border);border-radius:8px;font:inherit}
+button{width:100%;border:0;border-radius:8px;padding:14px;background:var(--blue);color:white;font-weight:700;cursor:pointer;margin-top:20px}
+button:disabled{opacity:.6;cursor:not-allowed}.notice{padding:13px;background:#edf4ff;border-radius:8px;margin:15px 0;line-height:1.5}
+.error{background:#fff0f0;color:#a32626}.success{background:#eaf8ef;color:#176b38}.muted{color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<header><strong>OpConnect</strong><nav><a href="subscription-plans.html">Plans</a>　<a href="dashboard.html">Dashboard</a></nav></header>
+<main>
+<h1>Secure Checkout</h1>
+<p class="muted">Start your subscription payment using M-Pesa.</p>
+<section class="card">
+<h2>Payment details</h2>
+<div class="notice" id="planNotice">Checking selected plan...</div>
+<form id="checkoutForm">
+<label for="phoneNumber">M-Pesa phone number</label>
+<input id="phoneNumber" type="tel" placeholder="07XXXXXXXX or 2547XXXXXXXX" required autocomplete="tel">
+<p class="muted">Enter the Kenyan mobile number that should receive the M-Pesa payment prompt.</p>
+<button id="payButton" type="submit">Request M-Pesa Payment</button>
+</form>
+<div id="message" aria-live="polite"></div>
+</section>
+</main>
+<script>
+const API='https://opportunity-connect-production.up.railway.app/api';
+const token=sessionStorage.getItem('opconnectSessionToken');
+const params=new URLSearchParams(location.search);
+const planId=Number(params.get('planId'));
+const $=id=>document.getElementById(id);
+function show(text,type='notice'){$('message').innerHTML=`<div class="${type}">${text}</div>`;}
+if(!token){location.href='login.html';}
+if(!Number.isSafeInteger(planId)||planId<=0){
+ $('planNotice').textContent='No valid plan has been selected. Return to the subscription plans page.';
+ $('payButton').disabled=true;
+}else{
+ $('planNotice').textContent='Selected plan ID: '+planId+'. The server will verify the plan and its current price before creating a payment.';
+}
+$('checkoutForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ if(!Number.isSafeInteger(planId)||planId<=0)return show('Please select a valid subscription plan.','error');
+ const phoneNumber=$('phoneNumber').value.trim();
+ if(!/^(?:254|0)7\d{8}$/.test(phoneNumber))return show('Enter a valid Kenyan mobile number, for example 0712345678.','error');
+ const button=$('payButton');button.disabled=true;button.textContent='Starting payment...';
+ try{
+ const response=await fetch(API+'/payments/mpesa/stk-push',{
+ method:'POST',
+ headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},
+ body:JSON.stringify({planId,phoneNumber})
+ });
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok||data.success===false)throw Error(data.message||'Unable to start payment.');
+ const payment=data.data;
+ if(!payment?.paymentId)throw Error('The server did not return a payment reference.');
+ sessionStorage.setItem('opconnectLastPaymentId',String(payment.paymentId));
+ location.href='payment-status.html?paymentId='+encodeURIComponent(payment.paymentId);
+ }catch(error){
+ show(error.message,'error');button.disabled=false;button.textContent='Request M-Pesa Payment';
+ }
+});
+</script>
+</body>
+</html>

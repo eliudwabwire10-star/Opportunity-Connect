@@ -1,0 +1,288 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Browse jobs, scholarships, internships, grants, fellowships, training and other opportunities on OpConnect.">
+<meta name="theme-color" content="#102b46">
+<title>Explore Opportunities | OpConnect</title>
+<style>
+:root{--navy:#102b46;--blue:#2463a6;--gold:#e7ad42;--bg:#f5f7fa;--white:#fff;--text:#263445;--muted:#718096;--border:#e3e9ef;--shadow:0 8px 25px rgba(16,43,70,.07)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+a{text-decoration:none;color:inherit}
+button,input,select{font:inherit}
+.container{width:min(1160px,92%);margin:auto}
+header{background:#fff;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10}
+.navbar{min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{font-size:25px;font-weight:800;color:var(--navy)}
+.brand span{color:var(--gold)}
+nav{display:flex;gap:22px;align-items:center}
+nav a{font-size:14px;font-weight:600;color:#46566a}
+nav a:hover{color:var(--blue)}
+.btn{border:0;border-radius:7px;padding:12px 18px;font-weight:700;cursor:pointer;display:inline-flex;justify-content:center;align-items:center}
+.primary{background:var(--blue);color:#fff}
+.primary:hover{background:var(--navy)}
+.outline{background:#fff;border:1px solid var(--border);color:var(--navy)}
+.hero{background:linear-gradient(115deg,#102b46,#1d527d);color:#fff;padding:55px 0}
+.hero h1{font-size:clamp(30px,5vw,43px);margin-bottom:8px}
+.hero p{color:#dce8f3;max-width:680px}
+main{padding:35px 0 70px}
+.search-panel{background:#fff;padding:22px;border-radius:12px;box-shadow:var(--shadow);margin-top:-65px;position:relative}
+.search-row{display:grid;grid-template-columns:1fr auto;gap:12px}
+input,select{width:100%;padding:12px 13px;border:1px solid var(--border);border-radius:7px;background:#fff;color:var(--text);outline:none}
+input:focus,select:focus{border-color:var(--blue)}
+.filters{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:13px}
+.content-heading{display:flex;justify-content:space-between;align-items:center;gap:15px;margin:30px 0 18px}
+.content-heading h2{font-size:23px;color:var(--navy)}
+#resultCount{font-size:13px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{background:#fff;border:1px solid var(--border);border-radius:11px;padding:21px;display:flex;flex-direction:column;min-height:245px;box-shadow:0 3px 12px rgba(16,43,70,.03);transition:.2s}
+.card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.tag{align-self:flex-start;background:#edf4fb;color:var(--blue);padding:5px 10px;border-radius:30px;font-size:11px;font-weight:700;text-transform:capitalize;margin-bottom:13px}
+.card h3{font-size:18px;color:var(--navy);line-height:1.4;margin-bottom:8px}
+.card .summary{font-size:13px;color:var(--muted);margin-bottom:15px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.meta{font-size:12px;color:#64758a;margin-top:auto;border-top:1px solid var(--border);padding-top:12px}
+.card-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+.card-bottom a{font-size:13px;color:var(--blue);font-weight:700}
+.featured{color:#9a6b00;font-size:11px;font-weight:700}
+.state{grid-column:1/-1;background:#fff;border:1px solid var(--border);border-radius:10px;padding:35px;text-align:center;color:var(--muted)}
+.state button{margin-top:12px}
+.pagination{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:28px}
+.pagination button:disabled{opacity:.45;cursor:not-allowed}
+footer{background:#0c2238;color:#c4d0dc;padding:35px 0;text-align:center;font-size:13px}
+footer a{color:var(--gold);margin:0 8px}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.filters{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){nav{gap:10px;flex-wrap:wrap;justify-content:flex-end}nav a{font-size:12px}.navbar{padding:12px 0}.search-row{grid-template-columns:1fr}.grid,.filters{grid-template-columns:1fr}.content-heading{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<header>
+<div class="container navbar">
+<a href="index.html" class="brand">Op<span>Connect</span></a>
+<nav>
+<a href="index.html">Home</a>
+<a href="opportunities.html">Opportunities</a>
+<a href="organisations.html">Organisations</a>
+<a href="dashboard.html">Dashboard</a>
+<a href="login.html">Login</a>
+</nav>
+</div>
+</header>
+
+<section class="hero">
+<div class="container">
+<h1>Explore Opportunities</h1>
+<p>Discover opportunities that can help you learn, develop your skills and take your next step.</p>
+</div>
+</section>
+
+<main class="container">
+<form class="search-panel" id="filterForm">
+<div class="search-row">
+<input id="keyword" type="search" placeholder="Search by title, keyword or description..." aria-label="Search opportunities">
+<button class="btn primary" type="submit">Search</button>
+</div>
+<div class="filters">
+<select id="typeFilter">
+<option value="">All opportunity types</option>
+<option value="job">Jobs</option>
+<option value="internship">Internships</option>
+<option value="scholarship">Scholarships</option>
+<option value="volunteering">Volunteering</option>
+<option value="fellowship">Fellowships</option>
+<option value="grant">Grants</option>
+<option value="tender">Tenders</option>
+<option value="training">Training</option>
+<option value="competition">Competitions</option>
+<option value="event">Events</option>
+<option value="other">Other</option>
+</select>
+<input id="countryFilter" type="text" placeholder="Country (e.g. Kenya)">
+<input id="countyFilter" type="text" placeholder="County">
+<select id="workFilter">
+<option value="">All work arrangements</option>
+<option value="onsite">On-site</option>
+<option value="remote">Remote</option>
+<option value="hybrid">Hybrid</option>
+<option value="not_applicable">Not applicable</option>
+</select>
+</div>
+<div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px">
+<button type="button" class="btn outline" id="clearFilters">Clear filters</button>
+</div>
+</form>
+
+<div class="content-heading">
+<h2>Available opportunities</h2>
+<span id="resultCount">Loading opportunities...</span>
+</div>
+
+<div class="grid" id="opportunityGrid">
+<div class="state">Loading opportunities...</div>
+</div>
+
+<div class="pagination">
+<button class="btn outline" id="previousBtn" disabled>← Previous</button>
+<span id="pageLabel">Page 1</span>
+<button class="btn outline" id="nextBtn" disabled>Next →</button>
+</div>
+</main>
+
+<footer>
+<div class="container">
+<p><strong>OpConnect</strong> – Discover. Connect. Grow.</p>
+<p style="margin-top:10px">
+<a href="about.html">About</a>
+<a href="contact.html">Contact</a>
+<a href="privacy-policy.html">Privacy Policy</a>
+<a href="terms-and-conditions.html">Terms</a>
+</p>
+<p style="margin-top:12px">© <span id="year"></span> OpConnect. All rights reserved.</p>
+</div>
+</footer>
+
+<script>
+const API_BASE = "https://opportunity-connect-production.up.railway.app/api";
+const LIMIT = 12;
+let currentOffset = 0;
+let currentTotal = 0;
+
+const grid = document.getElementById("opportunityGrid");
+const countLabel = document.getElementById("resultCount");
+const previousBtn = document.getElementById("previousBtn");
+const nextBtn = document.getElementById("nextBtn");
+
+document.getElementById("year").textContent = new Date().getFullYear();
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#039;"
+    })[char]);
+}
+
+function formatDate(value) {
+    if (!value) return "No deadline stated";
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "Deadline not specified";
+    return "Deadline: " + date.toLocaleDateString();
+}
+
+function opportunityCard(item) {
+    const id = item.opportunity_id;
+    const title = escapeHTML(item.title || "Untitled opportunity");
+    const type = escapeHTML((item.opportunity_type || "Opportunity").replaceAll("_", " "));
+    const summary = escapeHTML(item.summary || "Open this opportunity to read its full details and application information.");
+    const organisation = escapeHTML(item.organisation_name || item.publisher_name || "Publisher not specified");
+    const location = [item.town, item.county, item.country].filter(Boolean).map(escapeHTML).join(", ") || "Location not specified";
+    const featured = Number(item.is_featured) === 1;
+
+    return `
+    <article class="card">
+        <span class="tag">${type}</span>
+        <h3>${title}</h3>
+        <p class="summary">${summary}</p>
+        <div class="meta">
+            <div>${organisation}</div>
+            <div>${location}</div>
+            <div>${escapeHTML(formatDate(item.application_deadline))}</div>
+        </div>
+        <div class="card-bottom">
+            ${featured ? '<span class="featured">★ Featured</span>' : '<span></span>'}
+            <a href="opportunity-details.html?id=${encodeURIComponent(id)}">View details →</a>
+        </div>
+    </article>`;
+}
+
+function showState(message, retry = false) {
+    grid.innerHTML = `<div class="state">${escapeHTML(message)}
+    ${retry ? '<br><button class="btn primary" id="retryBtn">Try again</button>' : ''}</div>`;
+    if (retry) document.getElementById("retryBtn").addEventListener("click", loadOpportunities);
+}
+
+async function loadOpportunities() {
+    showState("Loading opportunities...");
+    countLabel.textContent = "Searching...";
+    const params = new URLSearchParams();
+    const keyword = document.getElementById("keyword").value.trim();
+    const opportunityType = document.getElementById("typeFilter").value;
+    const country = document.getElementById("countryFilter").value.trim();
+    const county = document.getElementById("countyFilter").value.trim();
+    const workArrangement = document.getElementById("workFilter").value;
+
+    if (keyword) params.set("keyword", keyword);
+    if (opportunityType) params.set("opportunityType", opportunityType);
+    if (country) params.set("country", country);
+    if (county) params.set("county", county);
+    if (workArrangement) params.set("workArrangement", workArrangement);
+
+    params.set("limit", LIMIT);
+    params.set("offset", currentOffset);
+
+    try {
+        const response = await fetch(`${API_BASE}/opportunities/search?${params.toString()}`);
+        const data = await response.json();
+        if (!response.ok || data.success === false) {
+            throw new Error(data.message || "Unable to retrieve opportunities.");
+        }
+
+        const opportunities = Array.isArray(data.opportunities) ? data.opportunities : [];
+        const pagination = data.pagination || {};
+        currentTotal = Number(pagination.total || 0);
+
+        countLabel.textContent = `${currentTotal} opportunity${currentTotal === 1 ? "" : "ies"} found`;
+
+        if (!opportunities.length) {
+            showState("No opportunities matched your search. Try changing or clearing your filters.");
+        } else {
+            grid.innerHTML = opportunities.map(opportunityCard).join("");
+        }
+
+        previousBtn.disabled = currentOffset <= 0;
+        nextBtn.disabled = !pagination.hasMore;
+        document.getElementById("pageLabel").textContent =
+            `Page ${Math.floor(currentOffset / LIMIT) + 1}`;
+    } catch (error) {
+        countLabel.textContent = "Unable to load results";
+        showState(error.message || "A connection problem occurred. Please try again.", true);
+        previousBtn.disabled = true;
+        nextBtn.disabled = true;
+    }
+}
+
+document.getElementById("filterForm").addEventListener("submit", event => {
+    event.preventDefault();
+    currentOffset = 0;
+    loadOpportunities();
+});
+
+document.getElementById("clearFilters").addEventListener("click", () => {
+    document.getElementById("filterForm").reset();
+    currentOffset = 0;
+    loadOpportunities();
+});
+
+previousBtn.addEventListener("click", () => {
+    currentOffset = Math.max(0, currentOffset - LIMIT);
+    loadOpportunities();
+});
+
+nextBtn.addEventListener("click", () => {
+    if (currentOffset + LIMIT < currentTotal) {
+        currentOffset += LIMIT;
+        loadOpportunities();
+    }
+});
+
+const initialParams = new URLSearchParams(location.search);
+if (initialParams.get("keyword")) {
+    document.getElementById("keyword").value = initialParams.get("keyword");
+}
+if (initialParams.get("type")) {
+    document.getElementById("typeFilter").value = initialParams.get("type");
+}
+loadOpportunities();
+</script>
+</body>
+</html>

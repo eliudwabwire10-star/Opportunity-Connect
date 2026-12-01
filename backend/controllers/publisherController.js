@@ -42,21 +42,42 @@ async function listPublishers(req, res, next) {
 
 async function submitDocument(req, res, next) {
     try {
+        const profile = await service.getPublisherByUserId(req.user.userId);
+
+        if (!profile) {
+            return res.status(404).json({
+                success: false,
+                message: 'Create a publisher profile before submitting verification documents.'
+            });
+        }
+
         const result = await verificationService.submitDocument({
-            publisherProfileId: req.params.publisherProfileId,
+            publisherProfileId: profile.publisher_profile_id,
             userId: req.user.userId,
             documentType: req.body.documentType,
             documentUrl: req.body.documentUrl
         });
+
         res.status(201).json({ success: true, result });
     } catch (error) { next(error); }
 }
 
 async function getPublisherDocuments(req, res, next) {
     try {
+        const profile = await service.getPublisherByUserId(req.user.userId);
+
+        if (!profile) {
+            return res.status(404).json({
+                success: false,
+                message: 'Publisher profile not found.'
+            });
+        }
+
         const documents = await verificationService.getPublisherDocuments(
-            req.params.publisherProfileId, req.user.userId
+            profile.publisher_profile_id,
+            req.user.userId
         );
+
         res.json({ success: true, documents });
     } catch (error) { next(error); }
 }

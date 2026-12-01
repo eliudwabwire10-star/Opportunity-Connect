@@ -1,0 +1,97 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Organisation Details | OpConnect</title>
+<style>
+:root{--navy:#102a43;--blue:#1769aa;--gold:#d6a83b;--bg:#f3f6fa;--text:#243b53;--muted:#627d98;--border:#d9e2ec}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--text)}header{background:var(--navy);padding:17px 6%;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}.brand{font-size:22px;font-weight:800;color:white;text-decoration:none}.brand span{color:var(--gold)}nav{display:flex;gap:18px;flex-wrap:wrap}nav a{color:white;text-decoration:none;font-size:14px}.wrap{max-width:1050px;margin:32px auto;padding:0 20px}.panel{background:white;border:1px solid var(--border);border-radius:12px;padding:23px;margin-bottom:18px}.muted{color:var(--muted);font-size:14px}.hero{display:flex;gap:20px;align-items:center;flex-wrap:wrap}.logo{width:90px;height:90px;border-radius:12px;object-fit:cover;background:#e8eef5}.hero h1{margin:0 0 8px}.tag{display:inline-block;background:#e8eef5;padding:6px 10px;border-radius:20px;font-size:12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.group{display:flex;flex-direction:column;gap:7px;margin-bottom:14px}label{font-size:13px;font-weight:700}input,select,textarea{padding:11px;border:1px solid #bcccdc;border-radius:7px;font:inherit;width:100%}textarea{min-height:100px;resize:vertical}.btn{padding:10px 15px;border:0;border-radius:7px;background:var(--blue);color:white;font-weight:700;cursor:pointer}.member{padding:13px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.member:last-child{border:0}.message{padding:13px;border-radius:8px;background:#f3f6fa;color:var(--muted);margin:12px 0}.error{background:#fde8e7;color:#9b1c1c}.success{background:#e5f5ec;color:#17633a}.history{padding:12px 0;border-bottom:1px solid var(--border)}.history:last-child{border:0}footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}@media(max-width:650px){.grid{grid-template-columns:1fr}.panel{padding:18px}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="index.html">Op<span>Connect</span></a><nav><a href="dashboard.html">Dashboard</a><a href="organisations.html">My organisations</a><a href="opportunities.html">Opportunities</a></nav></header>
+<main class="wrap">
+<div id="pageMessage" class="message">Loading organisation...</div>
+<section class="panel">
+<div class="hero"><img id="logo" class="logo" src="https://placehold.co/120x120?text=Org" alt="Organisation logo"><div><h1 id="orgName">Organisation</h1><div id="orgType" class="muted"></div><p><span id="verificationStatus" class="tag">Verification status</span></p></div></div>
+<p id="description" class="muted"></p>
+<div class="grid">
+<div><strong>Country</strong><p id="country" class="muted">—</p></div>
+<div><strong>County</strong><p id="county" class="muted">—</p></div>
+<div><strong>Address</strong><p id="address" class="muted">—</p></div>
+<div><strong>Phone</strong><p id="phone" class="muted">—</p></div>
+<div><strong>Email</strong><p id="email" class="muted">—</p></div>
+<div><strong>Website</strong><p id="website" class="muted">—</p></div>
+<div><strong>Registration number</strong><p id="registration" class="muted">—</p></div>
+</div>
+</section>
+<section class="panel"><h2>Update organisation information</h2><p class="muted">Only authorised organisation owners and administrators can save changes.</p><div id="editMessage" class="message" hidden></div>
+<form id="editForm">
+<div class="grid">
+<div class="group"><label for="name">Organisation name</label><input id="name" required maxlength="190"></div>
+<div class="group"><label for="type">Organisation type</label><select id="type"><option value="company">Company</option><option value="ngo">NGO</option><option value="government">Government</option><option value="school">School</option><option value="university">University</option><option value="agency">Agency</option><option value="foundation">Foundation</option><option value="other">Other</option></select></div>
+<div class="group"><label for="registrationNumber">Registration number</label><input id="registrationNumber" maxlength="100"></div>
+<div class="group"><label for="countryInput">Country</label><input id="countryInput" maxlength="100"></div>
+<div class="group"><label for="countyInput">County</label><input id="countyInput" maxlength="100"></div>
+<div class="group"><label for="addressInput">Address</label><input id="addressInput" maxlength="255"></div>
+<div class="group"><label for="phoneInput">Phone</label><input id="phoneInput" maxlength="40"></div>
+<div class="group"><label for="emailInput">Email</label><input id="emailInput" type="email" maxlength="190"></div>
+<div class="group"><label for="websiteInput">Website</label><input id="websiteInput" type="url" maxlength="255"></div>
+<div class="group"><label for="logoInput">Logo image URL</label><input id="logoInput" type="url" maxlength="500"></div>
+<div class="group" style="grid-column:1/-1"><label for="descriptionInput">Description</label><textarea id="descriptionInput" maxlength="3000"></textarea></div>
+</div>
+<button class="btn" id="saveButton" type="submit">Save organisation changes</button>
+</form>
+</section>
+<section class="panel"><h2>Organisation members</h2><p class="muted">Members and their current roles.</p><div id="members" class="message">Loading members...</div></section>
+<section class="panel"><h2>Organisation verification</h2><p class="muted">Submit a verification document using a publicly accessible document URL. Do not enter private account credentials or sensitive personal information here.</p><div id="verifyMessage" class="message" hidden></div>
+<form id="verificationForm">
+<div class="grid">
+<div class="group"><label for="documentType">Document type</label><select id="documentType" required><option value="">Select document type</option><option value="registration_certificate">Registration certificate</option><option value="tax_certificate">Tax certificate</option><option value="government_authorisation">Government authorisation</option><option value="other">Other supporting document</option></select></div>
+<div class="group"><label for="documentUrl">Document URL</label><input id="documentUrl" type="url" maxlength="1000" required placeholder="https://..."></div>
+</div>
+<button class="btn" id="verifyButton" type="submit">Submit verification document</button>
+</form>
+<h3>Verification history</h3><div id="verificationHistory" class="muted">Loading verification history...</div>
+</section>
+</main>
+<footer>© <span id="year"></span> OpConnect</footer>
+<script>
+const API='https://opportunity-connect-production.up.railway.app/api';const token=sessionStorage.getItem('opconnectSessionToken');const headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'};const id=new URLSearchParams(location.search).get('id');let organisation=null;
+document.getElementById('year').textContent=new Date().getFullYear();
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function put(id,v){document.getElementById(id).textContent=v||'Not provided'}
+function show(id,text,type='message'){const el=document.getElementById(id);el.hidden=false;el.className='message '+type;el.textContent=text}
+async function api(path,options={}){const res=await fetch(API+path,{...options,headers:{...headers,...options.headers}});const data=await res.json();if(!res.ok)throw new Error(data.message||'The request could not be completed.');return data}
+function fillForm(o){document.getElementById('name').value=o.organisation_name||'';document.getElementById('type').value=o.organisation_type||'other';document.getElementById('registrationNumber').value=o.registration_number||'';document.getElementById('countryInput').value=o.country||'';document.getElementById('countyInput').value=o.county||'';document.getElementById('addressInput').value=o.address||'';document.getElementById('phoneInput').value=o.phone||'';document.getElementById('emailInput').value=o.email||'';document.getElementById('websiteInput').value=o.website||'';document.getElementById('logoInput').value=o.logo_url||'';document.getElementById('descriptionInput').value=o.description||''}
+async function loadOrganisation(){
+if(!token){location.href='login.html';return}
+if(!id){show('pageMessage','No organisation ID was supplied. Open an organisation from My Organisations.', 'error');return}
+try{
+const d=await api('/organisations/'+encodeURIComponent(id));organisation=d.organisation;if(!organisation)throw new Error('Organisation not found.');
+put('orgName',organisation.organisation_name);put('orgType',organisation.organisation_type);put('description',organisation.description);put('country',organisation.country);put('county',organisation.county);put('address',organisation.address);put('phone',organisation.phone);put('email',organisation.email);put('website',organisation.website);put('registration',organisation.registration_number);put('verificationStatus','Verification: '+(organisation.verification_status||'pending'));
+if(organisation.logo_url)document.getElementById('logo').src=organisation.logo_url;fillForm(organisation);show('pageMessage','Organisation information loaded.');await Promise.all([loadMembers(),loadVerificationHistory()]);
+}catch(e){show('pageMessage',e.message,'error')}
+}
+async function loadMembers(){
+try{const d=await api('/organisations/'+encodeURIComponent(id)+'/members');const list=d.members||[];const box=document.getElementById('members');box.className='';box.innerHTML=list.length?list.map(m=>`<div class="member"><div><strong>${esc(m.full_name)}</strong><div class="muted">${esc(m.email)}</div></div><span class="tag">${esc(m.member_role)} · ${esc(m.membership_status)}</span></div>`).join(''):'No members found.'}
+catch(e){const box=document.getElementById('members');box.className='message';box.textContent=e.message}
+}
+async function loadVerificationHistory(){
+try{const d=await api('/organisations/'+encodeURIComponent(id)+'/verification/history');const list=d.history||[];const box=document.getElementById('verificationHistory');box.innerHTML=list.length?list.map(v=>`<div class="history"><strong>${esc(v.review_status||v.status||'Submitted')}</strong><div class="muted">${esc(v.document_type||'Document')} · ${v.submitted_at?new Date(v.submitted_at).toLocaleString():''}</div>${v.review_notes?'<p>'+esc(v.review_notes)+'</p>':''}</div>`).join(''):'No verification submissions found.'}
+catch(e){document.getElementById('verificationHistory').textContent=e.message}
+}
+document.getElementById('editForm').addEventListener('submit',async e=>{
+e.preventDefault();const b=document.getElementById('saveButton');b.disabled=true;b.textContent='Saving...';
+const payload={organisationName:document.getElementById('name').value.trim(),organisationType:document.getElementById('type').value,registrationNumber:document.getElementById('registrationNumber').value.trim()||null,country:document.getElementById('countryInput').value.trim()||null,county:document.getElementById('countyInput').value.trim()||null,address:document.getElementById('addressInput').value.trim()||null,phone:document.getElementById('phoneInput').value.trim()||null,email:document.getElementById('emailInput').value.trim()||null,website:document.getElementById('websiteInput').value.trim()||null,logoUrl:document.getElementById('logoInput').value.trim()||null,description:document.getElementById('descriptionInput').value.trim()||null};
+try{await api('/organisations/'+encodeURIComponent(id),{method:'PATCH',body:JSON.stringify(payload)});show('editMessage','Organisation information updated successfully.','success');await loadOrganisation()}catch(err){show('editMessage',err.message,'error')}finally{b.disabled=false;b.textContent='Save organisation changes'}
+});
+document.getElementById('verificationForm').addEventListener('submit',async e=>{
+e.preventDefault();const b=document.getElementById('verifyButton');b.disabled=true;b.textContent='Submitting...';
+try{await api('/organisations/'+encodeURIComponent(id)+'/verification',{method:'POST',body:JSON.stringify({documentType:document.getElementById('documentType').value,documentUrl:document.getElementById('documentUrl').value.trim()})});show('verifyMessage','Verification document submitted. You can review its progress in the history below.','success');e.target.reset();await loadVerificationHistory()}catch(err){show('verifyMessage',err.message,'error')}finally{b.disabled=false;b.textContent='Submit verification document'}
+});
+loadOrganisation();
+</script>
+</body>
+</html>

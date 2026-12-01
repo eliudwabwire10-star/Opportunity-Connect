@@ -1,0 +1,194 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Email Logs | Opportunity Connect</title>
+<style>
+:root{--navy:#142d4e;--blue:#245b91;--bg:#f3f6fa;--text:#263445;--muted:#687789;--border:#e1e7ef;--green:#16804a;--red:#b42318;--gold:#9a6b00}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--text)}
+header{background:var(--navy);color:white;padding:18px 5%;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+header a{color:white;text-decoration:none}.brand{font-size:20px;font-weight:bold}
+nav{display:flex;gap:14px;flex-wrap:wrap}nav a{font-size:13px}
+main{max-width:1200px;margin:30px auto;padding:0 18px}
+h1{color:var(--navy);margin-bottom:7px}.muted{color:var(--muted)}
+.panel{background:white;border:1px solid var(--border);border-radius:10px;padding:20px;margin:18px 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px}
+.stat{background:white;border:1px solid var(--border);padding:18px;border-radius:9px}
+.stat span{display:block;color:var(--muted);font-size:13px}.stat strong{font-size:26px;color:var(--navy);display:block;margin-top:8px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}
+select,input,button{padding:11px;border:1px solid var(--border);border-radius:6px;font:inherit}
+button{background:var(--blue);color:white;border:0;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+table{width:100%;border-collapse:collapse;min-width:850px}
+th,td{text-align:left;padding:12px;border-bottom:1px solid var(--border);font-size:13px;vertical-align:top}
+th{background:#f5f7fa;color:var(--navy)}
+.table-wrap{overflow-x:auto}
+.badge{padding:5px 8px;border-radius:15px;font-size:11px;font-weight:bold}
+.sent{background:#e5f6ed;color:var(--green)}.failed{background:#feeceb;color:var(--red)}.queued{background:#fff4d6;color:var(--gold)}
+#error{color:var(--red);white-space:pre-wrap}.empty{text-align:center;padding:25px;color:var(--muted)}
+footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<a class="brand" href="admin-dashboard.html">Opportunity Connect</a>
+<nav>
+<a href="admin-dashboard.html">Dashboard</a>
+<a href="admin-users.html">Users</a>
+<a href="admin-payments.html">Payments</a>
+<a href="admin-plans.html">Plans</a>
+<a href="admin-activity-logs.html">Activity Logs</a>
+</nav>
+</header>
+<main>
+<h1>Email Delivery Logs</h1>
+<p class="muted">Review platform email delivery records and delivery statistics.</p>
+
+<section class="stats">
+<div class="stat"><span>Total emails</span><strong id="total">—</strong></div>
+<div class="stat"><span>Sent</span><strong id="sent">—</strong></div>
+<div class="stat"><span>Failed</span><strong id="failed">—</strong></div>
+<div class="stat"><span>Queued</span><strong id="queued">—</strong></div>
+</section>
+
+<section class="panel">
+<h2>Delivery history</h2>
+<div class="controls">
+<select id="statusFilter">
+<option value="">All delivery statuses</option>
+<option value="queued">Queued</option>
+<option value="sent">Sent</option>
+<option value="failed">Failed</option>
+</select>
+<button id="refreshButton" onclick="loadAll()">Refresh</button>
+</div>
+<p id="message" class="muted">Loading email records...</p>
+<p id="error"></p>
+<div class="table-wrap">
+<table>
+<thead><tr>
+<th>ID</th><th>Recipient</th><th>Subject</th><th>Type</th><th>Status</th><th>Created</th><th>Sent</th><th>Error</th>
+</tr></thead>
+<tbody id="emailRows"><tr><td colspan="8" class="empty">Loading...</td></tr></tbody>
+</table>
+</div>
+<div class="controls">
+<button id="previousButton" onclick="changePage(-1)">Previous</button>
+<span id="pageInfo" class="muted">Page 1</span>
+<button id="nextButton" onclick="changePage(1)">Next</button>
+</div>
+</section>
+</main>
+<footer>Opportunity Connect Administration</footer>
+
+<script>
+const API_BASE = 'https://opportunity-connect-production.up.railway.app/api';
+let currentPage = 1;
+const pageSize = 50;
+let totalPages = 1;
+
+function getToken(){
+    return sessionStorage.getItem('opconnectSessionToken');
+}
+
+function authHeaders(){
+    const token = getToken();
+    if(!token){
+        throw new Error('Your administrator session was not found. Please sign in again.');
+    }
+    return {'Authorization':'Bearer '+token,'Content-Type':'application/json'};
+}
+
+async function apiGet(path){
+    const response = await fetch(API_BASE+path,{headers:authHeaders()});
+    const data = await response.json().catch(()=>({}));
+    if(!response.ok) throw new Error(data.message || 'Request failed ('+response.status+').');
+    return data;
+}
+
+function escapeHTML(value){
+    return String(value ?? '').replace(/[&<>"']/g,char=>({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    }[char]));
+}
+
+function formatDate(value){
+    if(!value) return '—';
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString();
+}
+
+function showError(message){
+    document.getElementById('error').textContent = message;
+    document.getElementById('message').textContent = '';
+}
+
+async function loadStatistics(){
+    const data = await apiGet('/email-logs/admin/statistics');
+    const s = data.statistics || {};
+    document.getElementById('total').textContent = Number(s.total_emails || 0);
+    document.getElementById('sent').textContent = Number(s.sent_emails || 0);
+    document.getElementById('failed').textContent = Number(s.failed_emails || 0);
+    document.getElementById('queued').textContent = Number(s.queued_emails || 0);
+}
+
+async function loadEmails(){
+    const status = document.getElementById('statusFilter').value;
+    const params = new URLSearchParams({page:String(currentPage),limit:String(pageSize)});
+    if(status) params.set('deliveryStatus',status);
+
+    const data = await apiGet('/email-logs/admin/recent?'+params.toString());
+    const rows = data.emails || [];
+    const pagination = data.pagination || {};
+    totalPages = Math.max(1,Number(pagination.totalPages || 1));
+
+    document.getElementById('emailRows').innerHTML = rows.length ? rows.map(email=>{
+        const state = String(email.delivery_status || '').toLowerCase();
+        return `<tr>
+            <td>${escapeHTML(email.email_log_id)}</td>
+            <td>${escapeHTML(email.recipient_email)}</td>
+            <td>${escapeHTML(email.subject)}</td>
+            <td>${escapeHTML(email.email_type)}</td>
+            <td><span class="badge ${escapeHTML(state)}">${escapeHTML(state || 'unknown')}</span></td>
+            <td>${escapeHTML(formatDate(email.created_at))}</td>
+            <td>${escapeHTML(formatDate(email.sent_at))}</td>
+            <td>${escapeHTML(email.error_message || '—')}</td>
+        </tr>`;
+    }).join('') : '<tr><td colspan="8" class="empty">No email records found.</td></tr>';
+
+    document.getElementById('pageInfo').textContent =
+        `Page ${currentPage} of ${totalPages} · ${Number(pagination.total || 0)} records`;
+    document.getElementById('previousButton').disabled = currentPage <= 1;
+    document.getElementById('nextButton').disabled = currentPage >= totalPages;
+    document.getElementById('message').textContent = rows.length ? 'Email records loaded.' : 'No matching records.';
+}
+
+async function loadAll(){
+    document.getElementById('error').textContent = '';
+    document.getElementById('message').textContent = 'Loading email records...';
+    document.getElementById('refreshButton').disabled = true;
+    try{
+        await Promise.all([loadStatistics(),loadEmails()]);
+    }catch(error){
+        showError(error.message);
+    }finally{
+        document.getElementById('refreshButton').disabled = false;
+    }
+}
+
+function changePage(direction){
+    currentPage = Math.min(totalPages,Math.max(1,currentPage+direction));
+    loadAll();
+}
+
+document.getElementById('statusFilter').addEventListener('change',()=>{
+    currentPage = 1;
+    loadAll();
+});
+
+loadAll();
+</script>
+</body>
+</html>

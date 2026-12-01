@@ -1,0 +1,59 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Saved Opportunities | OpConnect</title>
+<style>
+:root{--navy:#102a43;--blue:#1769aa;--gold:#d6a83b;--bg:#f3f6fa;--text:#243b53;--muted:#627d98;--border:#d9e2ec}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--text)}header{background:var(--navy);padding:17px 6%;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}.brand{font-size:22px;font-weight:800;color:white;text-decoration:none}.brand span{color:var(--gold)}nav{display:flex;gap:18px;flex-wrap:wrap}nav a{color:white;text-decoration:none;font-size:14px}.wrap{max-width:1100px;margin:35px auto;padding:0 20px}.intro{margin-bottom:23px}.intro p{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:17px}.card{background:white;border:1px solid var(--border);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:12px}.card h2{font-size:19px;margin:0;color:var(--navy)}.meta{font-size:13px;color:var(--muted);line-height:1.7}.summary{font-size:14px;line-height:1.6;flex:1}.actions{display:flex;gap:9px;flex-wrap:wrap}.btn{padding:10px 13px;border:0;border-radius:7px;background:var(--blue);color:white;text-decoration:none;font-size:13px;font-weight:700;cursor:pointer}.remove{background:#fce8e6;color:#9b1c1c}.notice{padding:15px;background:white;border:1px solid var(--border);border-radius:9px;color:var(--muted)}.error{background:#fde8e7;color:#9b1c1c;padding:13px;border-radius:8px}.pagination{display:flex;justify-content:center;gap:12px;align-items:center;margin:25px}.pagination button{padding:9px 14px;border:1px solid var(--border);border-radius:6px;background:white;cursor:pointer}.pagination button:disabled{opacity:.4;cursor:not-allowed}footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<header><a class="brand" href="index.html">Op<span>Connect</span></a><nav><a href="dashboard.html">Dashboard</a><a href="opportunities.html">Opportunities</a><a href="applications.html">Applications</a><a href="profile.html">My Profile</a></nav></header>
+<main class="wrap">
+<section class="intro"><h1>Saved opportunities</h1><p>Keep track of opportunities you want to revisit.</p></section>
+<div id="message" class="notice">Loading your saved opportunities...</div>
+<section id="savedGrid" class="grid"></section>
+<div class="pagination"><button id="previous" disabled>Previous</button><span id="pageNumber">Page 1</span><button id="next" disabled>Next</button></div>
+</main>
+<footer>© <span id="year"></span> OpConnect</footer>
+<script>
+const API='https://opportunity-connect-production.up.railway.app/api';const token=sessionStorage.getItem('opconnectSessionToken');const headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'};const LIMIT=12;let offset=0;let currentItems=[];
+document.getElementById('year').textContent=new Date().getFullYear();
+function escapeHTML(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function dateText(v){if(!v)return 'Not specified';const d=new Date(v);return isNaN(d)?'Not specified':d.toLocaleDateString()}
+function showMessage(text,error=false){const el=document.getElementById('message');el.textContent=text;el.className=error?'error':'notice'}
+async function load(){
+if(!token){location.href='login.html?redirect=saved-opportunities.html';return}
+showMessage('Loading your saved opportunities...');
+try{
+const res=await fetch(API+'/opportunities/user/saved?limit='+LIMIT+'&offset='+offset,{headers});const data=await res.json();if(!res.ok)throw new Error(data.message||'Unable to load saved opportunities.');
+currentItems=data.opportunities||[];render();document.getElementById('previous').disabled=offset===0;document.getElementById('next').disabled=currentItems.length<LIMIT;document.getElementById('pageNumber').textContent='Page '+(Math.floor(offset/LIMIT)+1);
+}catch(e){showMessage(e.message,true)}
+}
+function render(){
+const grid=document.getElementById('savedGrid');grid.innerHTML='';
+if(!currentItems.length){showMessage(offset===0?'You have not saved any opportunities yet. Browse opportunities and select Save to keep them here.':'There are no more saved opportunities.');return}
+document.getElementById('message').textContent='';
+currentItems.forEach(item=>{
+const card=document.createElement('article');card.className='card';
+const title=document.createElement('h2');title.textContent=item.title||'Opportunity';
+const meta=document.createElement('div');meta.className='meta';meta.textContent=[item.organisation_name,item.category_name,item.country,'Deadline: '+dateText(item.application_deadline)].filter(Boolean).join(' · ');
+const summary=document.createElement('p');summary.className='summary';summary.textContent=item.summary||'Open this opportunity to read its full description and application information.';
+const actions=document.createElement('div');actions.className='actions';
+const view=document.createElement('a');view.className='btn';view.href='opportunity-details.html?id='+encodeURIComponent(item.opportunity_id);view.textContent='View opportunity';
+const remove=document.createElement('button');remove.className='btn remove';remove.textContent='Remove saved';remove.addEventListener('click',()=>removeSaved(item.opportunity_id,remove));
+actions.append(view,remove);card.append(title,meta,summary,actions);grid.append(card);
+});
+}
+async function removeSaved(id,button){
+button.disabled=true;button.textContent='Removing...';
+try{const res=await fetch(API+'/opportunities/'+encodeURIComponent(id)+'/save',{method:'DELETE',headers});const data=await res.json();if(!res.ok)throw new Error(data.message||'Could not remove this saved opportunity.');currentItems=currentItems.filter(x=>String(x.opportunity_id)!==String(id));render();if(!currentItems.length&&offset>0){offset=Math.max(0,offset-LIMIT);await load()}}catch(e){alert(e.message);button.disabled=false;button.textContent='Remove saved'}
+}
+document.getElementById('previous').addEventListener('click',()=>{offset=Math.max(0,offset-LIMIT);load()});
+document.getElementById('next').addEventListener('click',()=>{offset+=LIMIT;load()});
+load();
+</script>
+</body>
+</html>

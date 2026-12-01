@@ -55,7 +55,6 @@ app.use(cors({
             /^http:\/\/localhost(:\d+)?$/.test(normalizedOrigin);
 
         if (
-            allowedOrigins.length === 0 ||
             allowedOrigins.includes(normalizedOrigin) ||
             localDevelopmentOrigin
         ) {

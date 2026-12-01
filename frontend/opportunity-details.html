@@ -1,0 +1,372 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Read full opportunity details, eligibility requirements, benefits and application instructions on OpConnect.">
+<meta name="theme-color" content="#102b46">
+<title>Opportunity Details | OpConnect</title>
+<style>
+:root{--navy:#102b46;--blue:#2463a6;--gold:#e7ad42;--bg:#f5f7fa;--white:#fff;--text:#263445;--muted:#718096;--border:#e3e9ef}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text);line-height:1.65}
+a{text-decoration:none;color:inherit}
+button{font:inherit;cursor:pointer}
+.container{width:min(1100px,92%);margin:auto}
+header{background:#fff;border-bottom:1px solid var(--border)}
+.navbar{min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{font-size:25px;font-weight:800;color:var(--navy)}
+.brand span{color:var(--gold)}
+nav{display:flex;gap:20px;flex-wrap:wrap}
+nav a{font-size:14px;font-weight:600;color:#46566a}
+.hero{background:linear-gradient(115deg,#102b46,#1d527d);color:#fff;padding:45px 0}
+.crumb{font-size:13px;color:#d7e4ef;margin-bottom:18px}
+.crumb a{color:#ffcf75}
+.hero h1{font-size:clamp(28px,5vw,40px);line-height:1.2;margin-bottom:13px}
+.hero-meta{color:#dce8f3;font-size:14px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;padding:35px 0 65px;align-items:start}
+.panel{background:#fff;border:1px solid var(--border);border-radius:11px;padding:25px;margin-bottom:18px}
+.panel h2{font-size:20px;color:var(--navy);margin-bottom:14px;padding-bottom:9px;border-bottom:1px solid var(--border)}
+.panel p{margin-bottom:12px;white-space:pre-line}
+.panel ul{padding-left:22px;margin:8px 0 15px}
+.panel li{margin-bottom:7px}
+.tag{display:inline-block;background:#edf4fb;color:var(--blue);padding:5px 11px;border-radius:30px;font-size:12px;font-weight:700;text-transform:capitalize;margin-bottom:12px}
+.side-card{background:#fff;border:1px solid var(--border);border-radius:11px;padding:22px;margin-bottom:18px}
+.side-card h2{font-size:18px;color:var(--navy);margin-bottom:15px}
+.detail-row{padding:10px 0;border-bottom:1px solid var(--border);font-size:13px}
+.detail-row:last-child{border-bottom:0}
+.detail-row strong{display:block;color:var(--navy);margin-bottom:3px}
+.btn{display:flex;width:100%;justify-content:center;align-items:center;padding:12px 15px;border-radius:7px;border:0;font-weight:700;margin-top:10px}
+.primary{background:var(--blue);color:#fff}
+.secondary{background:#fff;border:1px solid var(--border);color:var(--navy)}
+.gold{background:var(--gold);color:var(--navy)}
+.status{font-size:13px;padding:11px;border-radius:7px;margin:12px 0;display:none}
+.status.success{display:block;background:#e8f7ef;color:#176b45}
+.status.error{display:block;background:#fff0ed;color:#a33a2c}
+.loading,.empty{background:#fff;padding:35px;text-align:center;border:1px solid var(--border);border-radius:10px;color:var(--muted);margin:35px auto}
+.similar-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.similar-item{border:1px solid var(--border);border-radius:8px;padding:14px}
+.similar-item h3{font-size:15px;color:var(--navy);margin-bottom:6px}
+.similar-item a{color:var(--blue);font-weight:700;font-size:13px}
+footer{background:#0c2238;color:#c4d0dc;padding:30px 0;text-align:center;font-size:13px}
+footer a{color:var(--gold);margin:0 8px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.sidebar{order:-1}.similar-grid{grid-template-columns:1fr}}
+@media(max-width:580px){.navbar{padding:12px 0;align-items:flex-start;flex-direction:column}nav{gap:12px}.panel{padding:19px}}
+</style>
+</head>
+<body>
+<header>
+<div class="container navbar">
+<a href="index.html" class="brand">Op<span>Connect</span></a>
+<nav>
+<a href="index.html">Home</a>
+<a href="opportunities.html">Opportunities</a>
+<a href="organisations.html">Organisations</a>
+<a href="dashboard.html">Dashboard</a>
+<a href="login.html">Login</a>
+</nav>
+</div>
+</header>
+
+<section class="hero">
+<div class="container">
+<div class="crumb"><a href="index.html">Home</a> / <a href="opportunities.html">Opportunities</a> / Details</div>
+<div id="heroContent"><p>Loading opportunity details...</p></div>
+</div>
+</section>
+
+<main class="container">
+<div id="pageState" class="loading">Retrieving opportunity information...</div>
+
+<div class="layout" id="detailsLayout" hidden>
+<div>
+<section class="panel">
+<h2>About this opportunity</h2>
+<div id="description"></div>
+</section>
+
+<section class="panel" id="requirementsPanel">
+<h2>Requirements and qualifications</h2>
+<div id="requirements"></div>
+</section>
+
+<section class="panel" id="benefitsPanel">
+<h2>Benefits</h2>
+<div id="benefits"></div>
+</section>
+
+<section class="panel" id="applicationPanel">
+<h2>How to apply</h2>
+<div id="howToApply"></div>
+<div id="applicationAction"></div>
+</section>
+
+<section class="panel">
+<h2>Additional information</h2>
+<div id="additionalInformation"></div>
+</section>
+</div>
+
+<aside class="sidebar">
+<div class="side-card">
+<h2>Opportunity overview</h2>
+<div id="overview"></div>
+<div id="saveStatus" class="status" role="status"></div>
+<button id="saveButton" class="btn secondary" type="button">Save opportunity</button>
+<button id="shareButton" class="btn gold" type="button">Share opportunity</button>
+<div id="shareStatus" class="status" role="status"></div>
+</div>
+
+<div class="side-card">
+<h2>Engagement</h2>
+<div id="counts">Loading engagement information...</div>
+</div>
+</aside>
+</div>
+
+<section class="panel" id="similarPanel" hidden>
+<h2>Similar opportunities</h2>
+<div class="similar-grid" id="similarGrid"></div>
+</section>
+</main>
+
+<footer>
+<div class="container">
+<p><strong>OpConnect</strong> – Discover. Connect. Grow.</p>
+<p style="margin-top:10px">
+<a href="about.html">About</a>
+<a href="contact.html">Contact</a>
+<a href="privacy-policy.html">Privacy Policy</a>
+<a href="terms-and-conditions.html">Terms</a>
+</p>
+<p style="margin-top:12px">© <span id="year"></span> OpConnect. All rights reserved.</p>
+</div>
+</footer>
+
+<script>
+const API_BASE = "https://opportunity-connect-production.up.railway.app/api";
+const params = new URLSearchParams(location.search);
+const opportunityId = params.get("id");
+
+const pageState = document.getElementById("pageState");
+const layout = document.getElementById("detailsLayout");
+let currentOpportunity = null;
+
+document.getElementById("year").textContent = new Date().getFullYear();
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, c => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+    })[c]);
+}
+
+function getToken() {
+    return sessionStorage.getItem("opconnectSessionToken");
+}
+
+function formatDate(value) {
+    if (!value) return "Not specified";
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? "Not specified" : date.toLocaleDateString();
+}
+
+function renderText(value, fallback = "No additional information provided.") {
+    const text = String(value ?? "").trim();
+    return text ? `<p>${escapeHTML(text)}</p>` : `<p>${fallback}</p>`;
+}
+
+function renderList(items, fallback) {
+    if (!Array.isArray(items) || !items.length) return `<p>${fallback}</p>`;
+    return `<ul>${items.map(item => {
+        const value = typeof item === "string" ? item :
+            item.requirement_text || item.benefit_text || item.name || "";
+        return value ? `<li>${escapeHTML(value)}</li>` : "";
+    }).join("")}</ul>`;
+}
+
+function showStatus(element, message, type) {
+    element.textContent = message;
+    element.className = `status ${type}`;
+}
+
+async function loadOpportunity() {
+    if (!opportunityId) {
+        pageState.textContent = "No opportunity was selected. Return to the opportunities page and choose a listing.";
+        return;
+    }
+
+    try {
+        const response = await fetch(`${API_BASE}/opportunities/${encodeURIComponent(opportunityId)}`);
+        const data = await response.json();
+
+        if (!response.ok || data.success === false || !data.opportunity) {
+            throw new Error(data.message || "This opportunity could not be found.");
+        }
+
+        currentOpportunity = data.opportunity;
+        renderOpportunity(currentOpportunity);
+        pageState.hidden = true;
+        layout.hidden = false;
+        loadCounts();
+        loadSimilar();
+    } catch (error) {
+        pageState.textContent = error.message || "Unable to load this opportunity. Please try again later.";
+    }
+}
+
+function renderOpportunity(item) {
+    const title = item.title || "Opportunity details";
+    const type = (item.opportunity_type || "Opportunity").replaceAll("_", " ");
+    document.title = `${title} | OpConnect`;
+
+    document.getElementById("heroContent").innerHTML = `
+        <span class="tag">${escapeHTML(type)}</span>
+        <h1>${escapeHTML(title)}</h1>
+        <p class="hero-meta">${escapeHTML(item.organisation_name || item.publisher_name || "Publisher not specified")}
+        ${item.category_name ? " · " + escapeHTML(item.category_name) : ""}</p>`;
+
+    const location = Array.isArray(item.locations) && item.locations.length
+        ? item.locations.map(loc => [loc.town,loc.county,loc.country].filter(Boolean).join(", ")).join(" | ")
+        : [item.country].filter(Boolean).join(", ");
+
+    document.getElementById("overview").innerHTML = `
+        <div class="detail-row"><strong>Opportunity type</strong>${escapeHTML(type)}</div>
+        <div class="detail-row"><strong>Organisation / Publisher</strong>${escapeHTML(item.organisation_name || item.publisher_name || "Not specified")}</div>
+        <div class="detail-row"><strong>Category</strong>${escapeHTML(item.category_name || "Not specified")}</div>
+        <div class="detail-row"><strong>Sector</strong>${escapeHTML(item.sector_name || "Not specified")}</div>
+        <div class="detail-row"><strong>Location</strong>${escapeHTML(location || "Not specified")}</div>
+        <div class="detail-row"><strong>Application deadline</strong>${escapeHTML(formatDate(item.application_deadline))}</div>
+        <div class="detail-row"><strong>Application method</strong>${escapeHTML((item.application_method || "Not specified").replaceAll("_"," "))}</div>
+        <div class="detail-row"><strong>Published</strong>${escapeHTML(formatDate(item.published_at))}</div>`;
+
+    const details = item.details || item;
+    document.getElementById("description").innerHTML =
+        renderText(details.full_description || details.fullDescription || item.summary);
+
+    document.getElementById("requirements").innerHTML =
+        renderList(item.requirements, details.qualifications || "No specific requirements have been listed.");
+
+    document.getElementById("benefits").innerHTML =
+        renderList(item.benefits, "No benefits have been specified.");
+
+    document.getElementById("howToApply").innerHTML =
+        renderText(details.how_to_apply || details.howToApply);
+
+    document.getElementById("additionalInformation").innerHTML =
+        renderText(details.additional_information || details.additionalInformation);
+
+    const action = document.getElementById("applicationAction");
+    const method = item.application_method;
+
+    if (method === "external_link" && item.application_url) {
+        action.innerHTML = `<a class="btn primary" href="${escapeHTML(item.application_url)}" target="_blank" rel="noopener noreferrer">Visit application website ↗</a>`;
+    } else if (method === "email" && item.application_email) {
+        action.innerHTML = `<a class="btn primary" href="mailto:${escapeHTML(item.application_email)}">Apply by email</a>`;
+    } else if (method === "platform") {
+        action.innerHTML = `<p>Applications are handled through OpConnect. Sign in to check the available application process.</p><a class="btn primary" href="login.html">Log in to continue</a>`;
+    } else if (method === "physical") {
+        action.innerHTML = `<p>Please follow the physical application instructions provided by the publisher.</p>`;
+    } else {
+        action.innerHTML = `<p>Contact the publisher for application instructions.</p>`;
+    }
+}
+
+async function loadCounts() {
+    try {
+        const response = await fetch(`${API_BASE}/opportunities/${encodeURIComponent(opportunityId)}/interactions`);
+        const data = await response.json();
+        if (!response.ok || !data.counts) throw new Error();
+        const c = data.counts;
+        document.getElementById("counts").innerHTML = `
+            <div class="detail-row"><strong>Views</strong>${escapeHTML(c.views ?? 0)}</div>
+            <div class="detail-row"><strong>Likes</strong>${escapeHTML(c.likes ?? 0)}</div>
+            <div class="detail-row"><strong>Saves</strong>${escapeHTML(c.saves ?? 0)}</div>
+            <div class="detail-row"><strong>Shares</strong>${escapeHTML(c.shares ?? 0)}</div>`;
+    } catch {
+        document.getElementById("counts").textContent = "Engagement information is currently unavailable.";
+    }
+}
+
+document.getElementById("saveButton").addEventListener("click", async () => {
+    const token = getToken();
+    const status = document.getElementById("saveStatus");
+
+    if (!token) {
+        showStatus(status, "Please log in to save this opportunity.", "error");
+        return;
+    }
+
+    const button = document.getElementById("saveButton");
+    button.disabled = true;
+
+    try {
+        const response = await fetch(`${API_BASE}/opportunities/${encodeURIComponent(opportunityId)}/save`, {
+            method: "POST",
+            headers: { "Authorization": `Bearer ${token}`, "Content-Type": "application/json" }
+        });
+        const data = await response.json();
+        if (!response.ok || data.success === false) throw new Error(data.message || "Unable to save this opportunity.");
+        showStatus(status, "Opportunity saved to your account.", "success");
+        button.textContent = "Saved";
+    } catch (error) {
+        showStatus(status, error.message || "Unable to save this opportunity.", "error");
+    } finally {
+        button.disabled = false;
+    }
+});
+
+document.getElementById("shareButton").addEventListener("click", async () => {
+    if (!currentOpportunity) return;
+    const shareUrl = location.href;
+    const status = document.getElementById("shareStatus");
+
+    try {
+        if (navigator.share) {
+            await navigator.share({
+                title: currentOpportunity.title || "OpConnect opportunity",
+                text: "Explore this opportunity on OpConnect.",
+                url: shareUrl
+            });
+            const token = getToken();
+            if (token) {
+                fetch(`${API_BASE}/opportunities/${encodeURIComponent(opportunityId)}/share`, {
+                    method: "POST",
+                    headers: {"Authorization":`Bearer ${token}`,"Content-Type":"application/json"},
+                    body: JSON.stringify({platform:"native"})
+                }).catch(() => {});
+            }
+        } else if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(shareUrl);
+            showStatus(status, "Opportunity link copied. You can now share it.", "success");
+        } else {
+            window.prompt("Copy this opportunity link:", shareUrl);
+        }
+    } catch (error) {
+        if (error.name !== "AbortError") showStatus(status, "Sharing was not completed.", "error");
+    }
+});
+
+async function loadSimilar() {
+    try {
+        const response = await fetch(`${API_BASE}/opportunities/${encodeURIComponent(opportunityId)}/similar`);
+        const data = await response.json();
+        if (!response.ok || !Array.isArray(data.opportunities) || !data.opportunities.length) return;
+
+        document.getElementById("similarGrid").innerHTML = data.opportunities.map(item => `
+            <article class="similar-item">
+                <h3>${escapeHTML(item.title)}</h3>
+                <p style="font-size:12px;color:#718096">${escapeHTML(item.category_name || item.opportunity_type || "Opportunity")}</p>
+                <a href="opportunity-details.html?id=${encodeURIComponent(item.opportunity_id)}">View opportunity →</a>
+            </article>`).join("");
+
+        document.getElementById("similarPanel").hidden = false;
+    } catch {
+        // Similar opportunities are optional; the main details remain available.
+    }
+}
+
+loadOpportunity();
+</script>
+</body>
+</html>

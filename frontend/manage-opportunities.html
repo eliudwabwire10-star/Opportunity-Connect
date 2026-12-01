@@ -24,13 +24,15 @@ button,.btn{border:0;border-radius:7px;padding:10px 14px;background:var(--blue);
 <body>
 <header><div class="brand">OpConnect</div><nav><a href="publisher-dashboard.html">Publisher</a><a href="dashboard.html">Dashboard</a><a href="opportunities.html">Browse Opportunities</a></nav></header>
 <main>
-<div class="top"><div><h1>Manage Opportunities</h1><p class="muted">View and manage the opportunities you have published or saved.</p></div><a class="btn" href="create-opportunity.html">+ Create Opportunity</a></div>
+<div class="top"><div><h1>Manage Opportunities</h1><p class="muted">View and manage opportunities you have created. Saved opportunities are available on your saved-opportunities page.</p></div><a class="btn" href="create-opportunity.html">+ Create Opportunity</a></div>
 <div id="message"></div><div id="list">Loading your opportunities...</div>
 </main>
 <script>
 const API='https://opportunity-connect-production.up.railway.app/api';
 const token=sessionStorage.getItem('opconnectSessionToken');
 const list=document.getElementById('list'),message=document.getElementById('message');
+const PAGE_SIZE=20;
+let currentOffset=0;
 function headers(){return {'Authorization':'Bearer '+token,'Content-Type':'application/json'}}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function notify(t,type='error'){message.textContent=t;message.className=type;message.style.display='block'}
@@ -39,7 +41,7 @@ function statusClass(s){return s==='published'?'published':['closed','archived']
 async function load(){
  if(!token){location.href='login.html';return}
  try{
-  const d=await request('/opportunities/my/list?limit=100&offset=0');
+  const d=await request(`/opportunities/my/list?limit=${PAGE_SIZE}&offset=${currentOffset}`);
   const items=d.opportunities||[];
   if(!items.length){list.innerHTML='<div class="card"><h2>No opportunities yet</h2><p>Create your first opportunity listing.</p><a class="btn" href="create-opportunity.html">Create Opportunity</a></div>';return}
   list.innerHTML='<div class="grid">'+items.map(o=>`
@@ -53,11 +55,19 @@ async function load(){
      <a class="btn" href="edit-opportunity.html?id=${encodeURIComponent(o.opportunity_id)}">Edit</a>
      <a class="btn secondary" href="manage-applications.html?id=${encodeURIComponent(o.opportunity_id)}">Applications</a>
      ${o.publication_status==='draft'?`<button onclick="changeStatus(${Number(o.opportunity_id)},'pending_review')">Submit for Review</button>`:''}
-     ${o.publication_status==='pending_review'?`<button class="secondary" onclick="changeStatus(${Number(o.opportunity_id)},'draft')">Return to Draft</button>`:''}
+     ${['pending_review','closed','archived'].includes(o.publication_status)?`<button class="secondary" onclick="changeStatus(${Number(o.opportunity_id)},'draft')">Return to Draft</button>`:''}
      ${!['archived','closed'].includes(o.publication_status)?`<button class="danger" onclick="archiveItem(${Number(o.opportunity_id)})">Archive</button>`:''}
     </div>
    </article>`).join('')+'</div>';
+  list.innerHTML+='<div class="actions" style="justify-content:center;margin:20px 0">'+
+   '<button class="secondary" '+(currentOffset===0?'disabled':'')+' onclick="changePage(-1)">Previous</button>'+
+   '<span class="muted" style="padding:10px">Page '+(Math.floor(currentOffset/PAGE_SIZE)+1)+'</span>'+
+   '<button '+(items.length<PAGE_SIZE?'disabled':'')+' onclick="changePage(1)">Next</button></div>';
  }catch(e){notify(e.message);list.textContent='Unable to load opportunities.'}
+}
+async function changePage(direction){
+ currentOffset=Math.max(0,currentOffset+(direction*PAGE_SIZE));
+ await load();
 }
 async function changeStatus(id,newStatus){
  const reason=newStatus==='pending_review'?'Submitted by publisher':'Returned to draft by publisher';

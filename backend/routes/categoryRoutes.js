@@ -6,12 +6,13 @@ const authenticateUser = require('../middleware/auth');
 const { requireRoles, SYSTEM_ROLES } = require('../middleware/permissions');
 const categoryController = require('../controllers/categoryController');
 
+// Public routes — fixed paths first
 router.get('/', categoryController.getCategories);
 router.get('/sectors', categoryController.getSectors);
-router.get('/:categoryId', categoryController.getCategory);
 router.get('/sectors/:sectorId', categoryController.getSector);
+router.get('/:categoryId', categoryController.getCategory);
 
-// Category and sector administration
+// Super administrator routes
 router.post(
     '/',
     authenticateUser,

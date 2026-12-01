@@ -1,0 +1,72 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payment History | OpConnect</title>
+<style>
+:root{--navy:#102747;--blue:#2457a7;--bg:#f4f7fb;--text:#243247;--muted:#718096;--border:#e1e7ef}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--text)}
+header{background:var(--navy);color:white;padding:18px 5%;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}header a{color:white;text-decoration:none}
+main{max-width:1000px;margin:35px auto;padding:0 18px}.card{background:white;border:1px solid var(--border);border-radius:12px;padding:22px;margin:18px 0}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:13px 10px;border-bottom:1px solid var(--border);font-size:14px}
+th{color:var(--muted);font-size:12px;text-transform:uppercase}.status{font-weight:700;text-transform:capitalize}
+.pending{color:#a56a00}.successful,.completed{color:#18713d}.failed,.cancelled,.reversed{color:#b83232}
+button{border:0;border-radius:8px;padding:10px 14px;background:var(--blue);color:white;cursor:pointer;font-weight:600}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.notice{padding:12px;background:#edf4ff;border-radius:8px;margin:12px 0}.error{background:#fff0f0;color:#a32626}.empty{text-align:center;padding:35px;color:var(--muted)}
+.table-wrap{overflow-x:auto}
+@media(max-width:650px){th,td{white-space:nowrap}}
+</style>
+</head>
+<body>
+<header><strong>OpConnect</strong><nav><a href="dashboard.html">Dashboard</a>　<a href="subscription-plans.html">Subscription Plans</a></nav></header>
+<main>
+<h1>Payment History</h1>
+<p style="color:#718096">Review payments made through your OpConnect account.</p>
+<div id="message"></div>
+<section class="card">
+<div class="toolbar"><h2>Your payments</h2><button id="refresh">Refresh</button></div>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Reference</th><th>Plan</th><th>Amount</th><th>Method</th><th>Status</th><th>Date</th><th></th></tr></thead>
+<tbody id="payments"><tr><td colspan="7">Loading payments...</td></tr></tbody>
+</table>
+</div>
+</section>
+</main>
+<script>
+const API='https://opportunity-connect-production.up.railway.app/api';
+const token=sessionStorage.getItem('opconnectSessionToken');
+const $=id=>document.getElementById(id);
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function money(v,c){return `${esc(c||'KES')} ${Number(v||0).toLocaleString()}`;}
+function msg(t){$('message').innerHTML='<div class="notice error">'+esc(t)+'</div>';}
+async function load(){
+ if(!token){location.href='login.html';return;}
+ try{
+ const r=await fetch(API+'/payments/my-payments?limit=100&offset=0',{headers:{Authorization:'Bearer '+token}});
+ const d=await r.json().catch(()=>({}));
+ if(!r.ok||d.success===false)throw Error(d.message||'Unable to load payment history.');
+ const list=Array.isArray(d.data)?d.data:(d.data?.payments||[]);
+ $('payments').innerHTML=list.length?list.map(p=>{
+ const status=String(p.payment_status||'unknown').toLowerCase();
+ return `<tr>
+ <td>${esc(p.payment_id)}</td>
+ <td>${esc(p.plan_name||'—')}</td>
+ <td>${money(p.amount,p.currency)}</td>
+ <td>${esc(p.payment_method||'—')}</td>
+ <td class="status ${esc(status)}">${esc(status)}</td>
+ <td>${esc(p.paid_at||p.created_at||'—')}</td>
+ <td><button onclick="viewPayment(${Number(p.payment_id)})">Details</button></td>
+ </tr>`;
+ }).join(''):'<tr><td colspan="7" class="empty">No payments have been recorded yet.</td></tr>';
+ }catch(e){msg(e.message);$('payments').innerHTML='<tr><td colspan="7">Could not load payment history.</td></tr>';}
+}
+window.viewPayment=id=>location.href='payment-status.html?paymentId='+encodeURIComponent(id);
+$('refresh').onclick=load;
+load();
+</script>
+</body>
+</html>

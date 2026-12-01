@@ -1,0 +1,66 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payment Management | Opportunity Connect</title>
+<style>
+:root{--navy:#142d4e;--blue:#245b91;--gold:#d5a52c;--bg:#f3f6fa;--text:#263445;--muted:#687789;--white:#fff;--border:#e1e7ef}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--text)}
+header{background:var(--navy);color:white;padding:20px 5%;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+header a{color:white;text-decoration:none}.brand{font-size:20px;font-weight:bold}
+nav{display:flex;gap:15px;flex-wrap:wrap}nav a{font-size:13px}
+main{max-width:1000px;margin:35px auto;padding:0 18px}
+h1{color:var(--navy);margin-bottom:8px}.subtitle{color:var(--muted);line-height:1.6}
+.panel{background:white;border:1px solid var(--border);border-radius:12px;padding:25px;margin-top:22px}
+.notice{border-left:5px solid var(--gold);background:#fff9e9;padding:18px;border-radius:6px;line-height:1.7}
+.status{display:inline-block;background:#fff0cc;color:#805800;padding:6px 11px;border-radius:20px;font-size:12px;font-weight:bold}
+ul{line-height:1.9;padding-left:22px}.muted{color:var(--muted);font-size:14px}
+button{background:var(--blue);color:white;border:0;padding:11px 17px;border-radius:6px;cursor:pointer}
+footer{text-align:center;padding:30px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<a class="brand" href="admin-dashboard.html">Opportunity Connect</a>
+<nav>
+<a href="admin-dashboard.html">Dashboard</a>
+<a href="admin-users.html">Users</a>
+<a href="admin-organisations.html">Organisations</a>
+<a href="admin-reports.html">Reports</a>
+<a href="admin-activity-logs.html">Activity Logs</a>
+</nav>
+</header>
+<main>
+<h1>Payment Management</h1>
+<p class="subtitle">Review the payment-management capabilities currently available to platform administrators.</p>
+
+<section class="panel">
+<span class="status">Administrator API not yet available</span>
+<h2>Payment administration is not connected yet</h2>
+<div class="notice">
+The current backend supports authenticated users initiating M-Pesa payments, checking their own payment status and viewing their own payment history. It does not yet provide an administrator endpoint for viewing all platform payments.
+</div>
+<h3>What the backend currently supports</h3>
+<ul>
+<li>M-Pesa STK push payment initiation.</li>
+<li>Individual payment-status checking.</li>
+<li>Individual payment-history retrieval.</li>
+<li>Server-side payment callback processing.</li>
+<li>Subscription activation after successful payment confirmation.</li>
+</ul>
+<h3>What still needs to be developed</h3>
+<ul>
+<li>Administrator-wide payment listing and filtering.</li>
+<li>Payment detail review for administrators.</li>
+<li>Payment reconciliation and reporting.</li>
+<li>Refund-management workflow, if supported by the payment provider.</li>
+<li>Administrator payment audit history.</li>
+</ul>
+<p class="muted">Payment confirmation must remain server-controlled. A browser action or successful STK prompt request must never independently mark a payment as paid.</p>
+</section>
+</main>
+<footer>Opportunity Connect Administration</footer>
+</body>
+</html>

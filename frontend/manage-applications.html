@@ -1,0 +1,104 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Manage Applications | OpConnect</title>
+<style>
+:root{--navy:#142d4e;--blue:#245b91;--bg:#f3f6fa;--text:#243449;--muted:#68788b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--text)}
+header{background:var(--navy);color:white;padding:19px 6%;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+header a{color:white;text-decoration:none;margin-left:14px}.brand{font-size:22px;font-weight:bold}
+main{max-width:1100px;margin:30px auto;padding:0 18px}h1,h2{color:var(--navy)}.muted{color:var(--muted)}
+.panel{background:white;padding:22px;border-radius:12px;box-shadow:0 3px 14px #172b4d12;margin:18px 0}
+select,input,textarea{padding:10px;border:1px solid #ccd5e0;border-radius:7px;font:inherit}
+#opportunity{width:100%;max-width:650px}
+button,.btn{background:var(--blue);color:white;border:0;padding:10px 14px;border-radius:7px;cursor:pointer;text-decoration:none;display:inline-block}
+table{width:100%;border-collapse:collapse;margin-top:15px;min-width:700px}
+th,td{text-align:left;padding:12px;border-bottom:1px solid #e5eaf0;font-size:14px}
+th{background:#f5f7fa;color:var(--navy)}.tablewrap{overflow-x:auto}
+.actions{display:flex;gap:7px;flex-wrap:wrap}.secondary{background:#e8edf4;color:var(--navy)}
+#message{display:none;padding:12px;border-radius:7px;margin:15px 0}.error{background:#ffe5e5;color:#9b2525}.success{background:#e2f5e8;color:#176536}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:15px}
+.stat{background:#f3f6fa;padding:13px;border-radius:8px}.stat strong{display:block;font-size:23px;color:var(--navy)}
+</style>
+</head>
+<body>
+<header><div class="brand">OpConnect</div><nav><a href="manage-opportunities.html">My Opportunities</a><a href="publisher-dashboard.html">Publisher Dashboard</a><a href="dashboard.html">Dashboard</a></nav></header>
+<main>
+<h1>Manage Applications</h1><p class="muted">Review applications received for your opportunities.</p>
+<div id="message"></div>
+<section class="panel">
+<h2>Select an Opportunity</h2>
+<select id="opportunity"><option value="">Loading your opportunities...</option></select>
+<div id="statistics" class="statgrid"></div>
+</section>
+<section class="panel">
+<h2>Received Applications</h2>
+<label for="statusFilter">Filter by status: </label>
+<select id="statusFilter"><option value="">All statuses</option><option>submitted</option><option>under_review</option><option>shortlisted</option><option>successful</option><option>unsuccessful</option><option>withdrawn</option></select>
+<div class="tablewrap"><table><thead><tr><th>Applicant</th><th>Email</th><th>Reference</th><th>Submitted</th><th>Status</th><th>Update</th></tr></thead><tbody id="applications"><tr><td colspan="6">Select an opportunity.</td></tr></tbody></table></div>
+</section>
+</main>
+<script>
+const API='https://opportunity-connect-production.up.railway.app/api';
+const token=sessionStorage.getItem('opconnectSessionToken');
+const select=document.getElementById('opportunity'),body=document.getElementById('applications'),msg=document.getElementById('message');
+let currentId=null;
+function headers(){return {'Authorization':'Bearer '+token,'Content-Type':'application/json'}}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function notify(t,type='error'){msg.textContent=t;msg.className=type;msg.style.display='block'}
+async function request(path,options={}){const r=await fetch(API+path,{...options,headers:{...headers(),...(options.headers||{})}});const d=await r.json();if(!r.ok)throw new Error(d.message||'Request failed.');return d}
+async function loadOpportunities(){
+ if(!token){location.href='login.html';return}
+ try{
+  const d=await request('/opportunities/my/list?limit=100&offset=0'),items=d.opportunities||[];
+  select.innerHTML='<option value="">Choose an opportunity</option>'+items.map(o=>`<option value="${o.opportunity_id}">${esc(o.title)}</option>`).join('');
+  const requested=new URLSearchParams(location.search).get('id');
+  if(requested&&items.some(o=>String(o.opportunity_id)===requested)){select.value=requested;await loadApplications()}
+ }catch(e){notify(e.message);select.innerHTML='<option value="">Unable to load opportunities</option>'}
+}
+async function loadApplications(){
+ currentId=select.value;
+ if(!currentId){body.innerHTML='<tr><td colspan="6">Select an opportunity.</td></tr>';return}
+ try{
+  const filter=document.getElementById('statusFilter').value;
+  const query=new URLSearchParams({limit:'100',offset:'0'});if(filter)query.set('status',filter);
+  const [a,s]=await Promise.all([
+   request('/applications/opportunities/'+encodeURIComponent(currentId)+'/received?'+query),
+   request('/applications/opportunities/'+encodeURIComponent(currentId)+'/statistics')
+  ]);
+  const stats=s.statistics||{};
+  document.getElementById('statistics').innerHTML=[
+   ['Total',stats.total_applications],['Submitted',stats.submitted],['Under Review',stats.under_review],
+   ['Shortlisted',stats.shortlisted],['Successful',stats.successful],['Unsuccessful',stats.unsuccessful]
+  ].map(([label,value])=>`<div class="stat"><strong>${Number(value||0)}</strong><span>${label}</span></div>`).join('');
+  const items=a.applications||[];
+  if(!items.length){body.innerHTML='<tr><td colspan="6">No applications found for this opportunity.</td></tr>';return}
+  body.innerHTML=items.map(x=>{
+   const final=['successful','unsuccessful','withdrawn'].includes(x.application_status);
+   const opts=['submitted','under_review','shortlisted','successful','unsuccessful'].map(s=>`<option value="${s}" ${x.application_status===s?'selected':''}>${s.replace('_',' ')}</option>`).join('');
+   return `<tr>
+    <td>${esc(x.applicant_name)}</td><td>${esc(x.applicant_email)}</td>
+    <td>${esc(x.application_reference)}</td>
+    <td>${x.submitted_at?new Date(x.submitted_at).toLocaleDateString():'—'}</td>
+    <td>${esc(x.application_status)}</td>
+    <td>${final?'Final status':`<div class="actions"><select id="status-${x.application_id}">${opts}</select><button onclick="updateStatus(${Number(x.application_id)})">Save</button><a class="btn secondary" href="application-details.html?id=${encodeURIComponent(x.application_id)}">Details</a></div>`}</td>
+   </tr>`;
+  }).join('');
+ }catch(e){notify(e.message);body.innerHTML='<tr><td colspan="6">Unable to load applications.</td></tr>'}
+}
+async function updateStatus(id){
+ const newStatus=document.getElementById('status-'+id).value;
+ const notes=prompt('Optional note about this status update:')||null;
+ try{
+  await request('/applications/'+id+'/status',{method:'PATCH',body:JSON.stringify({newStatus,notes})});
+  notify('Application status updated.','success');await loadApplications();
+ }catch(e){notify(e.message)}
+}
+select.addEventListener('change',loadApplications);
+document.getElementById('statusFilter').addEventListener('change',loadApplications);
+loadOpportunities();
+</script>
+</body>
+</html>

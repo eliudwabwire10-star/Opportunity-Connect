@@ -1,11 +1,13 @@
 
-const nodemailer = require('nodemailer');
+const { google } = require('googleapis');
+const MailComposer = require('nodemailer/lib/mail-composer');
 
 function getEmailConfiguration() {
     const requiredVariables = [
-        'EMAIL_HOST',
-        'EMAIL_USER',
-        'EMAIL_PASSWORD',
+        'GMAIL_CLIENT_ID',
+        'GMAIL_CLIENT_SECRET',
+        'GMAIL_REFRESH_TOKEN',
+        'GMAIL_USER',
         'EMAIL_FROM'
     ];
 
@@ -15,50 +17,60 @@ function getEmailConfiguration() {
 
     if (missing.length > 0) {
         throw new Error(
-            `Missing email configuration: ${missing.join(', ')}`
+            `Missing Gmail API configuration: ${missing.join(', ')}`
         );
-    }
-
-    const port = Number(process.env.EMAIL_PORT || 587);
-
-    if (!Number.isInteger(port) || port < 1 || port > 65535) {
-        throw new Error('EMAIL_PORT must be a valid port number.');
     }
 
     return {
-        host: process.env.EMAIL_HOST,
-        port,
-        secure: port === 465,
-        auth: {
-            user: process.env.EMAIL_USER,
-            pass: process.env.EMAIL_PASSWORD
-        }
+        clientId: process.env.GMAIL_CLIENT_ID,
+        clientSecret: process.env.GMAIL_CLIENT_SECRET,
+        redirectUri: process.env.GMAIL_REDIRECT_URI || undefined,
+        refreshToken: process.env.GMAIL_REFRESH_TOKEN,
+        user: process.env.GMAIL_USER,
+        from: process.env.EMAIL_FROM
     };
 }
 
-let transporter = null;
+function getGmailOAuth2Client() {
+    const config = getEmailConfiguration();
 
-function getTransporter() {
-    if (!transporter) {
-        transporter = nodemailer.createTransport(
-            getEmailConfiguration()
-        );
-    }
+    const oauth2Client = new google.auth.OAuth2(
+        config.clientId,
+        config.clientSecret,
+        config.redirectUri
+    );
 
-    return transporter;
+    oauth2Client.setCredentials({
+        refresh_token: config.refreshToken
+    });
+
+    return oauth2Client;
+}
+
+function getGmailClient() {
+    return google.gmail({
+        version: 'v1',
+        auth: getGmailOAuth2Client()
+    });
 }
 
 async function verifyEmailConnection() {
     try {
-        await getTransporter().verify();
+        const oauth2Client = getGmailOAuth2Client();
 
-        console.log('Email service connected successfully.');
+        const token = await oauth2Client.getAccessToken();
+
+        if (!token || !token.token) {
+            throw new Error('Unable to obtain Gmail access token.');
+        }
+
+        console.log('Gmail API authentication successful.');
 
         return true;
 
     } catch (error) {
         console.error(
-            'Email service connection failed:',
+            'Gmail API authentication failed:',
             error.message
         );
 
@@ -66,7 +78,13 @@ async function verifyEmailConnection() {
     }
 }
 
-async function sendEmail({ to, subject, html, text }) {
+async function sendViaGmailApi({
+    to,
+    subject,
+    html,
+    text,
+    headers = {}
+}) {
     if (!to || !subject || (!html && !text)) {
         throw new Error(
             'Recipient, subject and email content are required.'
@@ -74,24 +92,65 @@ async function sendEmail({ to, subject, html, text }) {
     }
 
     try {
-        const result = await getTransporter().sendMail({
-            from: process.env.EMAIL_FROM,
+        const config = getEmailConfiguration();
+
+        const mail = new MailComposer({
+            from: config.from,
             to,
             subject,
+            text,
             html,
-            text
+            headers
         });
+
+        const message = await mail.compile().build();
+
+        const rawMessage = Buffer
+            .from(message)
+            .toString('base64url');
+
+        const gmail = getGmailClient();
+
+        const result = await gmail.users.messages.send({
+            userId: config.user,
+            requestBody: {
+                raw: rawMessage
+            }
+        });
+
+        console.log('Email sent successfully through Gmail API.');
 
         return {
             success: true,
-            messageId: result.messageId
+            messageId: result.data.id
         };
 
     } catch (error) {
-        console.error('Email delivery failed:', error.message);
+        const googleError =
+            error.response?.data?.error?.message ||
+            error.message;
+
+        console.error(
+            'Gmail API email delivery failed:',
+            googleError
+        );
 
         throw new Error('Unable to deliver email.');
     }
+}
+
+async function sendEmail({
+    to,
+    subject,
+    html,
+    text
+}) {
+    return sendViaGmailApi({
+        to,
+        subject,
+        html,
+        text
+    });
 }
 
 async function sendVerificationEmail({
@@ -238,8 +297,11 @@ function escapeHtml(value) {
 }
 
 module.exports = {
-    getTransporter,
+    getEmailConfiguration,
+    getGmailOAuth2Client,
+    getGmailClient,
     verifyEmailConnection,
+    sendViaGmailApi,
     sendEmail,
     sendVerificationEmail,
     sendPasswordResetEmail,

@@ -24,7 +24,9 @@ async function register(req, res, next) {
             fullName,
             email,
             phone,
-            password
+            password,
+            accountType = 'seeker',
+            publisherType = null
         } = req.body;
 
         const result = await authService.registerUser({
@@ -32,6 +34,8 @@ async function register(req, res, next) {
             email,
             phone,
             password,
+            accountType,
+            publisherType,
             ipAddress: req.ip
         });
 

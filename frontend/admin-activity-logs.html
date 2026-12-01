@@ -1,0 +1,189 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Platform Activity Logs | Opportunity Connect</title>
+<style>
+:root{--navy:#142d4e;--blue:#245b91;--bg:#f3f6fa;--text:#263445;--muted:#687789;--border:#e1e7ef;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--text)}
+header{background:var(--navy);color:white;padding:18px 5%;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+header a{color:white;text-decoration:none}.brand{font-size:20px;font-weight:bold}
+nav{display:flex;gap:14px;flex-wrap:wrap}nav a{font-size:13px}
+main{max-width:1200px;margin:30px auto;padding:0 18px}
+h1{color:var(--navy);margin-bottom:7px}.muted{color:var(--muted)}
+.panel{background:white;border:1px solid var(--border);border-radius:10px;padding:20px;margin-top:20px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}
+select,input,button{padding:11px;border:1px solid var(--border);border-radius:6px;font:inherit}
+button{background:var(--blue);color:white;border:0;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:850px}
+th,td{text-align:left;padding:12px;border-bottom:1px solid var(--border);font-size:13px;vertical-align:top}
+th{background:#f5f7fa;color:var(--navy)}
+#error{color:var(--red);white-space:pre-wrap}
+.empty{text-align:center;padding:25px;color:var(--muted)}
+footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<a class="brand" href="admin-dashboard.html">Opportunity Connect</a>
+<nav>
+<a href="admin-dashboard.html">Dashboard</a>
+<a href="admin-users.html">Users</a>
+<a href="admin-organisations.html">Organisations</a>
+<a href="admin-reports.html">Reports</a>
+<a href="admin-email-logs.html">Email Logs</a>
+</nav>
+</header>
+<main>
+<h1>Platform Activity Logs</h1>
+<p class="muted">View recent recorded activity across Opportunity Connect.</p>
+
+<section class="panel">
+<h2>Activity history</h2>
+<div class="controls">
+<input type="text" id="activityType" placeholder="Filter by activity type">
+<button id="applyButton" onclick="applyFilter()">Apply filter</button>
+<button onclick="clearFilter()">Clear</button>
+<button id="refreshButton" onclick="loadActivities()">Refresh</button>
+</div>
+<p id="message" class="muted">Loading platform activity...</p>
+<p id="error"></p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Activity ID</th><th>User ID</th><th>User</th><th>Email</th><th>Activity type</th><th>Description</th><th>Related item</th><th>Date</th></tr>
+</thead>
+<tbody id="activityRows">
+<tr><td colspan="8" class="empty">Loading...</td></tr>
+</tbody>
+</table>
+</div>
+<div class="controls">
+<button id="previousButton" onclick="changePage(-1)">Previous</button>
+<span id="pageInfo" class="muted">Page 1</span>
+<button id="nextButton" onclick="changePage(1)">Next</button>
+</div>
+</section>
+</main>
+<footer>Opportunity Connect Administration</footer>
+
+<script>
+const API_BASE = 'https://opportunity-connect-production.up.railway.app/api';
+const pageSize = 50;
+let currentPage = 1;
+let totalPages = 1;
+let activeFilter = '';
+
+function authHeaders(){
+    const token = sessionStorage.getItem('opconnectSessionToken');
+    if(!token){
+        throw new Error('Your administrator session was not found. Please sign in again.');
+    }
+    return {'Authorization':'Bearer '+token,'Content-Type':'application/json'};
+}
+
+function escapeHTML(value){
+    return String(value ?? '').replace(/[&<>"']/g,char=>({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    }[char]));
+}
+
+function formatDate(value){
+    if(!value) return '—';
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString();
+}
+
+async function loadActivities(){
+    const message = document.getElementById('message');
+    const errorBox = document.getElementById('error');
+    const refreshButton = document.getElementById('refreshButton');
+
+    errorBox.textContent = '';
+    message.textContent = 'Loading platform activity...';
+    refreshButton.disabled = true;
+
+    try{
+        const params = new URLSearchParams({
+            page:String(currentPage),
+            limit:String(pageSize)
+        });
+        if(activeFilter) params.set('activityType',activeFilter);
+
+        const response = await fetch(
+            API_BASE+'/admin/activity?'+params.toString(),
+            {headers:authHeaders()}
+        );
+
+        const data = await response.json().catch(()=>({}));
+        if(!response.ok){
+            throw new Error(data.message || 'Unable to retrieve platform activity ('+response.status+').');
+        }
+
+        const activities = data.activities || [];
+        const pagination = data.pagination || {};
+        totalPages = Math.max(1,Number(pagination.totalPages || 1));
+
+        document.getElementById('activityRows').innerHTML = activities.length
+            ? activities.map(item=>`
+                <tr>
+                    <td>${escapeHTML(item.activity_id)}</td>
+                    <td>${escapeHTML(item.user_id)}</td>
+                    <td>${escapeHTML(item.full_name)}</td>
+                    <td>${escapeHTML(item.email)}</td>
+                    <td>${escapeHTML(item.activity_type)}</td>
+                    <td>${escapeHTML(item.description || '—')}</td>
+                    <td>${escapeHTML(item.related_entity_type || '—')}
+                        ${item.related_entity_id ? ' · '+escapeHTML(item.related_entity_id) : ''}
+                    </td>
+                    <td>${escapeHTML(formatDate(item.created_at))}</td>
+                </tr>
+            `).join('')
+            : '<tr><td colspan="8" class="empty">No activity records found.</td></tr>';
+
+        document.getElementById('pageInfo').textContent =
+            `Page ${currentPage} of ${totalPages} · ${Number(pagination.total || 0)} records`;
+
+        document.getElementById('previousButton').disabled = currentPage <= 1;
+        document.getElementById('nextButton').disabled = currentPage >= totalPages;
+        message.textContent = activities.length ? 'Activity records loaded.' : 'No matching activity records.';
+    }catch(error){
+        errorBox.textContent = error.message;
+        message.textContent = '';
+        document.getElementById('activityRows').innerHTML =
+            '<tr><td colspan="8" class="empty">Activity could not be loaded.</td></tr>';
+    }finally{
+        refreshButton.disabled = false;
+    }
+}
+
+function applyFilter(){
+    activeFilter = document.getElementById('activityType').value.trim();
+    currentPage = 1;
+    loadActivities();
+}
+
+function clearFilter(){
+    document.getElementById('activityType').value = '';
+    activeFilter = '';
+    currentPage = 1;
+    loadActivities();
+}
+
+function changePage(direction){
+    currentPage = Math.min(totalPages,Math.max(1,currentPage+direction));
+    loadActivities();
+}
+
+document.getElementById('activityType').addEventListener('keydown',event=>{
+    if(event.key === 'Enter') applyFilter();
+});
+
+loadActivities();
+</script>
+</body>
+</html>

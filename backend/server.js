@@ -94,7 +94,7 @@ const authLimiter = rateLimit({
 app.get('/health', (req, res) => {
     res.status(200).json({
         success: true,
-        service: 'Opportunity Connect API',
+        service: 'Opnect API',
         status: 'running',
         timestamp: new Date().toISOString()
     });

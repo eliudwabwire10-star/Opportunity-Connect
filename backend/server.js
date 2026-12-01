@@ -8,6 +8,7 @@ const rateLimit = require('express-rate-limit');
 
 const { validateEnvironment } = require('./config/env');
 const db = require('./config/db');
+const { verifyEmailConnection } = require('./services/emailService');
 
 const errorHandler = require('./middleware/errorHandler');
 const notFound = require('./middleware/notFound');
@@ -132,6 +133,10 @@ async function startServer() {
         if (!databaseConnected) {
             throw new Error('The database connection could not be established.');
         }
+
+        console.log('Checking Gmail API authentication...');
+        await verifyEmailConnection();
+        console.log('Gmail API connection verified successfully.');
 
         const server = app.listen(PORT, '0.0.0.0', () => {
             console.log('OPPORTUNITY CONNECT API STARTED');

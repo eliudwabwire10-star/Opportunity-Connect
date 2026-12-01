@@ -43,7 +43,7 @@ async function assignRole(req, res, next) {
     try {
         const result = await service.assignRole({
             userId: req.params.userId,
-            roleId: req.body.roleId
+            roleId: req.params.roleId
         });
         res.json({ success: true, result });
     } catch (error) { next(error); }
@@ -61,7 +61,8 @@ async function removeRole(req, res, next) {
 
 async function getUserRoles(req, res, next) {
     try {
-        const roles = await service.getUserRoles(req.params.userId);
+        const userId = req.params.userId || req.user.userId;
+        const roles = await service.getUserRoles(userId);
         res.json({ success: true, roles });
     } catch (error) { next(error); }
 }

@@ -1,0 +1,319 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Find opportunities on OpConnect using detailed search filters.">
+<meta name="theme-color" content="#102b46">
+<title>Search Opportunities | OpConnect</title>
+<style>
+:root{--navy:#102b46;--blue:#2463a6;--gold:#e7ad42;--bg:#f5f7fa;--white:#fff;--text:#263445;--muted:#718096;--border:#e3e9ef}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+a{text-decoration:none;color:inherit}
+button,input,select{font:inherit}
+.container{width:min(1160px,92%);margin:auto}
+header{background:#fff;border-bottom:1px solid var(--border)}
+.navbar{min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{font-size:25px;font-weight:800;color:var(--navy)}
+.brand span{color:var(--gold)}
+nav{display:flex;gap:20px;flex-wrap:wrap}
+nav a{font-size:14px;font-weight:600;color:#46566a}
+.hero{background:linear-gradient(115deg,#102b46,#1d527d);color:#fff;padding:48px 0}
+.hero h1{font-size:clamp(30px,5vw,42px);margin-bottom:8px}
+.hero p{color:#dce8f3}
+main{padding:35px 0 65px}
+.search-layout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:22px;align-items:start}
+.filter-panel,.results-panel{background:#fff;border:1px solid var(--border);border-radius:11px;padding:22px}
+.filter-panel h2{font-size:20px;color:var(--navy);margin-bottom:17px}
+.field{margin-bottom:15px}
+.field label{display:block;font-size:13px;font-weight:700;color:#43546a;margin-bottom:6px}
+input,select{width:100%;padding:11px 12px;border:1px solid var(--border);border-radius:7px;background:#fff;color:var(--text);outline:none}
+input:focus,select:focus{border-color:var(--blue)}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:7px;padding:12px 16px;font-weight:700;cursor:pointer}
+.primary{background:var(--blue);color:#fff}
+.secondary{background:#fff;border:1px solid var(--border);color:var(--navy)}
+.filter-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:18px}
+.filter-actions button{width:100%}
+.results-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:17px}
+.results-heading h2{font-size:21px;color:var(--navy)}
+.results-heading span{font-size:13px;color:var(--muted)}
+.results{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}
+.card{border:1px solid var(--border);border-radius:9px;padding:18px;display:flex;flex-direction:column;min-height:225px}
+.tag{align-self:flex-start;background:#edf4fb;color:var(--blue);padding:5px 10px;border-radius:30px;font-size:11px;font-weight:700;text-transform:capitalize;margin-bottom:12px}
+.card h3{font-size:17px;color:var(--navy);line-height:1.4;margin-bottom:8px}
+.card p{font-size:13px;color:var(--muted);margin-bottom:12px}
+.meta{margin-top:auto;border-top:1px solid var(--border);padding-top:10px;font-size:12px;color:#65758a}
+.card a{display:inline-block;margin-top:12px;color:var(--blue);font-size:13px;font-weight:700}
+.state{grid-column:1/-1;text-align:center;padding:35px;background:#f8fafc;border:1px dashed var(--border);border-radius:9px;color:var(--muted)}
+.pagination{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:22px}
+.pagination button:disabled{opacity:.45;cursor:not-allowed}
+footer{background:#0c2238;color:#c4d0dc;padding:30px 0;text-align:center;font-size:13px}
+footer a{color:var(--gold);margin:0 8px}
+@media(max-width:850px){.search-layout{grid-template-columns:1fr}.results{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:580px){.navbar{padding:12px 0;align-items:flex-start;flex-direction:column}nav{gap:12px}.results{grid-template-columns:1fr}.results-heading{align-items:flex-start;flex-direction:column}.filter-actions{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<div class="container navbar">
+<a href="index.html" class="brand">Op<span>Connect</span></a>
+<nav>
+<a href="index.html">Home</a>
+<a href="opportunities.html">Opportunities</a>
+<a href="organisations.html">Organisations</a>
+<a href="dashboard.html">Dashboard</a>
+<a href="login.html">Login</a>
+</nav>
+</div>
+</header>
+
+<section class="hero">
+<div class="container">
+<h1>Search Opportunities</h1>
+<p>Use the filters to narrow your search and find opportunities relevant to your interests.</p>
+</div>
+</section>
+
+<main class="container">
+<div class="search-layout">
+
+<aside class="filter-panel">
+<h2>Refine your search</h2>
+
+<form id="searchForm">
+<div class="field">
+<label for="keyword">Keywords</label>
+<input id="keyword" type="search" placeholder="Title or keyword">
+</div>
+
+<div class="field">
+<label for="type">Opportunity type</label>
+<select id="type">
+<option value="">All types</option>
+<option value="job">Job</option>
+<option value="internship">Internship</option>
+<option value="scholarship">Scholarship</option>
+<option value="volunteering">Volunteering</option>
+<option value="fellowship">Fellowship</option>
+<option value="grant">Grant</option>
+<option value="tender">Tender</option>
+<option value="training">Training</option>
+<option value="competition">Competition</option>
+<option value="event">Event</option>
+<option value="other">Other</option>
+</select>
+</div>
+
+<div class="field">
+<label for="country">Country</label>
+<input id="country" type="text" placeholder="e.g. Kenya">
+</div>
+
+<div class="field">
+<label for="county">County</label>
+<input id="county" type="text" placeholder="e.g. Kiambu">
+</div>
+
+<div class="field">
+<label for="town">Town or city</label>
+<input id="town" type="text" placeholder="e.g. Nairobi">
+</div>
+
+<div class="field">
+<label for="work">Work arrangement</label>
+<select id="work">
+<option value="">Any arrangement</option>
+<option value="onsite">On-site</option>
+<option value="remote">Remote</option>
+<option value="hybrid">Hybrid</option>
+<option value="not_applicable">Not applicable</option>
+</select>
+</div>
+
+<div class="field">
+<label for="deadlineAfter">Deadline from</label>
+<input id="deadlineAfter" type="date">
+</div>
+
+<div class="field">
+<label for="deadlineBefore">Deadline to</label>
+<input id="deadlineBefore" type="date">
+</div>
+
+<div class="filter-actions">
+<button class="btn primary" type="submit">Search</button>
+<button class="btn secondary" type="button" id="resetBtn">Reset</button>
+</div>
+</form>
+</aside>
+
+<section class="results-panel">
+<div class="results-heading">
+<h2>Search results</h2>
+<span id="resultCount">Preparing search...</span>
+</div>
+
+<div class="results" id="results">
+<div class="state">Loading opportunities...</div>
+</div>
+
+<div class="pagination">
+<button class="btn secondary" id="previousBtn" disabled>← Previous</button>
+<span id="pageLabel">Page 1</span>
+<button class="btn secondary" id="nextBtn" disabled>Next →</button>
+</div>
+</section>
+
+</div>
+</main>
+
+<footer>
+<div class="container">
+<p><strong>OpConnect</strong> – Discover. Connect. Grow.</p>
+<p style="margin-top:10px">
+<a href="about.html">About</a>
+<a href="contact.html">Contact</a>
+<a href="privacy-policy.html">Privacy Policy</a>
+<a href="terms-and-conditions.html">Terms</a>
+</p>
+<p style="margin-top:12px">© <span id="year"></span> OpConnect. All rights reserved.</p>
+</div>
+</footer>
+
+<script>
+const API_BASE = "https://opportunity-connect-production.up.railway.app/api";
+const LIMIT = 10;
+let offset = 0;
+let total = 0;
+
+const resultsElement = document.getElementById("results");
+const countElement = document.getElementById("resultCount");
+const previousButton = document.getElementById("previousBtn");
+const nextButton = document.getElementById("nextBtn");
+
+document.getElementById("year").textContent = new Date().getFullYear();
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, c => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+    })[c]);
+}
+
+function formatDate(value) {
+    if (!value) return "No deadline stated";
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? "No deadline stated" : date.toLocaleDateString();
+}
+
+function card(item) {
+    const type = escapeHTML((item.opportunity_type || "Opportunity").replaceAll("_"," "));
+    const location = [item.town,item.county,item.country].filter(Boolean).map(escapeHTML).join(", ");
+    return `
+    <article class="card">
+        <span class="tag">${type}</span>
+        <h3>${escapeHTML(item.title || "Untitled opportunity")}</h3>
+        <p>${escapeHTML(item.summary || "Open this listing to read the full opportunity details.")}</p>
+        <div class="meta">
+            <div>${escapeHTML(item.organisation_name || item.publisher_name || "Publisher not specified")}</div>
+            <div>${location || "Location not specified"}</div>
+            <div>Deadline: ${escapeHTML(formatDate(item.application_deadline))}</div>
+        </div>
+        <a href="opportunity-details.html?id=${encodeURIComponent(item.opportunity_id)}">View full details →</a>
+    </article>`;
+}
+
+function showMessage(message, retry = false) {
+    resultsElement.innerHTML = `<div class="state">${escapeHTML(message)}
+    ${retry ? '<br><button class="btn primary" id="retryBtn" style="margin-top:12px">Try again</button>' : ''}</div>`;
+    if (retry) document.getElementById("retryBtn").addEventListener("click", runSearch);
+}
+
+async function runSearch() {
+    showMessage("Searching opportunities...");
+    countElement.textContent = "Searching...";
+
+    const params = new URLSearchParams();
+    const fields = {
+        keyword: document.getElementById("keyword").value.trim(),
+        opportunityType: document.getElementById("type").value,
+        country: document.getElementById("country").value.trim(),
+        county: document.getElementById("county").value.trim(),
+        town: document.getElementById("town").value.trim(),
+        workArrangement: document.getElementById("work").value,
+        deadlineAfter: document.getElementById("deadlineAfter").value,
+        deadlineBefore: document.getElementById("deadlineBefore").value
+    };
+
+    Object.entries(fields).forEach(([key,value]) => {
+        if (value) params.set(key,value);
+    });
+
+    params.set("limit", LIMIT);
+    params.set("offset", offset);
+
+    try {
+        const response = await fetch(`${API_BASE}/opportunities/search?${params.toString()}`);
+        const data = await response.json();
+
+        if (!response.ok || data.success === false) {
+            throw new Error(data.message || "The search could not be completed.");
+        }
+
+        const opportunities = Array.isArray(data.opportunities) ? data.opportunities : [];
+        const pagination = data.pagination || {};
+        total = Number(pagination.total || 0);
+
+        countElement.textContent = `${total} result${total === 1 ? "" : "s"} found`;
+
+        if (!opportunities.length) {
+            showMessage("No matching opportunities were found. Try changing your filters.");
+        } else {
+            resultsElement.innerHTML = opportunities.map(card).join("");
+        }
+
+        previousButton.disabled = offset <= 0;
+        nextButton.disabled = !pagination.hasMore;
+        document.getElementById("pageLabel").textContent =
+            `Page ${Math.floor(offset / LIMIT) + 1}`;
+    } catch (error) {
+        countElement.textContent = "Search unavailable";
+        showMessage(error.message || "Unable to connect to OpConnect. Please try again.", true);
+        previousButton.disabled = true;
+        nextButton.disabled = true;
+    }
+}
+
+document.getElementById("searchForm").addEventListener("submit", event => {
+    event.preventDefault();
+    offset = 0;
+    runSearch();
+});
+
+document.getElementById("resetBtn").addEventListener("click", () => {
+    document.getElementById("searchForm").reset();
+    offset = 0;
+    runSearch();
+});
+
+previousButton.addEventListener("click", () => {
+    offset = Math.max(0, offset - LIMIT);
+    runSearch();
+});
+
+nextButton.addEventListener("click", () => {
+    if (offset + LIMIT < total) {
+        offset += LIMIT;
+        runSearch();
+    }
+});
+
+const query = new URLSearchParams(location.search);
+if (query.get("keyword")) document.getElementById("keyword").value = query.get("keyword");
+if (query.get("type")) document.getElementById("type").value = query.get("type");
+
+runSearch();
+</script>
+</body>
+</html>

@@ -1,0 +1,198 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About OpConnect</title>
+<meta name="description" content="Learn about OpConnect, a platform connecting people with opportunities.">
+<style>
+:root {
+    --navy: #142b4a;
+    --blue: #245b9e;
+    --gold: #e0ad38;
+    --light: #f4f7fb;
+    --text: #26364a;
+    --muted: #68778a;
+    --white: #fff;
+}
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--light);
+    color: var(--text);
+    line-height: 1.7;
+}
+header {
+    background: var(--navy);
+    color: white;
+    padding: 16px 6%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+.logo {
+    font-size: 25px;
+    font-weight: 800;
+    color: white;
+    text-decoration: none;
+}
+.logo span { color: var(--gold); }
+nav { display: flex; gap: 18px; flex-wrap: wrap; }
+nav a {
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+}
+nav a:hover { color: var(--gold); }
+.hero {
+    background: linear-gradient(135deg, #142b4a, #245b9e);
+    color: white;
+    padding: 75px 7%;
+    text-align: center;
+}
+.hero h1 { font-size: clamp(32px, 5vw, 52px); margin: 0 0 15px; }
+.hero p { max-width: 760px; margin: auto; color: #e5edf8; }
+main { max-width: 1100px; margin: 45px auto; padding: 0 20px; }
+.section {
+    background: white;
+    border-radius: 16px;
+    padding: 30px;
+    margin-bottom: 24px;
+    box-shadow: 0 8px 25px rgba(20,43,74,.06);
+}
+h2 { color: var(--navy); margin-top: 0; }
+.values {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 18px;
+}
+.value {
+    background: #f4f7fb;
+    border-radius: 12px;
+    padding: 20px;
+    border-top: 4px solid var(--gold);
+}
+.value h3 { color: var(--navy); margin-top: 0; }
+.cta {
+    text-align: center;
+    background: var(--navy);
+    color: white;
+}
+.cta h2 { color: white; }
+.btn {
+    display: inline-block;
+    padding: 12px 22px;
+    border-radius: 8px;
+    background: var(--gold);
+    color: var(--navy);
+    font-weight: bold;
+    text-decoration: none;
+    margin-top: 10px;
+}
+footer {
+    background: #0d1d32;
+    color: #dbe4ef;
+    text-align: center;
+    padding: 25px 15px;
+    font-size: 14px;
+}
+footer a { color: var(--gold); text-decoration: none; }
+@media(max-width:600px) {
+    header { justify-content: center; }
+    nav { justify-content: center; }
+    .hero { padding: 55px 20px; }
+    .section { padding: 22px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+    <a class="logo" href="index.html">Op<span>Connect</span></a>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="opportunities.html">Opportunities</a>
+        <a href="organisations.html">Organisations</a>
+        <a href="about.html">About</a>
+        <a href="login.html">Login</a>
+    </nav>
+</header>
+
+<section class="hero">
+    <h1>About OpConnect</h1>
+    <p>Connecting people, organisations and opportunities to create meaningful pathways for growth.</p>
+</section>
+
+<main>
+    <section class="section">
+        <h2>Who We Are</h2>
+        <p>
+            OpConnect is an opportunity discovery and connection platform
+            designed to help people find opportunities and connect with
+            organisations that can support their personal, educational
+            and professional development.
+        </p>
+        <p>
+            We aim to make opportunity discovery more accessible by
+            bringing relevant opportunities together in one place and
+            helping users take the next step with confidence.
+        </p>
+    </section>
+
+    <section class="section">
+        <h2>What We Do</h2>
+        <div class="values">
+            <div class="value">
+                <h3>Discover</h3>
+                <p>Explore opportunities across different categories and areas of interest.</p>
+            </div>
+            <div class="value">
+                <h3>Connect</h3>
+                <p>Find organisations and publishers associated with opportunities.</p>
+            </div>
+            <div class="value">
+                <h3>Apply</h3>
+                <p>Keep track of applications and the opportunities you are pursuing.</p>
+            </div>
+            <div class="value">
+                <h3>Grow</h3>
+                <p>Access opportunities that can support learning, experience and development.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <h2>Our Vision</h2>
+        <p>
+            To help build a connected community where people can discover
+            opportunities, develop their potential and make progress
+            toward their goals.
+        </p>
+    </section>
+
+    <section class="section cta">
+        <h2>Start Discovering Opportunities</h2>
+        <p>Explore opportunities and take your next step.</p>
+        <a class="btn" href="opportunities.html">Explore Opportunities</a>
+    </section>
+</main>
+
+<footer>
+    <p>&copy; <span id="year"></span> OpConnect. All rights reserved.</p>
+    <p>
+        <a href="privacy-policy.html">Privacy Policy</a> |
+        <a href="terms-and-conditions.html">Terms and Conditions</a> |
+        <a href="contact.html">Contact</a>
+    </p>
+</footer>
+
+<script>
+document.getElementById("year").textContent = new Date().getFullYear();
+</script>
+
+</body>
+</html>

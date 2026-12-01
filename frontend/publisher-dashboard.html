@@ -1,0 +1,183 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Publisher Dashboard | OpConnect</title>
+<style>
+:root{--navy:#142d4e;--blue:#245b91;--bg:#f3f6fa;--text:#243449;--muted:#68788b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--text)}
+header{background:var(--navy);color:white;padding:20px 6%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+header a{color:white;text-decoration:none;margin-left:14px}.brand{font-size:22px;font-weight:bold}
+main{max-width:1000px;margin:35px auto;padding:0 18px}
+h1,h2{color:var(--navy)}.muted{color:var(--muted)}
+.panel{background:white;padding:23px;border-radius:12px;box-shadow:0 3px 14px #172b4d12;margin:20px 0}
+label{display:block;font-size:13px;font-weight:bold;margin:13px 0 6px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #ccd5e0;border-radius:7px;font-size:14px}
+textarea{min-height:110px;resize:vertical}
+button,.btn{background:var(--blue);color:white;border:0;padding:12px 17px;border-radius:7px;cursor:pointer;text-decoration:none;display:inline-block;margin-top:15px}
+.secondary{background:#e8edf4;color:var(--navy)}
+.status{display:inline-block;padding:5px 9px;border-radius:20px;background:#fff3d4;color:#795800;font-size:12px}
+.status.approved{background:#dff5e7;color:#176536}.status.rejected{background:#ffe3e3;color:#9b2929}
+.record{border-top:1px solid #e5eaf0;padding:15px 0;overflow-wrap:anywhere}
+#message{padding:12px;border-radius:7px;margin:15px 0;display:none}
+.error{background:#ffe5e5;color:#9b2525}.success{background:#e2f5e8;color:#176536}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+<div class="brand">OpConnect</div>
+<nav><a href="dashboard.html">My Dashboard</a><a href="opportunities.html">Opportunities</a><a href="profile.html">Profile</a></nav>
+</header>
+<main>
+<h1>Publisher Dashboard</h1>
+<p class="muted">Create your publisher profile and manage your verification information.</p>
+<div id="message"></div>
+<section class="panel" id="profilePanel">
+<h2>Your Publisher Profile</h2>
+<div id="profileStatus">Checking your publisher profile...</div>
+<form id="createForm" class="hidden">
+<label for="publisherType">Publisher Type</label>
+<select id="publisherType" required>
+<option value="">Select type</option>
+<option value="individual">Individual</option>
+<option value="organisation">Organisation</option>
+<option value="company">Company</option>
+<option value="ngo">NGO</option>
+<option value="educational_institution">Educational Institution</option>
+<option value="other">Other</option>
+</select>
+<label for="organisationId">Organisation ID (optional)</label>
+<input id="organisationId" type="number" min="1" placeholder="Enter an organisation ID if applicable">
+<label for="displayName">Publisher Display Name</label>
+<input id="displayName" maxlength="180" required>
+<label for="description">Description</label>
+<textarea id="description" placeholder="Describe your publishing activities"></textarea>
+<button type="submit">Create Publisher Profile</button>
+</form>
+<form id="editForm" class="hidden">
+<label for="editDisplayName">Publisher Display Name</label>
+<input id="editDisplayName" maxlength="180" required>
+<label for="editPublisherType">Publisher Type</label>
+<select id="editPublisherType" required>
+<option value="individual">Individual</option><option value="organisation">Organisation</option><option value="company">Company</option><option value="ngo">NGO</option><option value="educational_institution">Educational Institution</option><option value="other">Other</option>
+</select>
+<label for="editDescription">Description</label>
+<textarea id="editDescription"></textarea>
+<button type="submit">Save Profile Changes</button>
+</form>
+</section>
+<section class="panel hidden" id="documentsPanel">
+<h2>Verification Documents</h2>
+<p class="muted">Provide a secure link to each document. This backend accepts a document URL; it does not currently upload files directly from this page.</p>
+<form id="documentForm">
+<label for="documentType">Document Type</label>
+<select id="documentType" required>
+<option value="">Select document type</option>
+<option value="identity_document">Identity Document</option>
+<option value="business_registration">Business Registration</option>
+<option value="tax_document">Tax Document</option>
+<option value="publishing_authorisation">Publishing Authorisation</option>
+<option value="other">Other</option>
+</select>
+<label for="documentUrl">Document URL</label>
+<input id="documentUrl" type="url" placeholder="https://..." required>
+<button type="submit">Submit Document</button>
+</form>
+<h2>Submitted Documents</h2>
+<div id="documentsList">Loading documents...</div>
+</section>
+</main>
+<script>
+const API='https://opportunity-connect-production.up.railway.app/api';
+const token=sessionStorage.getItem('opconnectSessionToken');
+const message=document.getElementById('message');
+let currentProfile=null;
+function headers(){return {'Authorization':'Bearer '+token,'Content-Type':'application/json'}}
+function notify(t,type='error'){message.textContent=t;message.className=type;message.style.display='block'}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function request(path,options={}){const r=await fetch(API+path,{...options,headers:{...headers(),...(options.headers||{})}});const d=await r.json();if(!r.ok)throw new Error(d.message||'Request failed.');return d}
+function badge(s){return `<span class="status ${s==='approved'?'approved':s==='rejected'?'rejected':''}">${esc(s||'pending')}</span>`}
+async function load(){
+ if(!token){location.href='login.html';return}
+ try{
+  const data=await request('/publishers/my/profile');
+  currentProfile=data.profile;
+  if(!currentProfile){
+   document.getElementById('profileStatus').innerHTML='<p>You have not created a publisher profile yet.</p>';
+   document.getElementById('createForm').classList.remove('hidden');
+   return;
+  }
+  document.getElementById('profileStatus').innerHTML=`
+   <h3>${esc(currentProfile.display_name)}</h3>
+   <p>Publisher type: ${esc(currentProfile.publisher_type)}</p>
+   <p>Verification status: ${badge(currentProfile.verification_status)}</p>
+   <p class="muted">Profile ID: ${esc(currentProfile.publisher_profile_id)}</p>`;
+  document.getElementById('editDisplayName').value=currentProfile.display_name||'';
+  document.getElementById('editPublisherType').value=currentProfile.publisher_type||'individual';
+  document.getElementById('editDescription').value=currentProfile.description||'';
+  document.getElementById('editForm').classList.remove('hidden');
+  document.getElementById('documentsPanel').classList.remove('hidden');
+  await loadDocuments();
+ }catch(e){
+  if(e.message.toLowerCase().includes('publisher profile not found')){
+   document.getElementById('profileStatus').textContent='You have not created a publisher profile yet.';
+   document.getElementById('createForm').classList.remove('hidden');
+  }else{notify(e.message)}
+ }
+}
+async function loadDocuments(){
+ try{
+  const data=await request('/publishers/my/documents');
+  const docs=data.documents||[];
+  document.getElementById('documentsList').innerHTML=docs.length?docs.map(d=>`
+   <div class="record">
+    <strong>${esc(d.document_type)}</strong> — ${badge(d.verification_status)}
+    <p>Submitted: ${d.uploaded_at?new Date(d.uploaded_at).toLocaleString():'Not recorded'}</p>
+    <p><a href="${esc(d.document_url)}" target="_blank" rel="noopener noreferrer">View document</a></p>
+   </div>`).join(''):'<p class="muted">No documents submitted yet.</p>';
+ }catch(e){document.getElementById('documentsList').textContent=e.message}
+}
+document.getElementById('createForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const body={
+  publisherType:document.getElementById('publisherType').value,
+  displayName:document.getElementById('displayName').value.trim(),
+  description:document.getElementById('description').value.trim()||null
+ };
+ const orgId=document.getElementById('organisationId').value;
+ if(orgId)body.organisationId=Number(orgId);
+ try{
+  await request('/publishers/profile',{method:'POST',body:JSON.stringify(body)});
+  notify('Publisher profile created successfully.','success');
+  document.getElementById('createForm').classList.add('hidden');
+  await load();
+ }catch(err){notify(err.message)}
+});
+document.getElementById('editForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ try{
+  await request('/publishers/my/profile',{method:'PATCH',body:JSON.stringify({
+   displayName:document.getElementById('editDisplayName').value.trim(),
+   publisherType:document.getElementById('editPublisherType').value,
+   description:document.getElementById('editDescription').value.trim()
+  })});
+  notify('Publisher profile updated.','success');await load();
+ }catch(err){notify(err.message)}
+});
+document.getElementById('documentForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ try{
+  await request('/publishers/my/documents',{method:'POST',body:JSON.stringify({
+   documentType:document.getElementById('documentType').value,
+   documentUrl:document.getElementById('documentUrl').value.trim()
+  })});
+  notify('Verification document submitted.','success');e.target.reset();await loadDocuments();
+ }catch(err){notify(err.message)}
+});
+load();
+</script>
+</body>
+</html>

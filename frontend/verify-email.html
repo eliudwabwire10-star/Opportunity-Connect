@@ -1,0 +1,190 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verify Email | OpConnect</title>
+<style>
+:root {
+    --navy: #142b4a;
+    --blue: #245b9e;
+    --gold: #e0ad38;
+    --light: #f4f7fb;
+    --text: #26364a;
+    --muted: #68778a;
+}
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--light);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+header { background: var(--navy); padding: 17px 6%; }
+.logo {
+    color: white;
+    text-decoration: none;
+    font-size: 25px;
+    font-weight: 800;
+}
+.logo span { color: var(--gold); }
+main {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    padding: 30px 18px;
+}
+.card {
+    width: 100%;
+    max-width: 520px;
+    background: white;
+    padding: 35px;
+    border-radius: 18px;
+    text-align: center;
+    box-shadow: 0 10px 35px rgba(20,43,74,.09);
+}
+h1 { color: var(--navy); margin-top: 0; }
+p { color: var(--muted); line-height: 1.7; }
+.message {
+    padding: 15px;
+    border-radius: 9px;
+    margin: 20px 0;
+    overflow-wrap: anywhere;
+}
+.message.info { background: #eef4fc; color: #245b9e; }
+.message.error { background: #fff0f0; color: #a32222; }
+.message.success { background: #eaf7ee; color: #176b36; }
+.btn {
+    display: inline-block;
+    padding: 13px 22px;
+    border-radius: 8px;
+    background: var(--blue);
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+    margin: 8px;
+}
+.btn:hover { background: var(--navy); }
+footer {
+    background: #0d1d32;
+    color: #dbe4ef;
+    text-align: center;
+    padding: 20px;
+    font-size: 13px;
+}
+</style>
+</head>
+<body>
+
+<header>
+    <a class="logo" href="index.html">Op<span>Connect</span></a>
+</header>
+
+<main>
+<section class="card">
+    <h1>Email verification</h1>
+    <p id="description">
+        Please wait while we verify your email address.
+    </p>
+
+    <div id="message" class="message info" role="status">
+        Checking verification link...
+    </div>
+
+    <div id="actions"></div>
+</section>
+</main>
+
+<footer>
+    &copy; <span id="year"></span> OpConnect
+</footer>
+
+<script>
+const API_BASE =
+    "https://opportunity-connect-production.up.railway.app/api";
+
+document.getElementById("year").textContent =
+    new Date().getFullYear();
+
+const messageBox = document.getElementById("message");
+const description = document.getElementById("description");
+const actions = document.getElementById("actions");
+
+function showMessage(message, type) {
+    messageBox.textContent = message;
+    messageBox.className = "message " + type;
+}
+
+function addLink(text, href) {
+    const link = document.createElement("a");
+    link.className = "btn";
+    link.textContent = text;
+    link.href = href;
+    actions.appendChild(link);
+}
+
+async function verifyEmail() {
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get("token");
+
+    if (!token) {
+        description.textContent =
+            "The verification link does not contain a token.";
+        showMessage(
+            "Please open the complete verification link from your email.",
+            "error"
+        );
+        addLink("Go to Login", "login.html");
+        return;
+    }
+
+    try {
+        const response = await fetch(API_BASE + "/auth/verify-email", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ token })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(
+                data.message || "Email verification could not be completed."
+            );
+        }
+
+        description.textContent =
+            "Your email address has been verified successfully.";
+
+        showMessage(
+            data.message || "Your OpConnect account is now active.",
+            "success"
+        );
+
+        addLink("Log In to OpConnect", "login.html");
+
+    } catch (error) {
+        description.textContent =
+            "We could not verify this email address.";
+
+        showMessage(
+            error.message ||
+            "A connection error occurred. Please try again.",
+            "error"
+        );
+
+        addLink("Go to Login", "login.html");
+    }
+}
+
+verifyEmail();
+</script>
+
+</body>
+</html>

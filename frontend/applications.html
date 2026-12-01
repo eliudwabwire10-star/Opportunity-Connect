@@ -1,0 +1,46 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Applications | OpConnect</title>
+<style>
+:root{--navy:#102a43;--blue:#1769aa;--gold:#d6a83b;--bg:#f3f6fa;--text:#243b53;--muted:#627d98;--border:#d9e2ec}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--text)}header{background:var(--navy);padding:17px 6%;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}.brand{font-size:22px;font-weight:800;color:white;text-decoration:none}.brand span{color:var(--gold)}nav{display:flex;gap:18px;flex-wrap:wrap}nav a{color:white;text-decoration:none;font-size:14px}.wrap{max-width:1100px;margin:35px auto;padding:0 20px}.intro p,.muted{color:var(--muted);font-size:14px}.panel{background:white;border:1px solid var(--border);border-radius:12px;padding:22px}.filters{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px}input,select{padding:11px;border:1px solid #bcccdc;border-radius:7px;background:white;color:var(--text)}.list{display:grid;gap:13px}.item{border:1px solid var(--border);border-radius:10px;padding:18px;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}.item h2{font-size:18px;margin:0 0 8px}.meta{font-size:13px;color:var(--muted);line-height:1.7}.btn{display:inline-block;padding:10px 14px;background:var(--blue);color:white;border:0;border-radius:7px;text-decoration:none;font-size:13px;font-weight:700;cursor:pointer}.status{display:inline-block;background:#e8eef5;color:#334e68;padding:5px 9px;border-radius:20px;font-size:12px}.notice{padding:14px;background:#fff;border:1px solid var(--border);border-radius:8px;color:var(--muted)}.error{background:#fde8e7;color:#9b1c1c;padding:13px;border-radius:8px}.pagination{display:flex;justify-content:center;align-items:center;gap:15px;margin:22px}.pagination button{padding:9px 15px;border:1px solid var(--border);border-radius:6px;background:white;cursor:pointer}.pagination button:disabled{opacity:.4}footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<header><a class="brand" href="index.html">Op<span>Connect</span></a><nav><a href="dashboard.html">Dashboard</a><a href="opportunities.html">Opportunities</a><a href="saved-opportunities.html">Saved</a><a href="profile.html">Profile</a></nav></header>
+<main class="wrap">
+<section class="intro"><h1>My applications</h1><p>View the opportunities you have applied for and follow their progress.</p></section>
+<section class="panel">
+<div class="filters"><input id="searchInput" type="search" placeholder="Search opportunity or reference"><select id="statusFilter"><option value="">All statuses</option><option value="submitted">Submitted</option><option value="under_review">Under review</option><option value="shortlisted">Shortlisted</option><option value="successful">Successful</option><option value="unsuccessful">Unsuccessful</option><option value="withdrawn">Withdrawn</option></select></div>
+<div id="message" class="notice">Loading your applications...</div><div id="applicationList" class="list"></div>
+<div class="pagination"><button id="previous" disabled>Previous</button><span id="pageLabel">Page 1</span><button id="next" disabled>Next</button></div>
+</section>
+</main><footer>© <span id="year"></span> OpConnect</footer>
+<script>
+const API='https://opportunity-connect-production.up.railway.app/api';const token=sessionStorage.getItem('opconnectSessionToken');const headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'};const LIMIT=20;let offset=0;let items=[];
+document.getElementById('year').textContent=new Date().getFullYear();
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function pretty(v){return String(v||'unknown').replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase())}
+function date(v){if(!v)return 'Not specified';const d=new Date(v);return isNaN(d)?'Not specified':d.toLocaleDateString()}
+async function load(){
+if(!token){location.href='login.html?redirect=applications.html';return}
+const msg=document.getElementById('message');msg.className='notice';msg.textContent='Loading applications...';
+try{const res=await fetch(API+'/applications/my?limit='+LIMIT+'&offset='+offset,{headers});const data=await res.json();if(!res.ok)throw new Error(data.message||'Unable to load applications.');items=data.applications||[];render();document.getElementById('previous').disabled=offset===0;document.getElementById('next').disabled=items.length<LIMIT;document.getElementById('pageLabel').textContent='Page '+(offset/LIMIT+1)}
+catch(e){msg.className='error';msg.textContent=e.message}
+}
+function render(){
+const term=document.getElementById('searchInput').value.toLowerCase();const status=document.getElementById('statusFilter').value;
+const filtered=items.filter(a=>(!status||a.application_status===status)&&(`${a.opportunity_title||''} ${a.application_reference||''}`).toLowerCase().includes(term));
+const list=document.getElementById('applicationList');list.innerHTML='';
+if(!items.length){document.getElementById('message').textContent='You have not submitted any applications yet. Browse opportunities to find one that interests you.';return}
+document.getElementById('message').textContent=filtered.length?'Showing '+filtered.length+' application(s) on this page.':'No applications match your filters on this page.';
+filtered.forEach(a=>{const el=document.createElement('article');el.className='item';const info=document.createElement('div');info.innerHTML=`<h2>${esc(a.opportunity_title||'Opportunity')}</h2><div class="meta">Reference: ${esc(a.application_reference||'—')}<br>Organisation: ${esc(a.organisation_name||'Not specified')}<br>Submitted: ${date(a.submitted_at)} · Deadline: ${date(a.application_deadline)}</div><p><span class="status">${esc(pretty(a.application_status))}</span></p>`;const link=document.createElement('a');link.className='btn';link.href='application-details.html?id='+encodeURIComponent(a.application_id);link.textContent='View details';el.append(info,link);list.append(el)});
+}
+document.getElementById('searchInput').addEventListener('input',render);document.getElementById('statusFilter').addEventListener('change',render);
+document.getElementById('previous').onclick=()=>{offset=Math.max(0,offset-LIMIT);load()};document.getElementById('next').onclick=()=>{offset+=LIMIT;load()};load();
+</script>
+</body>
+</html>

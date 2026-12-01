@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Create one OpConnect account to discover opportunities, publish opportunities, or do both.">
-<title>Create Account | OpConnect</title>
+<meta name="description" content="Create one Opnect account to discover opportunities, publish opportunities, or do both.">
+<title>Create Account | Opnect</title>
 <style>
 :root {
     --navy: #142b4a;
@@ -139,7 +139,7 @@ footer {
 
 <main>
 <section class="card">
-    <h1>Create your OpConnect account</h1>
+    <h1>Create your Opnect account</h1>
     <p class="subtitle">Use one account to find opportunities, publish opportunities, or access both experiences. You can add or complete your publisher profile after verifying your email.</p>
 
     <form id="registerForm">
@@ -153,14 +153,14 @@ footer {
         <input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="30">
 
         <fieldset>
-            <legend>How will you use OpConnect?</legend>
+            <legend>How will you use Opnect?</legend>
             <label class="choice">
                 <input type="radio" name="accountType" value="seeker" required>
                 <span><strong>Find opportunities</strong><span>Register as an opportunity seeker to discover and apply for opportunities.</span></span>
             </label>
             <label class="choice">
                 <input type="radio" name="accountType" value="publisher">
-                <span><strong>Publish opportunities</strong><span>Register as a publisher to share opportunities with the OpConnect community.</span></span>
+                <span><strong>Publish opportunities</strong><span>Register as a publisher to share opportunities with the Opnect community.</span></span>
             </label>
             <label class="choice">
                 <input type="radio" name="accountType" value="both">
@@ -203,7 +203,7 @@ footer {
 </main>
 
 <footer>
-    &copy; <span id="year"></span> OpConnect
+    &copy; <span id="year"></span> Opnect
 </footer>
 
 <script>
@@ -268,7 +268,7 @@ form.addEventListener("submit", async function(event) {
     )?.value || null;
 
     if (!accountType) {
-        showMessage("Please choose how you will use OpConnect.", "error");
+        showMessage("Please choose how you will use Opnect.", "error");
         return;
     }
 

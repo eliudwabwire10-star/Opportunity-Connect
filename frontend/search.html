@@ -112,8 +112,12 @@ footer a{color:var(--gold);margin:0 8px}
 </div>
 
 <div class="field">
+<label for="sector">Sector</label>
+<select id="sector"><option value="">All sectors</option></select>
+</div>
+<div class="field">
 <label for="county">County</label>
-<input id="county" type="text" placeholder="e.g. Kiambu">
+<select id="county"><option value="">All counties</option></select>
 </div>
 
 <div class="field">
@@ -238,8 +242,9 @@ async function runSearch() {
     const fields = {
         keyword: document.getElementById("keyword").value.trim(),
         opportunityType: document.getElementById("type").value,
+        sectorId: document.getElementById("sector").value,
         country: document.getElementById("country").value.trim(),
-        county: document.getElementById("county").value.trim(),
+        county: document.getElementById("county").value,
         town: document.getElementById("town").value.trim(),
         workArrangement: document.getElementById("work").value,
         deadlineAfter: document.getElementById("deadlineAfter").value,
@@ -313,7 +318,12 @@ const query = new URLSearchParams(location.search);
 if (query.get("keyword")) document.getElementById("keyword").value = query.get("keyword");
 if (query.get("type")) document.getElementById("type").value = query.get("type");
 
-runSearch();
+async function loadFilterOptions(){
+ const [s,c]=await Promise.all([fetch(API_BASE+'/categories/sectors').then(r=>r.json()),fetch(API_BASE+'/categories/counties').then(r=>r.json())]);
+ document.getElementById('sector').innerHTML='<option value="">All sectors</option>'+(s.sectors||[]).map(x=>`<option value="${x.sector_id}">${escapeHTML(x.sector_name)}</option>`).join('');
+ document.getElementById('county').innerHTML='<option value="">All counties</option>'+(c.counties||[]).map(x=>`<option value="${escapeHTML(x.county_name)}">${escapeHTML(x.county_name)}</option>`).join('');
+}
+loadFilterOptions().then(runSearch).catch(()=>runSearch());
 </script>
 </body>
 </html>

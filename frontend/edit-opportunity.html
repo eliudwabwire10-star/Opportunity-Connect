@@ -30,7 +30,7 @@ button,.btn{background:var(--blue);color:white;border:0;padding:12px 16px;border
 <div class="wide"><label>Title *</label><input id="title" required></div>
 <div><label>Opportunity Type *</label><select id="type"><option>job</option><option>internship</option><option>scholarship</option><option>volunteering</option><option>fellowship</option><option>grant</option><option>tender</option><option>training</option><option>competition</option><option>event</option><option>other</option></select></div>
 <div><label>Category *</label><select id="category" required></select></div>
-<div><label>Sector</label><select id="sector"><option value="">None</option></select></div>
+<div><label>Sector *</label><select id="sector" required><option value="">Loading sectors...</option></select></div>
 <div><label>Country</label><input id="country"></div>
 <div class="wide"><label>Summary</label><textarea id="summary"></textarea></div>
 </div></section>
@@ -45,7 +45,7 @@ button,.btn{background:var(--blue);color:white;border:0;padding:12px 16px;border
 <label>Tags (comma separated)</label><input id="tags">
 </section>
 <section class="panel"><h2>Location</h2><div class="grid">
-<div><label>County</label><input id="county"></div><div><label>Town</label><input id="town"></div>
+<div class="wide"><label>County / Counties *</label><select id="county" multiple size="7" required></select><small>Select one or more counties. Choose “All Counties (National)” for nationwide coverage. Use Ctrl (Windows) or Command (Mac) for multiple selections.</small></div><div><label>Town</label><input id="town"></div>
 <div><label>Address</label><input id="address"></div>
 <div><label>Work Arrangement</label><select id="arrangement"><option value="not_applicable">Not applicable</option><option value="onsite">On-site</option><option value="remote">Remote</option><option value="hybrid">Hybrid</option></select></div>
 </div></section>
@@ -74,14 +74,18 @@ async function load(){
  if(!token){location.href='login.html';return}
  if(!id){notify('Opportunity ID is missing.');return}
  try{
-  const [d,c,s]=await Promise.all([request('/opportunities/'+encodeURIComponent(id)),fetch(API+'/categories').then(r=>r.json()),fetch(API+'/categories/sectors').then(r=>r.json())]);
+  const [d,c,s,k]=await Promise.all([request('/opportunities/'+encodeURIComponent(id)),fetch(API+'/categories').then(r=>r.json()),fetch(API+'/categories/sectors').then(r=>r.json()),fetch(API+'/categories/counties').then(r=>r.json())]);
   const o=d.opportunity;if(!o)throw new Error('Opportunity not found.');
   document.getElementById('category').innerHTML=(c.categories||[]).map(x=>`<option value="${x.category_id}">${esc(x.category_name)}</option>`).join('');
-  document.getElementById('sector').innerHTML='<option value="">None</option>'+(s.sectors||[]).map(x=>`<option value="${x.sector_id}">${esc(x.sector_name)}</option>`).join('');
+  document.getElementById('sector').innerHTML='<option value="">Select sector</option>'+(s.sectors||[]).map(x=>`<option value="${x.sector_id}">${esc(x.sector_name)}</option>`).join('');
+  document.getElementById('county').innerHTML=(k.counties||[]).map(x=>`<option value="${esc(x.county_name)}">${esc(x.county_name)}</option>`).join('')+'<option value="All Counties">All Counties (National)</option>'; 
   val('title',o.title);val('type',o.opportunity_type);val('category',o.category_id);val('sector',o.sector_id);val('country',o.country);val('summary',o.summary);
   val('description',o.full_description);val('responsibilities',o.responsibilities);val('qualifications',o.qualifications);val('howToApply',o.how_to_apply);val('additional',o.additional_information);
   val('requirements',listText(o.requirements,'requirement_text'));val('benefits',listText(o.benefits,'benefit_text'));val('tags',listText(o.tags,'tag_name').replace(/\n/g,', '));
-  const loc=o.locations?.[0]||{};val('county',loc.county);val('town',loc.town);val('address',loc.address);val('arrangement',loc.work_arrangement);
+  const loc=o.locations?.[0]||{};
+  const existingCounties=(o.locations||[]).map(x=>x.county).filter(Boolean);
+  [...document.getElementById('county').options].forEach(option=>option.selected=existingCounties.includes(option.value));
+  val('town',loc.town);val('address',loc.address);val('arrangement',loc.work_arrangement);
   val('method',o.application_method);val('applicationUrl',o.application_url);val('applicationEmail',o.application_email);
   if(o.application_deadline){const date=new Date(o.application_deadline);if(!isNaN(date))val('deadline',new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,16))}
   form.hidden=false;document.getElementById('loading').hidden=true;
@@ -89,6 +93,7 @@ async function load(){
 }
 form.addEventListener('submit',async e=>{
  e.preventDefault();const method=document.getElementById('method').value;
+ if(!document.getElementById('county').selectedOptions.length){notify('Select at least one county, or choose All Counties (National).');return;}
  const body={
   title:document.getElementById('title').value.trim(),opportunityType:document.getElementById('type').value,
   categoryId:Number(document.getElementById('category').value),sectorId:document.getElementById('sector').value?Number(document.getElementById('sector').value):null,
@@ -97,7 +102,7 @@ form.addEventListener('submit',async e=>{
   requirements:document.getElementById('requirements').value.split('\n').map(x=>x.trim()).filter(Boolean),
   benefits:document.getElementById('benefits').value.split('\n').map(x=>x.trim()).filter(Boolean),
   tags:document.getElementById('tags').value.split(',').map(x=>x.trim()).filter(Boolean),
-  locations:[{country:document.getElementById('country').value.trim()||'Kenya',county:document.getElementById('county').value.trim()||null,town:document.getElementById('town').value.trim()||null,address:document.getElementById('address').value.trim()||null,workArrangement:document.getElementById('arrangement').value}],
+  locations:(()=>{const selected=[...document.getElementById('county').selectedOptions].map(x=>x.value);if(selected.includes('All Counties'))return [{country:document.getElementById('country').value.trim()||'Kenya',county:'All Counties',workArrangement:document.getElementById('arrangement').value}];return selected.map(county=>({country:document.getElementById('country').value.trim()||'Kenya',county,town:document.getElementById('town').value.trim()||null,address:document.getElementById('address').value.trim()||null,workArrangement:document.getElementById('arrangement').value}));})(),
   applicationMethod:method,applicationUrl:document.getElementById('applicationUrl').value.trim()||null,
   applicationEmail:document.getElementById('applicationEmail').value.trim()||null,
   applicationDeadline:document.getElementById('deadline').value?new Date(document.getElementById('deadline').value).toISOString().slice(0,19).replace('T',' '):null

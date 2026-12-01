@@ -55,6 +55,8 @@ button,.btn{background:var(--blue);color:white;border:0;padding:12px 17px;border
 <input id="displayName" maxlength="180" required>
 <label for="description">Description</label>
 <textarea id="description" placeholder="Describe your publishing activities"></textarea>
+<label for="publisherSectors">Sectors *</label><select id="publisherSectors" multiple size="7" required></select><p class="muted">Select all sectors in which you publish. The first selected sector is your primary sector.</p>
+<label for="publisherCounties">Operating Counties *</label><select id="publisherCounties" multiple size="7" required></select><p class="muted">Select all counties where you operate. The first selected county is your headquarters county.</p>
 <button type="submit">Create Publisher Profile</button>
 </form>
 <form id="editForm" class="hidden">
@@ -66,6 +68,8 @@ button,.btn{background:var(--blue);color:white;border:0;padding:12px 17px;border
 </select>
 <label for="editDescription">Description</label>
 <textarea id="editDescription"></textarea>
+<label for="editPublisherSectors">Sectors *</label><select id="editPublisherSectors" multiple size="7" required></select>
+<label for="editPublisherCounties">Operating Counties *</label><select id="editPublisherCounties" multiple size="7" required></select>
 <button type="submit">Save Profile Changes</button>
 </form>
 </section>
@@ -100,6 +104,17 @@ function notify(t,type='error'){message.textContent=t;message.className=type;mes
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function request(path,options={}){const r=await fetch(API+path,{...options,headers:{...headers(),...(options.headers||{})}});const d=await r.json();if(!r.ok)throw new Error(d.message||'Request failed.');return d}
 function badge(s){return `<span class="status ${s==='approved'?'approved':s==='rejected'?'rejected':''}">${esc(s||'pending')}</span>`}
+async function loadClassificationOptions(){
+ const [s,c]=await Promise.all([request('/categories/sectors'),request('/categories/counties')]);
+ const sectorOptions=(s.sectors||[]).map(x=>`<option value="${x.sector_id}">${esc(x.sector_name)}</option>`).join('');
+ const countyOptions=(c.counties||[]).map(x=>`<option value="${x.county_id}">${esc(x.county_name)}</option>`).join('');
+ document.getElementById('publisherSectors').innerHTML=sectorOptions;
+ document.getElementById('editPublisherSectors').innerHTML=sectorOptions;
+ document.getElementById('publisherCounties').innerHTML=countyOptions;
+ document.getElementById('editPublisherCounties').innerHTML=countyOptions;
+}
+function selectedIds(id){return [...document.getElementById(id).selectedOptions].map(x=>Number(x.value));}
+function setSelected(id,values){const selected=new Set((values||[]).map(Number));[...document.getElementById(id).options].forEach(x=>x.selected=selected.has(Number(x.value)));}
 async function load(){
  if(!token){location.href='login.html';return}
  try{
@@ -118,6 +133,8 @@ async function load(){
   document.getElementById('editDisplayName').value=currentProfile.display_name||'';
   document.getElementById('editPublisherType').value=currentProfile.publisher_type||'individual';
   document.getElementById('editDescription').value=currentProfile.description||'';
+  setSelected('editPublisherSectors',currentProfile.sector_ids);
+  setSelected('editPublisherCounties',currentProfile.county_ids);
   document.getElementById('editForm').classList.remove('hidden');
   document.getElementById('documentsPanel').classList.remove('hidden');
   await loadDocuments();
@@ -145,7 +162,9 @@ document.getElementById('createForm').addEventListener('submit',async e=>{
  const body={
   publisherType:document.getElementById('publisherType').value,
   displayName:document.getElementById('displayName').value.trim(),
-  description:document.getElementById('description').value.trim()||null
+  description:document.getElementById('description').value.trim()||null,
+  sectorIds:selectedIds('publisherSectors'),
+  countyIds:selectedIds('publisherCounties')
  };
  const orgId=document.getElementById('organisationId').value;
  if(orgId)body.organisationId=Number(orgId);
@@ -162,7 +181,9 @@ document.getElementById('editForm').addEventListener('submit',async e=>{
   await request('/publishers/my/profile',{method:'PATCH',body:JSON.stringify({
    displayName:document.getElementById('editDisplayName').value.trim(),
    publisherType:document.getElementById('editPublisherType').value,
-   description:document.getElementById('editDescription').value.trim()
+   description:document.getElementById('editDescription').value.trim(),
+   sectorIds:selectedIds('editPublisherSectors'),
+   countyIds:selectedIds('editPublisherCounties')
   })});
   notify('Publisher profile updated.','success');await load();
  }catch(err){notify(err.message)}
@@ -177,7 +198,7 @@ document.getElementById('documentForm').addEventListener('submit',async e=>{
   notify('Verification document submitted.','success');e.target.reset();await loadDocuments();
  }catch(err){notify(err.message)}
 });
-load();
+loadClassificationOptions().then(load).catch(e=>notify(e.message));
 </script>
 </body>
 </html>

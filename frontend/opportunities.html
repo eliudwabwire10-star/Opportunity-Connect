@@ -100,7 +100,8 @@ footer a{color:var(--gold);margin:0 8px}
 <option value="other">Other</option>
 </select>
 <input id="countryFilter" type="text" placeholder="Country (e.g. Kenya)">
-<input id="countyFilter" type="text" placeholder="County">
+<select id="sectorFilter"><option value="">All sectors</option></select>
+<select id="countyFilter"><option value="">All counties</option></select>
 <select id="workFilter">
 <option value="">All work arrangements</option>
 <option value="onsite">On-site</option>
@@ -208,13 +209,15 @@ async function loadOpportunities() {
     const keyword = document.getElementById("keyword").value.trim();
     const opportunityType = document.getElementById("typeFilter").value;
     const country = document.getElementById("countryFilter").value.trim();
-    const county = document.getElementById("countyFilter").value.trim();
+    const county = document.getElementById("countyFilter").value;
+    const sectorId = document.getElementById("sectorFilter").value;
     const workArrangement = document.getElementById("workFilter").value;
 
     if (keyword) params.set("keyword", keyword);
     if (opportunityType) params.set("opportunityType", opportunityType);
     if (country) params.set("country", country);
     if (county) params.set("county", county);
+    if (sectorId) params.set("sectorId", sectorId);
     if (workArrangement) params.set("workArrangement", workArrangement);
 
     params.set("limit", LIMIT);
@@ -282,7 +285,12 @@ if (initialParams.get("keyword")) {
 if (initialParams.get("type")) {
     document.getElementById("typeFilter").value = initialParams.get("type");
 }
-loadOpportunities();
+async function loadClassificationFilters(){
+ const [s,c]=await Promise.all([fetch(API_BASE+"/categories/sectors").then(r=>r.json()),fetch(API_BASE+"/categories/counties").then(r=>r.json())]);
+ document.getElementById("sectorFilter").innerHTML='<option value="">All sectors</option>'+(s.sectors||[]).map(x=>`<option value="${x.sector_id}">${escapeHTML(x.sector_name)}</option>`).join("");
+ document.getElementById("countyFilter").innerHTML='<option value="">All counties</option>'+(c.counties||[]).map(x=>`<option value="${escapeHTML(x.county_name)}">${escapeHTML(x.county_name)}</option>`).join("");
+}
+loadClassificationFilters().then(loadOpportunities).catch(()=>loadOpportunities());
 </script>
 </body>
 </html>

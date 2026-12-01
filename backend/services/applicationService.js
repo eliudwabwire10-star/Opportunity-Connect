@@ -60,7 +60,7 @@ async function submitApplication({
         }
 
         if (opportunity.application_method !== 'platform') {
-            throw new Error('This opportunity does not accept applications through Opportunity Connect.');
+            throw new Error('This opportunity does not accept applications through Opnect.');
         }
 
         const [existing] = await connection.query(

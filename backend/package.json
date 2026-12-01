@@ -2,7 +2,7 @@
 {
   "name": "opportunity-connect-backend",
   "version": "1.0.0",
-  "description": "Opportunity Connect API backend",
+  "description": "Opnect API backend",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

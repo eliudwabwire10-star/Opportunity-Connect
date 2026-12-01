@@ -119,6 +119,8 @@ async function registerUser({
     email,
     phone = null,
     password,
+    accountType = 'seeker',
+    publisherType = null,
     ipAddress = null
 }) {
     if (
@@ -131,6 +133,36 @@ async function registerUser({
 
     const normalizedEmail = normalizeEmail(email);
     validatePassword(password);
+
+    const normalizedAccountType = String(accountType || 'seeker')
+        .trim()
+        .toLowerCase();
+
+    if (!['seeker', 'publisher', 'both'].includes(normalizedAccountType)) {
+        throw createError('Please choose whether you are registering as a seeker, publisher or both.');
+    }
+
+    const isPublisherRegistration = ['publisher', 'both'].includes(normalizedAccountType);
+    const normalizedPublisherType = isPublisherRegistration
+        ? String(publisherType || '').trim().toLowerCase()
+        : null;
+
+    if (
+        isPublisherRegistration &&
+        !['individual', 'organisation'].includes(normalizedPublisherType)
+    ) {
+        throw createError('Please choose an individual or organisation publisher account.');
+    }
+
+    const requestedRoleNames = ['member'];
+
+    if (isPublisherRegistration) {
+        requestedRoleNames.push(
+            normalizedPublisherType === 'individual'
+                ? 'individual_publisher'
+                : 'organisation_publisher'
+        );
+    }
 
     const normalizedPhone = phone
         ? String(phone).trim()
@@ -212,15 +244,25 @@ async function registerUser({
             ]
         );
 
-        // Assign the standard user role when it has been configured.
-        const [roles] = await connection.query(
-            `SELECT role_id
-             FROM roles
-             WHERE role_name = 'user'
-             LIMIT 1`
-        );
+        // Assign the standard member role and the selected publisher role
+        // (if applicable) within the same registration transaction.
+        for (const roleName of requestedRoleNames) {
+            const [roles] = await connection.query(
+                `SELECT role_id, role_name
+                 FROM roles
+                 WHERE LOWER(role_name) = ?
+                 LIMIT 1`,
+                [roleName]
+            );
 
-        if (roles.length > 0) {
+            if (roles.length === 0) {
+                const error = createError(
+                    `The required account role "${roleName}" is not configured.`,
+                    503
+                );
+                throw error;
+            }
+
             await connection.query(
                 `INSERT IGNORE INTO user_roles (user_id, role_id)
                  VALUES (?, ?)`,
@@ -265,7 +307,10 @@ async function registerUser({
             userId: user.user_id,
             fullName: user.full_name,
             email: user.email,
-            accountStatus: user.account_status
+            accountStatus: user.account_status,
+            accountType: normalizedAccountType,
+            publisherType: normalizedPublisherType,
+            roles: requestedRoleNames
         }
     };
 }

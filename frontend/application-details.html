@@ -1,0 +1,58 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Application Details | OpConnect</title>
+<style>
+:root{--navy:#102a43;--blue:#1769aa;--gold:#d6a83b;--bg:#f3f6fa;--text:#243b53;--muted:#627d98;--border:#d9e2ec}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--text)}header{background:var(--navy);padding:17px 6%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px}.brand{font-size:22px;font-weight:800;color:white;text-decoration:none}.brand span{color:var(--gold)}nav{display:flex;gap:18px;flex-wrap:wrap}nav a{color:white;text-decoration:none;font-size:14px}.wrap{max-width:900px;margin:32px auto;padding:0 20px}.panel{background:white;border:1px solid var(--border);border-radius:12px;padding:23px;margin-bottom:18px}.muted{color:var(--muted);font-size:14px}.status{display:inline-block;padding:6px 11px;border-radius:20px;background:#e8eef5;font-size:13px}.row{padding:13px 0;border-bottom:1px solid var(--border);line-height:1.6}.row:last-child{border-bottom:0}.row label{display:block;font-size:12px;text-transform:uppercase;color:var(--muted);margin-bottom:5px}.btn{padding:10px 14px;border:0;border-radius:7px;background:var(--blue);color:white;font-weight:700;cursor:pointer;text-decoration:none}.danger{background:#a83232}.notice{padding:13px;background:#fff;border:1px solid var(--border);border-radius:8px;color:var(--muted)}.error{background:#fde8e7;color:#9b1c1c;padding:13px;border-radius:8px}.history{border-left:3px solid #d9e2ec;padding:4px 0 14px 16px;margin-left:7px}.history strong{display:block}.note{background:#f3f6fa;padding:12px;border-radius:8px;margin:10px 0;white-space:pre-wrap}textarea{width:100%;min-height:90px;padding:11px;border:1px solid #bcccdc;border-radius:7px;font:inherit}footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<header><a class="brand" href="index.html">Op<span>Connect</span></a><nav><a href="dashboard.html">Dashboard</a><a href="applications.html">My applications</a><a href="opportunities.html">Opportunities</a></nav></header>
+<main class="wrap">
+<div id="message" class="notice">Loading application...</div>
+<section id="details" class="panel" hidden>
+<h1 id="title">Application details</h1><p class="muted" id="organisation"></p><p><span class="status" id="status"></span></p>
+<div class="row"><label>Application reference</label><strong id="reference"></strong></div>
+<div class="row"><label>Submitted</label><strong id="submitted"></strong></div>
+<div class="row"><label>Last updated</label><strong id="updated"></strong></div>
+<div class="row"><label>Cover letter</label><div id="coverLetter"></div></div>
+<h3>Application answers</h3><div id="answers" class="muted">No additional answers were returned.</div>
+<h3>Submitted documents</h3><div id="documents" class="muted">No documents listed.</div>
+<p style="margin-top:20px"><button class="btn danger" id="withdrawButton">Withdraw application</button></p>
+</section>
+<section class="panel"><h2>Application progress</h2><div id="history" class="muted">Loading status history...</div></section>
+<section class="panel"><h2>Messages and notes</h2><p class="muted">You can add a note visible to the applicant and publisher.</p><div id="notes"></div><form id="noteForm"><textarea id="noteText" maxlength="3000" placeholder="Write a note..." required></textarea><p><button class="btn" type="submit">Add note</button></p></form></section>
+</main><footer>© <span id="year"></span> OpConnect</footer>
+<script>
+const API='https://opportunity-connect-production.up.railway.app/api';const token=sessionStorage.getItem('opconnectSessionToken');const headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'};const id=new URLSearchParams(location.search).get('id');let application=null;
+document.getElementById('year').textContent=new Date().getFullYear();
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function pretty(v){return String(v||'unknown').replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase())}
+function date(v){if(!v)return 'Not available';const d=new Date(v);return isNaN(d)?'Not available':d.toLocaleString()}
+function message(t,error=false){const el=document.getElementById('message');el.hidden=false;el.className=error?'error':'notice';el.textContent=t}
+async function request(path,options={}){const r=await fetch(API+path,{...options,headers:{...headers,...options.headers}});const d=await r.json();if(!r.ok)throw new Error(d.message||'Request failed.');return d}
+async function load(){
+if(!token){location.href='login.html?redirect='+encodeURIComponent('application-details.html?id='+id);return}
+if(!id){message('No application ID was provided.',true);return}
+try{
+const data=await request('/applications/'+encodeURIComponent(id));application=data.application;if(!application)throw new Error('Application not found.');
+document.getElementById('details').hidden=false;document.getElementById('title').textContent=application.opportunity_title||'Application details';document.getElementById('organisation').textContent=application.organisation_name||'';
+document.getElementById('status').textContent=pretty(application.application_status);document.getElementById('reference').textContent=application.application_reference||'—';document.getElementById('submitted').textContent=date(application.submitted_at);document.getElementById('updated').textContent=date(application.updated_at);document.getElementById('coverLetter').textContent=application.cover_letter||'No cover letter supplied.';
+const answers=application.answers||[];document.getElementById('answers').innerHTML=answers.length?answers.map(a=>`<div class="row"><label>${esc(a.question_text||'Question')}</label>${esc(a.answer_text||JSON.stringify(a.answer_json)||'')}</div>`).join(''):'No additional answers were returned.';
+const docs=application.documents||[];document.getElementById('documents').innerHTML=docs.length?docs.map(d=>`<div class="row"><a href="${esc(d.document_url)}" target="_blank" rel="noopener">${esc(d.document_name||'Open document')}</a></div>`).join(''):'No documents listed.';
+if(['withdrawn','successful','unsuccessful'].includes(application.application_status))document.getElementById('withdrawButton').hidden=true;
+message('Application loaded.');
+await Promise.all([loadHistory(),loadNotes()]);
+}catch(e){message(e.message,true)}
+}
+async function loadHistory(){try{const d=await request('/applications/'+encodeURIComponent(id)+'/status-history');const list=d.history||[];document.getElementById('history').innerHTML=list.length?list.map(h=>`<div class="history"><strong>${esc(pretty(h.new_status))}</strong><span class="muted">${date(h.changed_at)} · ${esc(h.changed_by_name||'OpConnect')}</span>${h.notes?'<p>'+esc(h.notes)+'</p>':''}</div>`).join(''):'No status history available yet.'}catch(e){document.getElementById('history').textContent=e.message}}
+async function loadNotes(){try{const d=await request('/applications/'+encodeURIComponent(id)+'/notes');const notes=d.notes||[];document.getElementById('notes').innerHTML=notes.length?notes.map(n=>`<div class="note"><strong>${esc(n.author_name||'Member')}</strong><div class="muted">${date(n.created_at)}</div>${esc(n.note_text)}</div>`).join(''):'No notes yet.'}catch(e){document.getElementById('notes').textContent=e.message}}
+document.getElementById('withdrawButton').addEventListener('click',async()=>{if(!confirm('Are you sure you want to withdraw this application?'))return;const b=document.getElementById('withdrawButton');b.disabled=true;try{await request('/applications/'+encodeURIComponent(id)+'/withdraw',{method:'PATCH'});message('Your application has been withdrawn.');await load()}catch(e){message(e.message,true)}finally{b.disabled=false}});
+document.getElementById('noteForm').addEventListener('submit',async e=>{e.preventDefault();const text=document.getElementById('noteText').value.trim();if(!text)return;try{await request('/applications/'+encodeURIComponent(id)+'/notes',{method:'POST',body:JSON.stringify({noteText:text,visibility:'applicant_visible'})});document.getElementById('noteText').value='';await loadNotes()}catch(err){message(err.message,true)}});
+load();
+</script>
+</body>
+</html>

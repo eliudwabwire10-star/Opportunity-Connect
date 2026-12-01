@@ -1,0 +1,79 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payment Status | OpConnect</title>
+<style>
+:root{--navy:#102747;--blue:#2457a7;--bg:#f4f7fb;--text:#243247;--muted:#718096;--border:#e1e7ef}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--text)}
+header{background:var(--navy);color:white;padding:18px 5%;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}header a{color:white;text-decoration:none}
+main{max-width:650px;margin:45px auto;padding:0 18px}.card{background:white;border:1px solid var(--border);border-radius:13px;padding:28px;text-align:center}
+.status{font-size:23px;font-weight:700;margin:20px 0}.muted{color:var(--muted);line-height:1.6}
+button{border:0;border-radius:8px;padding:12px 17px;background:var(--blue);color:white;font-weight:600;cursor:pointer;margin:8px}
+.detail{background:#f4f7fb;padding:12px;border-radius:8px;margin:10px 0;text-align:left}
+</style>
+</head>
+<body>
+<header><strong>OpConnect</strong><nav><a href="dashboard.html">Dashboard</a>　<a href="payment-history.html">Payment History</a></nav></header>
+<main>
+<section class="card">
+<h1>Payment Status</h1>
+<div class="status" id="status">Checking payment...</div>
+<p class="muted" id="explanation">We are checking the payment status recorded by the server.</p>
+<div id="details"></div>
+<button id="checkNow">Check Again</button>
+<button onclick="location.href='payment-history.html'">Payment History</button>
+<button onclick="location.href='dashboard.html'">Dashboard</button>
+</section>
+</main>
+<script>
+const API='https://opportunity-connect-production.up.railway.app/api';
+const token=sessionStorage.getItem('opconnectSessionToken');
+const params=new URLSearchParams(location.search);
+const paymentId=params.get('paymentId')||sessionStorage.getItem('opconnectLastPaymentId');
+const $=id=>document.getElementById(id);
+let timer=null,checking=false,attempts=0;
+if(!token)location.href='login.html';
+if(!paymentId){$('status').textContent='Payment reference missing';$('explanation').textContent='Return to checkout or open your payment history.';$('checkNow').disabled=true;}
+function money(amount,currency){return `${currency||'KES'} ${Number(amount||0).toLocaleString()}`;}
+function displayStatus(payment){
+ const status=String(payment.payment_status||'unknown').toLowerCase();
+ const labels={pending:'Payment pending',initiated:'Payment being initiated',successful:'Payment successful',completed:'Payment successful',failed:'Payment failed',cancelled:'Payment cancelled',reversed:'Payment reversed'};
+ $('status').textContent=labels[status]||'Payment status: '+status;
+ $('explanation').textContent=({
+ pending:'A payment request has been sent. Complete the M-Pesa prompt if it is still displayed. We will keep checking for server confirmation.',
+ initiated:'Your payment request is being initiated. Please wait.',
+ successful:'The server has confirmed your payment. Your subscription status is shown below.',
+ completed:'The server has confirmed your payment. Your subscription status is shown below.',
+ failed:'The payment was not completed. You can return to checkout and try again.',
+ cancelled:'This payment was cancelled.',
+ reversed:'This payment has been reversed. Please contact support if you need assistance.'
+ })[status]||'The server returned a payment status. Check again if necessary.';
+ $('details').innerHTML=`
+ <div class="detail"><strong>Payment reference:</strong> ${payment.payment_id}</div>
+ <div class="detail"><strong>Plan:</strong> ${payment.plan_name||'—'}</div>
+ <div class="detail"><strong>Amount:</strong> ${money(payment.amount,payment.currency)}</div>
+ <div class="detail"><strong>Payment:</strong> ${status}</div>
+ <div class="detail"><strong>Subscription:</strong> ${payment.subscription_status||'Not confirmed'}</div>
+ <div class="detail"><strong>M-Pesa receipt:</strong> ${payment.mpesa_receipt_number||'Not yet available'}</div>`;
+ if(['successful','completed','failed','cancelled','reversed'].includes(status)){
+ if(timer)clearInterval(timer);
+ }else if(!timer&&attempts<60){timer=setInterval(checkStatus,10000);}
+}
+async function checkStatus(){
+ if(checking||!paymentId)return;checking=true;attempts++;
+ try{
+ const r=await fetch(API+'/payments/'+encodeURIComponent(paymentId),{headers:{Authorization:'Bearer '+token}});
+ const d=await r.json().catch(()=>({}));
+ if(!r.ok||d.success===false)throw Error(d.message||'Could not retrieve payment status.');
+ displayStatus(d.data);
+ }catch(e){$('explanation').textContent=e.message;}
+ finally{checking=false;}
+}
+$('checkNow').onclick=checkStatus;
+checkStatus();
+</script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-name: Opportunity Connect Backend Checks
+name: Opnect Backend Checks
 
 on:
   push:

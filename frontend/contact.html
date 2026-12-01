@@ -1,0 +1,150 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact OpConnect</title>
+<meta name="description" content="Contact OpConnect for support and enquiries.">
+<style>
+:root {
+    --navy: #142b4a;
+    --blue: #245b9e;
+    --gold: #e0ad38;
+    --light: #f4f7fb;
+    --text: #26364a;
+    --muted: #68778a;
+}
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--light);
+    color: var(--text);
+    line-height: 1.6;
+}
+header {
+    background: var(--navy);
+    color: white;
+    padding: 16px 6%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+.logo {
+    color: white;
+    font-size: 25px;
+    font-weight: 800;
+    text-decoration: none;
+}
+.logo span { color: var(--gold); }
+nav { display: flex; gap: 18px; flex-wrap: wrap; }
+nav a { color: white; text-decoration: none; font-size: 14px; }
+nav a:hover { color: var(--gold); }
+.hero {
+    background: linear-gradient(135deg, var(--navy), var(--blue));
+    color: white;
+    text-align: center;
+    padding: 60px 20px;
+}
+.hero h1 { font-size: 42px; margin: 0 0 10px; }
+.hero p { margin: 0; color: #e5edf8; }
+main {
+    max-width: 850px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+.panel {
+    background: white;
+    padding: 30px;
+    border-radius: 16px;
+    box-shadow: 0 8px 25px rgba(20,43,74,.06);
+}
+h2 { color: var(--navy); margin-top: 0; }
+.info {
+    background: #f4f7fb;
+    border-left: 4px solid var(--gold);
+    border-radius: 8px;
+    padding: 18px;
+    margin-top: 20px;
+}
+.info p { margin: 0 0 10px; }
+.info p:last-child { margin-bottom: 0; }
+footer {
+    background: #0d1d32;
+    color: #dbe4ef;
+    text-align: center;
+    padding: 25px 15px;
+    font-size: 14px;
+}
+footer a { color: var(--gold); text-decoration: none; }
+@media(max-width:600px) {
+    header { justify-content: center; }
+    nav { justify-content: center; }
+    .hero h1 { font-size: 34px; }
+    .panel { padding: 22px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+    <a class="logo" href="index.html">Op<span>Connect</span></a>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="opportunities.html">Opportunities</a>
+        <a href="organisations.html">Organisations</a>
+        <a href="about.html">About</a>
+        <a href="login.html">Login</a>
+    </nav>
+</header>
+
+<section class="hero">
+    <h1>Contact Us</h1>
+    <p>We're here to help with your OpConnect experience.</p>
+</section>
+
+<main>
+    <section class="panel">
+        <h2>How can we help?</h2>
+        <p>
+            If you have a question about your account, an opportunity,
+            an organisation, or using OpConnect, please contact the
+            platform support team.
+        </p>
+
+        <div class="info">
+            <p><strong>Account support</strong></p>
+            <p>For login, registration, email verification or account-related concerns.</p>
+
+            <p><strong>Opportunity support</strong></p>
+            <p>For questions about listings, applications or opportunity information.</p>
+
+            <p><strong>Organisation support</strong></p>
+            <p>For organisation registration, membership or verification enquiries.</p>
+        </div>
+
+        <p>
+            The official support email address and other contact details
+            will be displayed here once they are configured for OpConnect.
+        </p>
+    </section>
+</main>
+
+<footer>
+    <p>&copy; <span id="year"></span> OpConnect. All rights reserved.</p>
+    <p>
+        <a href="privacy-policy.html">Privacy Policy</a> |
+        <a href="terms-and-conditions.html">Terms and Conditions</a> |
+        <a href="about.html">About</a>
+    </p>
+</footer>
+
+<script>
+document.getElementById("year").textContent = new Date().getFullYear();
+</script>
+
+</body>
+</html>

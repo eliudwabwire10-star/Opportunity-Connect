@@ -76,7 +76,7 @@ async function loadApplications(){
   const stats=s.statistics||{};
   document.getElementById('statistics').innerHTML=[
    ['Total',stats.total_applications],['Submitted',stats.submitted],['Under Review',stats.under_review],
-   ['Shortlisted',stats.shortlisted],['Successful',stats.successful],['Unsuccessful',stats.unsuccessful]
+   ['Shortlisted',stats.shortlisted],['Successful',stats.successful],['Unsuccessful',stats.unsuccessful],['Withdrawn',stats.withdrawn]
   ].map(([label,value])=>`<div class="stat"><strong>${Number(value||0)}</strong><span>${label}</span></div>`).join('');
   const allItems=a.applications||[];
   const hasNext=allItems.length>PAGE_SIZE;
@@ -94,7 +94,7 @@ async function loadApplications(){
     <td>${esc(x.application_reference)}</td>
     <td>${x.submitted_at?new Date(x.submitted_at).toLocaleDateString():'—'}</td>
     <td>${esc(x.application_status)}</td>
-    <td><div class="actions">${final?'Final status':`<><select id="status-${x.application_id}">${opts}</select><button onclick="updateStatus(${Number(x.application_id)})">Save</button></>`}<a class="btn secondary" href="application-details.html?id=${encodeURIComponent(x.application_id)}">Details</a></div></td>
+    <td><div class="actions">${final?'Final status':`<select id="status-${x.application_id}">${opts}</select><button onclick="updateStatus(${Number(x.application_id)})">Save</button>`}<a class="btn secondary" href="application-details.html?id=${encodeURIComponent(x.application_id)}">Details</a></div></td>
    </tr>`;
   }).join('');
  }catch(e){notify(e.message);body.innerHTML='<tr><td colspan="6">Unable to load applications.</td></tr>'}

@@ -1,0 +1,295 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="The page you are looking for could not be found. Return to OpConnect and discover opportunities.">
+    <meta name="theme-color" content="#102a43">
+
+    <title>Page Not Found | OpConnect</title>
+
+    <style>
+        :root {
+            --navy: #102a43;
+            --blue: #1769aa;
+            --gold: #d5a62e;
+            --light: #f4f7fb;
+            --white: #ffffff;
+            --text: #263746;
+            --muted: #64748b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: var(--light);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        header {
+            background: var(--navy);
+            color: var(--white);
+            padding: 18px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: 800;
+            color: var(--white);
+        }
+
+        .logo span {
+            color: var(--gold);
+        }
+
+        nav {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            color: var(--white);
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .main {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 55px 20px;
+        }
+
+        .error-container {
+            width: 100%;
+            max-width: 650px;
+            background: var(--white);
+            padding: 50px 35px;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 8px 35px rgba(16, 42, 67, 0.08);
+        }
+
+        .error-code {
+            font-size: clamp(90px, 18vw, 155px);
+            font-weight: 900;
+            line-height: 1;
+            letter-spacing: -8px;
+            color: var(--blue);
+            margin-bottom: 15px;
+        }
+
+        .error-code span {
+            color: var(--gold);
+        }
+
+        .error-container h1 {
+            color: var(--navy);
+            font-size: clamp(25px, 5vw, 34px);
+            margin-bottom: 15px;
+        }
+
+        .error-container p {
+            color: var(--muted);
+            font-size: 16px;
+            line-height: 1.7;
+            margin-bottom: 28px;
+        }
+
+        .error-icon {
+            width: 75px;
+            height: 75px;
+            margin: 0 auto 22px;
+            background: #edf5fc;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--blue);
+            font-size: 36px;
+            font-weight: bold;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 13px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 13px 23px;
+            border-radius: 7px;
+            font-size: 14px;
+            font-weight: 700;
+            transition: 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--blue);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background: var(--navy);
+        }
+
+        .btn-secondary {
+            background: var(--gold);
+            color: var(--navy);
+        }
+
+        .btn-secondary:hover {
+            background: #e6b83d;
+        }
+
+        .help-text {
+            margin-top: 30px;
+            font-size: 14px;
+            color: var(--muted);
+        }
+
+        .help-text a {
+            color: var(--blue);
+            font-weight: 700;
+        }
+
+        footer {
+            background: var(--navy);
+            color: #dce6f1;
+            text-align: center;
+            padding: 25px 20px;
+        }
+
+        footer p {
+            font-size: 14px;
+            margin: 6px 0;
+        }
+
+        footer a {
+            color: var(--gold);
+            margin: 0 7px;
+        }
+
+        @media (max-width: 650px) {
+            header {
+                justify-content: center;
+                text-align: center;
+            }
+
+            nav {
+                justify-content: center;
+                gap: 13px;
+            }
+
+            .error-container {
+                padding: 40px 20px;
+            }
+
+            .error-code {
+                letter-spacing: -5px;
+            }
+
+            .actions {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <a href="index.html" class="logo">Op<span>Connect</span></a>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="opportunities.html">Opportunities</a>
+        <a href="contact.html">Contact</a>
+        <a href="login.html">Login</a>
+    </nav>
+</header>
+
+<main class="main">
+
+    <section class="error-container">
+
+        <div class="error-icon">!</div>
+
+        <div class="error-code">4<span>0</span>4</div>
+
+        <h1>Oops! Page Not Found</h1>
+
+        <p>
+            The page you are looking for may have been moved,
+            renamed or may no longer be available.
+        </p>
+
+        <div class="actions">
+            <a href="index.html" class="btn btn-primary">
+                Return to Homepage
+            </a>
+
+            <a href="opportunities.html" class="btn btn-secondary">
+                Explore Opportunities
+            </a>
+        </div>
+
+        <div class="help-text">
+            Need assistance?
+            <a href="contact.html">Contact OpConnect</a>.
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    <p><strong>OpConnect</strong> – Discover. Connect. Grow.</p>
+
+    <p>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+        <a href="privacy-policy.html">Privacy Policy</a>
+        <a href="terms-and-conditions.html">Terms and Conditions</a>
+    </p>
+
+    <p>
+        &copy; <span id="currentYear"></span> OpConnect.
+        All rights reserved.
+    </p>
+</footer>
+
+<script>
+    document.getElementById("currentYear").textContent =
+        new Date().getFullYear();
+</script>
+
+</body>
+</html>

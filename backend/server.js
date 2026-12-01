@@ -1,3 +1,4 @@
+
 require('dotenv').config();
 
 const express = require('express');
@@ -134,8 +135,11 @@ async function startServer() {
             throw new Error('The database connection could not be established.');
         }
 
+        // Verify Gmail API authentication before starting the server.
         console.log('Checking Gmail API authentication...');
+
         await verifyEmailConnection();
+
         console.log('Gmail API connection verified successfully.');
 
         const server = app.listen(PORT, '0.0.0.0', () => {
@@ -147,6 +151,7 @@ async function startServer() {
 
         const shutdown = signal => {
             console.log(`${signal} received. Shutting down gracefully.`);
+
             server.close(async () => {
                 try {
                     await db.closeDatabaseConnection();
@@ -160,12 +165,15 @@ async function startServer() {
 
         process.on('SIGTERM', () => shutdown('SIGTERM'));
         process.on('SIGINT', () => shutdown('SIGINT'));
+
     } catch (error) {
         console.error('SERVER STARTUP FAILED:', error.message);
         process.exit(1);
     }
 }
 
-if (require.main === module) startServer();
+if (require.main === module) {
+    startServer();
+}
 
 module.exports = { app, startServer };

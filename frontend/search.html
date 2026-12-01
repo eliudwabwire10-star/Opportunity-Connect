@@ -4,9 +4,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Find opportunities on OpConnect using detailed search filters.">
+<meta name="description" content="Find opportunities on Opnect using detailed search filters.">
 <meta name="theme-color" content="#102b46">
-<title>Search Opportunities | OpConnect</title>
+<title>Search Opportunities | Opnect</title>
 <style>
 :root{--navy:#102b46;--blue:#2463a6;--gold:#e7ad42;--bg:#f5f7fa;--white:#fff;--text:#263445;--muted:#718096;--border:#e3e9ef}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -171,14 +171,14 @@ footer a{color:var(--gold);margin:0 8px}
 
 <footer>
 <div class="container">
-<p><strong>OpConnect</strong> – Discover. Connect. Grow.</p>
+<p><strong>Opnect</strong> – Discover. Connect. Grow.</p>
 <p style="margin-top:10px">
 <a href="about.html">About</a>
 <a href="contact.html">Contact</a>
 <a href="privacy-policy.html">Privacy Policy</a>
 <a href="terms-and-conditions.html">Terms</a>
 </p>
-<p style="margin-top:12px">© <span id="year"></span> OpConnect. All rights reserved.</p>
+<p style="margin-top:12px">© <span id="year"></span> Opnect. All rights reserved.</p>
 </div>
 </footer>
 
@@ -279,7 +279,7 @@ async function runSearch() {
             `Page ${Math.floor(offset / LIMIT) + 1}`;
     } catch (error) {
         countElement.textContent = "Search unavailable";
-        showMessage(error.message || "Unable to connect to OpConnect. Please try again.", true);
+        showMessage(error.message || "Unable to connect to Opnect. Please try again.", true);
         previousButton.disabled = true;
         nextButton.disabled = true;
     }

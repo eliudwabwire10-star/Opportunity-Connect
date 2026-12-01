@@ -1,0 +1,76 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Activity | OpConnect</title>
+<style>
+:root{--navy:#102747;--blue:#2457a7;--gold:#d6a63b;--bg:#f4f7fb;--text:#243247;--muted:#718096;--border:#e1e7ef}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--text)}
+header{background:var(--navy);color:white;padding:18px 5%;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}header a{color:white;text-decoration:none}
+main{max-width:900px;margin:35px auto;padding:0 18px}.card{background:white;border:1px solid var(--border);border-radius:12px;padding:22px;margin:18px 0}
+.stats{display:flex;align-items:center;gap:18px}.number{font-size:32px;color:var(--blue);font-weight:700}
+select{padding:10px;border:1px solid var(--border);border-radius:8px;font:inherit}
+button{border:0;border-radius:8px;padding:11px 15px;cursor:pointer;font-weight:600;background:var(--blue);color:white}
+.activity{padding:17px 0;border-bottom:1px solid var(--border)}.activity:last-child{border:0}
+.activity h3{margin:0 0 7px;font-size:16px}.muted{color:var(--muted);font-size:13px}
+.notice{padding:12px;background:#edf4ff;border-radius:8px;margin:12px 0}.error{background:#fff0f0;color:#a32626}
+.toolbar{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header><strong>OpConnect</strong><nav><a href="dashboard.html">Dashboard</a>　<a href="profile.html">My Profile</a></nav></header>
+<main>
+<h1>My Activity</h1>
+<p class="muted">Review the activity recorded on your OpConnect account.</p>
+<div id="message"></div>
+<section class="card stats"><div><div class="muted">Total recorded activities</div><div class="number" id="totalCount">—</div></div></section>
+<section class="card">
+<div class="toolbar"><h2>Activity History</h2>
+<div><select id="typeFilter"><option value="">All activity types</option></select> <button id="applyFilter">Apply</button></div></div>
+<div id="activityList">Loading activity...</div>
+<div class="toolbar"><button id="previous">Previous</button><span id="pageLabel">Page 1</span><button id="next">Next</button></div>
+</section>
+</main>
+<script>
+const API='https://opportunity-connect-production.up.railway.app/api';
+const token=sessionStorage.getItem('opconnectSessionToken');let page=1,totalPages=1,activityType='';
+const $=id=>document.getElementById(id);
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function msg(t){$('message').innerHTML='<div class="notice error">'+esc(t)+'</div>';}
+async function api(path){
+ if(!token){location.href='login.html';throw Error('Please sign in first.');}
+ const r=await fetch(API+path,{headers:{Authorization:'Bearer '+token}});
+ const d=await r.json().catch(()=>({}));if(!r.ok||d.success===false)throw Error(d.message||'Request failed.');return d;
+}
+function readableType(v){return String(v||'Activity').replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase());}
+async function load(){
+ try{
+ const [countData,listData]=await Promise.all([
+ api('/activity/my/count'),
+ api('/activity/my?page='+page+'&limit=20'+(activityType?'&activityType='+encodeURIComponent(activityType):''))
+ ]);
+ $('totalCount').textContent=countData.count??0;
+ const result=listData.activity||{};
+ const list=result.activities||[];
+ const pagination=result.pagination||{};
+ totalPages=pagination.totalPages||1;
+ $('pageLabel').textContent='Page '+page+' of '+totalPages;
+ const types=[...new Set(list.map(x=>x.activity_type).filter(Boolean))];
+ const select=$('typeFilter'),previous=select.value;
+ select.innerHTML='<option value="">All activity types</option>'+types.map(t=>`<option value="${esc(t)}">${esc(readableType(t))}</option>`).join('');
+ select.value=activityType||previous;
+ $('activityList').innerHTML=list.length?list.map(a=>`
+ <article class="activity"><h3>${esc(readableType(a.activity_type))}</h3>
+ <p>${esc(a.description||'An activity was recorded on your account.')}</p>
+ <p class="muted">${esc(a.created_at||'')}${a.related_entity_type?' · '+esc(a.related_entity_type):''}</p></article>`).join(''):'<p class="muted">No activity records were found.</p>';
+ }catch(e){$('activityList').textContent='Unable to load activity history.';msg(e.message);}
+}
+$('applyFilter').onclick=()=>{activityType=$('typeFilter').value;page=1;load();};
+$('previous').onclick=()=>{if(page>1){page--;load();}};
+$('next').onclick=()=>{if(page<totalPages){page++;load();}};
+load();
+</script>
+</body>
+</html>

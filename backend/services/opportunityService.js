@@ -298,6 +298,7 @@ async function createOpportunity(userId, data) {
     const cleanBenefits = validateTextArray(benefits, 'Benefits');
     const cleanTags = validateTextArray(tags, 'Tags');
     const locations = validateLocations(data, country);
+    if (!locations || locations.length === 0) throw new Error('Select at least one county, or choose All Counties (National).');
 
     if (!details || typeof details !== 'object' || Array.isArray(details)) {
         throw new Error('Opportunity details must be an object.');
@@ -533,6 +534,10 @@ async function updateOpportunity(opportunityId, userId, data) {
 
         const existing = existingRows[0];
 
+        if (data.sectorId !== undefined && !data.sectorId) {
+            throw new Error('Select a sector for this opportunity.');
+        }
+
         if (existing.publication_status === 'archived') {
             throw new Error('Archived opportunities cannot be edited.');
         }
@@ -690,6 +695,7 @@ async function updateOpportunity(opportunityId, userId, data) {
                 data,
                 data.country || existing.country
             );
+            if (!locations || locations.length === 0) throw new Error('Select at least one county, or choose All Counties (National).');
 
             await connection.query(
                 `DELETE FROM opportunity_locations

@@ -1,0 +1,103 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Organisation Verification | OpConnect</title>
+<style>
+:root{--navy:#142d4e;--blue:#245b91;--bg:#f3f6fa;--text:#243449;--muted:#68788b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--text)}
+header{background:var(--navy);color:white;padding:20px 6%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+header a{color:white;text-decoration:none;margin-left:14px}.brand{font-size:22px;font-weight:bold}
+main{max-width:900px;margin:35px auto;padding:0 18px}
+h1,h2{color:var(--navy)}.muted{color:var(--muted)}
+.panel{background:white;padding:23px;border-radius:12px;box-shadow:0 3px 14px #172b4d12;margin:20px 0}
+label{display:block;font-weight:bold;font-size:13px;margin:14px 0 6px}
+input,select{width:100%;padding:12px;border:1px solid #ccd5e0;border-radius:7px;font-size:14px}
+button,.btn{background:var(--blue);color:white;border:0;padding:12px 17px;border-radius:7px;cursor:pointer;text-decoration:none;display:inline-block;margin-top:15px}
+.secondary{background:#e8edf4;color:var(--navy)}
+.status{display:inline-block;padding:5px 9px;border-radius:20px;background:#fff3d4;color:#795800;font-size:12px}
+.status.approved{background:#dff5e7;color:#176536}.status.rejected{background:#ffe3e3;color:#9b2929}
+.record{border-top:1px solid #e5eaf0;padding:15px 0;overflow-wrap:anywhere}
+#message{padding:12px;border-radius:7px;margin:15px 0;display:none}
+.error{background:#ffe5e5;color:#9b2525}.success{background:#e2f5e8;color:#176536}
+</style>
+</head>
+<body>
+<header>
+<div class="brand">OpConnect</div>
+<nav><a href="organisation-dashboard.html">Organisation Dashboard</a><a href="organisations.html">Organisations</a></nav>
+</header>
+<main>
+<a class="btn secondary" href="organisation-dashboard.html">← Back</a>
+<h1>Organisation Verification</h1>
+<p class="muted">Submit official organisation documents and follow their review status.</p>
+<div id="message"></div>
+<section class="panel">
+<h2>Organisation Details</h2>
+<div id="orgInfo">Loading organisation...</div>
+</section>
+<section class="panel">
+<h2>Submit a Verification Document</h2>
+<p class="muted">First upload your document to an appropriate secure document-storage service. Then provide a link that the verification team can access.</p>
+<form id="verificationForm">
+<label for="documentType">Document Type</label>
+<select id="documentType" required>
+<option value="">Select document type</option>
+<option value="registration_certificate">Registration Certificate</option>
+<option value="tax_certificate">Tax Certificate</option>
+<option value="business_permit">Business Permit</option>
+<option value="other">Other Official Document</option>
+</select>
+<label for="documentUrl">Document URL</label>
+<input id="documentUrl" type="url" placeholder="https://..." required>
+<button type="submit">Submit for Verification</button>
+</form>
+</section>
+<section class="panel">
+<h2>Verification History</h2>
+<div id="history">Loading verification history...</div>
+</section>
+</main>
+<script>
+const API='https://opportunity-connect-production.up.railway.app/api';
+const token=sessionStorage.getItem('opconnectSessionToken');
+const id=new URLSearchParams(location.search).get('id');
+const message=document.getElementById('message');
+function headers(){return {'Authorization':'Bearer '+token,'Content-Type':'application/json'}}
+function notify(t,type='error'){message.textContent=t;message.className=type;message.style.display='block'}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function request(path,options={}){const r=await fetch(API+path,{...options,headers:{...headers(),...(options.headers||{})}});const d=await r.json();if(!r.ok)throw new Error(d.message||'Request failed.');return d}
+function badge(s){return `<span class="status ${s==='approved'?'approved':s==='rejected'?'rejected':''}">${esc(s||'pending')}</span>`}
+async function load(){
+ if(!token){location.href='login.html';return}
+ if(!id){notify('Organisation ID is missing.');return}
+ try{
+  const [orgData,historyData]=await Promise.all([
+   request('/organisations/'+encodeURIComponent(id)),
+   request('/organisations/'+encodeURIComponent(id)+'/verification/history')
+  ]);
+  const o=orgData.organisation||{};
+  document.getElementById('orgInfo').innerHTML=`<h3>${esc(o.organisation_name)}</h3><p>Type: ${esc(o.organisation_type)}</p><p>Current status: ${badge(o.verification_status)}</p>`;
+  const records=historyData.history||[];
+  document.getElementById('history').innerHTML=records.length?records.map(v=>`
+   <div class="record">
+    <strong>${esc(v.document_type)}</strong> — ${badge(v.review_status)}
+    <p>Submitted: ${v.submitted_at?new Date(v.submitted_at).toLocaleString():'Not recorded'}</p>
+    <p>Review notes: ${esc(v.review_notes||'No review notes provided.')}</p>
+    <p><a href="${esc(v.document_url)}" target="_blank" rel="noopener noreferrer">View submitted document</a></p>
+   </div>`).join(''):'<p class="muted">No verification documents have been submitted yet.</p>';
+ }catch(e){notify(e.message);document.getElementById('history').textContent='Unable to load verification history.'}
+}
+document.getElementById('verificationForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ try{
+  await request('/organisations/'+encodeURIComponent(id)+'/verification',{method:'POST',body:JSON.stringify({documentType:document.getElementById('documentType').value,documentUrl:document.getElementById('documentUrl').value.trim()})});
+  notify('Document submitted for verification.','success');e.target.reset();await load();
+ }catch(err){notify(err.message)}
+});
+load();
+</script>
+</body>
+</html>

@@ -1,17 +1,23 @@
-
 const express = require('express');
 const router = express.Router();
 
 const authenticateUser = require('../middleware/auth');
 const engagementController = require('../controllers/engagementController');
 
-// Public comment reading
-router.get('/comments/:contentType/:contentId', engagementController.getComments);
+// Public reading of comments on an opportunity.
+router.get(
+    '/opportunities/:opportunityId/comments',
+    engagementController.getComments
+);
 
-// Authenticated interactions
+// Authenticated commenting and social interactions.
 router.use(authenticateUser);
 
-router.post('/comments', engagementController.addComment);
+router.post(
+    '/opportunities/:opportunityId/comments',
+    engagementController.addComment
+);
+
 router.patch('/comments/:commentId', engagementController.updateComment);
 router.delete('/comments/:commentId', engagementController.deleteComment);
 

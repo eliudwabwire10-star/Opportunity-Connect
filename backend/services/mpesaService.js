@@ -287,7 +287,7 @@ async function initiateStkPush({
     }
 
     const description = String(
-        transactionDescription || 'Opportunity Connect'
+        transactionDescription || 'Opnect'
     )
         .replace(/[^a-zA-Z0-9 ._-]/g, '')
         .substring(0, 13);

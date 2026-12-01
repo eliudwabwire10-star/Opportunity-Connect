@@ -26,7 +26,7 @@ button:disabled{opacity:.6;cursor:not-allowed}.notice{padding:13px;background:#e
 <div class="notice" id="planNotice">Checking selected plan...</div>
 <form id="checkoutForm">
 <label for="phoneNumber">M-Pesa phone number</label>
-<input id="phoneNumber" type="tel" placeholder="07XXXXXXXX or 2547XXXXXXXX" required autocomplete="tel">
+<input id="phoneNumber" type="tel" placeholder="07XXXXXXXX, 01XXXXXXXX or 254XXXXXXXXX" required autocomplete="tel">
 <p class="muted">Enter the Kenyan mobile number that should receive the M-Pesa payment prompt.</p>
 <button id="payButton" type="submit">Request M-Pesa Payment</button>
 </form>
@@ -50,8 +50,8 @@ if(!Number.isSafeInteger(planId)||planId<=0){
 $('checkoutForm').addEventListener('submit',async e=>{
  e.preventDefault();
  if(!Number.isSafeInteger(planId)||planId<=0)return show('Please select a valid subscription plan.','error');
- const phoneNumber=$('phoneNumber').value.trim();
- if(!/^(?:254|0)7\d{8}$/.test(phoneNumber))return show('Enter a valid Kenyan mobile number, for example 0712345678.','error');
+ const phoneNumber=$('phoneNumber').value.trim().replace(/[\s\-()]/g,'');
+ if(!/^(?:0[17]\d{8}|254[17]\d{8}|\+254[17]\d{8})$/.test(phoneNumber))return show('Enter a valid Kenyan mobile number beginning with 07, 01, 254 or +254.','error');
  const button=$('payButton');button.disabled=true;button.textContent='Starting payment...';
  try{
  const response=await fetch(API+'/payments/mpesa/stk-push',{

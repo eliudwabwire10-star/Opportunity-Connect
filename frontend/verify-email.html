@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Verify Email | OpConnect</title>
+<title>Verify Email | Opnect</title>
 <style>
 :root {
     --navy: #142b4a;
@@ -100,7 +100,7 @@ footer {
 </main>
 
 <footer>
-    &copy; <span id="year"></span> OpConnect
+    &copy; <span id="year"></span> Opnect
 </footer>
 
 <script>
@@ -163,11 +163,11 @@ async function verifyEmail() {
             "Your email address has been verified successfully.";
 
         showMessage(
-            data.message || "Your OpConnect account is now active.",
+            data.message || "Your Opnect account is now active.",
             "success"
         );
 
-        addLink("Log In to OpConnect", "login.html");
+        addLink("Log In to Opnect", "login.html");
 
     } catch (error) {
         description.textContent =

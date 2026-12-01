@@ -1,0 +1,70 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Notifications | OpConnect</title>
+<style>
+:root{--navy:#102747;--blue:#2457a7;--gold:#d6a63b;--bg:#f4f7fb;--text:#243247;--muted:#718096;--border:#e1e7ef}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--text)}
+header{background:var(--navy);color:white;padding:18px 5%;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}header a{color:white;text-decoration:none}
+main{max-width:900px;margin:35px auto;padding:0 18px}.card{background:white;border:1px solid var(--border);border-radius:12px;padding:20px;margin:15px 0}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+button{border:0;border-radius:8px;padding:10px 14px;cursor:pointer;font-weight:600;background:var(--blue);color:white}.light{background:#eaf0f8;color:var(--navy)}.danger{background:#b83232}
+.notice{padding:12px;background:#edf4ff;border-radius:8px;margin:12px 0}.error{background:#fff0f0;color:#a32626}.item{padding:17px 0;border-bottom:1px solid var(--border)}.item:last-child{border:0}.item.unread{border-left:4px solid var(--gold);padding-left:14px}
+.item h3{margin:0 0 8px;font-size:17px}.muted{color:var(--muted);font-size:13px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#notifications{min-height:120px}.empty{text-align:center;padding:40px 10px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header><strong>OpConnect</strong><nav><a href="dashboard.html">Dashboard</a>　<a href="notification-settings.html">Notification Settings</a></nav></header>
+<main>
+<h1>Notifications</h1>
+<p class="muted">Keep up with important updates about your account and opportunities.</p>
+<div id="message"></div>
+<section class="card">
+<div class="toolbar"><div><strong>Unread notifications: </strong><span id="unreadCount">—</span></div>
+<div><button class="light" id="refresh">Refresh</button> <button id="readAll">Mark all as read</button> <button class="danger" id="deleteAll">Delete all</button></div></div>
+</section>
+<section class="card"><div id="notifications">Loading notifications...</div>
+<div class="toolbar"><button class="light" id="previous">Previous</button><span id="pageLabel">Page 1</span><button class="light" id="next">Next</button></div></section>
+</main>
+<script>
+const API='https://opportunity-connect-production.up.railway.app/api';
+const token=sessionStorage.getItem('opconnectSessionToken');let page=1,limit=20,totalPages=1;
+const $=id=>document.getElementById(id);
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function msg(t,err=false){$('message').innerHTML=`<div class="notice ${err?'error':''}">${esc(t)}</div>`;}
+async function api(path,method='GET'){
+ if(!token){location.href='login.html';throw Error('Please sign in first.');}
+ const r=await fetch(API+path,{method,headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'}});
+ const d=await r.json().catch(()=>({}));if(!r.ok||d.success===false)throw Error(d.message||'Request failed.');return d;
+}
+async function load(){
+ try{
+ const [data,count]=await Promise.all([api('/notifications?page='+page+'&limit='+limit),api('/notifications/unread-count')]);
+ $('unreadCount').textContent=count.count??0;
+ const result=data.notifications;
+ const list=Array.isArray(result)?result:(result?.notifications||[]);
+ const pagination=result?.pagination||data.pagination;
+ totalPages=pagination?.totalPages||1;
+ $('pageLabel').textContent=`Page ${page} of ${totalPages}`;
+ $('notifications').innerHTML=list.length?list.map(n=>{
+ const id=Number(n.notification_id);
+ return `<article class="item ${n.is_read?'':'unread'}"><h3>${esc(n.title||n.notification_type||'Notification')}</h3>
+ <p>${esc(n.message||n.description||'You have a new notification.')}</p>
+ <p class="muted">${esc(n.created_at||'')} ${n.is_read?'· Read':'· Unread'}</p>
+ <div class="actions">${n.is_read?'':`<button onclick="markRead(${id})">Mark as read</button>`}<button class="danger" onclick="removeNotification(${id})">Delete</button></div></article>`;
+ }).join(''):'<div class="empty">You have no notifications on this page.</div>';
+ }catch(e){msg(e.message,true);$('notifications').textContent='Unable to load notifications.';}
+}
+window.markRead=async id=>{try{await api('/notifications/'+id+'/read','PATCH');await load();msg('Notification marked as read.');}catch(e){msg(e.message,true);}};
+window.removeNotification=async id=>{if(!confirm('Delete this notification?'))return;try{await api('/notifications/'+id,'DELETE');await load();msg('Notification deleted.');}catch(e){msg(e.message,true);}};
+$('readAll').onclick=async()=>{try{await api('/notifications/read-all','PATCH');await load();msg('All notifications marked as read.');}catch(e){msg(e.message,true);}};
+$('deleteAll').onclick=async()=>{if(!confirm('Delete all your notifications?'))return;try{await api('/notifications','DELETE');page=1;await load();msg('All notifications deleted.');}catch(e){msg(e.message,true);}};
+$('refresh').onclick=load;$('previous').onclick=()=>{if(page>1){page--;load();}};$('next').onclick=()=>{if(page<totalPages){page++;load();}};
+load();
+</script>
+</body>
+</html>

@@ -68,7 +68,7 @@ async function searchOpportunities(filters = {}) {
             `EXISTS (
                 SELECT 1 FROM opportunity_locations ol
                 WHERE ol.opportunity_id = o.opportunity_id
-                  AND ol.county = ?
+                  AND (ol.county = ? OR ol.county = 'All Counties')
             )`
         );
         values.push(county);

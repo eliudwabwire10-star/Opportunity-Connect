@@ -126,6 +126,13 @@ function validateLocations(data, defaultCountry = 'Kenya') {
 }
 
 async function insertLocations(connection, opportunityId, locations) {
+    const selectedCounties = [...new Set(locations.map(x => x.county).filter(x => x && x !== 'All Counties'))];
+    if (selectedCounties.length) {
+        const [validCounties] = await connection.query(
+            `SELECT county_name FROM counties WHERE is_active = 1 AND county_name IN (${selectedCounties.map(() => '?').join(',')})`, selectedCounties
+        );
+        if (validCounties.length !== selectedCounties.length) throw new Error('One or more selected counties are invalid.');
+    }
     for (const location of locations) {
         await connection.query(
             `INSERT INTO opportunity_locations
@@ -245,8 +252,8 @@ async function createOpportunity(userId, data) {
         tags = []
     } = data;
 
-    if (!userId || !categoryId || !title || !String(title).trim() || !opportunityType) {
-        throw new Error('Publisher, category, opportunity title and opportunity type are required.');
+    if (!userId || !categoryId || !sectorId || !title || !String(title).trim() || !opportunityType) {
+        throw new Error('Publisher, category, sector, opportunity title and opportunity type are required.');
     }
 
     if (!OPPORTUNITY_TYPES.includes(opportunityType)) {

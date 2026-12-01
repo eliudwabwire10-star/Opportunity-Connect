@@ -40,6 +40,13 @@ async function getSectors(req, res, next) {
     } catch (error) { next(error); }
 }
 
+async function getCounties(req, res, next) {
+    try {
+        const counties = await service.getCounties();
+        res.json({ success: true, counties });
+    } catch (error) { next(error); }
+}
+
 async function getSector(req, res, next) {
     try {
         const sector = await service.getSectorById(req.params.sectorId);
@@ -68,6 +75,7 @@ module.exports = {
     createCategory,
     updateCategory,
     getSectors,
+    getCounties,
     getSector,
     createSector,
     updateSector

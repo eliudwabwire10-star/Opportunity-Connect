@@ -110,6 +110,16 @@ async function getSectors({ includeInactive = false } = {}) {
     return rows;
 }
 
+async function getCounties() {
+    const [rows] = await db.query(
+        `SELECT county_id, county_code, county_name
+         FROM counties
+         WHERE is_active = 1
+         ORDER BY county_name ASC`
+    );
+    return rows;
+}
+
 async function getSectorById(sectorId) {
     const [rows] = await db.query(
         `SELECT *
@@ -180,6 +190,7 @@ module.exports = {
     createCategory,
     updateCategory,
     getSectors,
+    getCounties,
     getSectorById,
     createSector,
     updateSector

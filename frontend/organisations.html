@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>My Organisations | OpConnect</title>
+<title>My Organisations | Opnect</title>
 <style>
 :root{--navy:#102a43;--blue:#1769aa;--gold:#d6a83b;--bg:#f3f6fa;--text:#243b53;--muted:#627d98;--border:#d9e2ec}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--text)}header{background:var(--navy);padding:17px 6%;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}.brand{font-size:22px;font-weight:800;color:white;text-decoration:none}.brand span{color:var(--gold)}nav{display:flex;gap:18px;flex-wrap:wrap}nav a{color:white;text-decoration:none;font-size:14px}.wrap{max-width:1050px;margin:35px auto;padding:0 20px}.intro p,.muted{color:var(--muted);font-size:14px}.layout{display:grid;grid-template-columns:1.2fr .8fr;gap:20px}.panel{background:white;border:1px solid var(--border);border-radius:12px;padding:22px}.org{padding:17px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:15px;align-items:center}.org:last-child{border-bottom:0}.org h3{margin:0 0 7px}.btn{display:inline-block;padding:10px 14px;border:0;border-radius:7px;background:var(--blue);color:white;text-decoration:none;font-weight:700;cursor:pointer}.group{display:flex;flex-direction:column;gap:7px;margin-bottom:14px}label{font-size:13px;font-weight:700}input,select,textarea{padding:11px;border:1px solid #bcccdc;border-radius:7px;font:inherit;width:100%}textarea{min-height:90px;resize:vertical}.message{padding:13px;border-radius:8px;margin:12px 0;background:#f3f6fa;color:var(--muted)}.error{background:#fde8e7;color:#9b1c1c}.success{background:#e5f5ec;color:#17633a}.tag{font-size:12px;border-radius:20px;background:#e8eef5;padding:5px 9px;display:inline-block}.empty{padding:20px 0;color:var(--muted)}footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}@media(max-width:760px){.layout{grid-template-columns:1fr}}
@@ -12,7 +12,7 @@
 <body>
 <header><a class="brand" href="index.html">Op<span>Connect</span></a><nav><a href="dashboard.html">Dashboard</a><a href="opportunities.html">Opportunities</a><a href="profile.html">Profile</a></nav></header>
 <main class="wrap">
-<section class="intro"><h1>My organisations</h1><p>Manage organisations you own or belong to on OpConnect.</p></section>
+<section class="intro"><h1>My organisations</h1><p>Manage organisations you own or belong to on Opnect.</p></section>
 <div class="layout">
 <section class="panel"><h2>Organisations linked to my account</h2><div id="orgMessage" class="message">Loading your organisations...</div><div id="orgList"></div></section>
 <section class="panel"><h2>Register an organisation</h2><p class="muted">Create an organisation profile. You will become its owner.</p><div id="formMessage" class="message" hidden></div>
@@ -32,7 +32,7 @@
 </form>
 </section>
 </div>
-</main><footer>© <span id="year"></span> OpConnect</footer>
+</main><footer>© <span id="year"></span> Opnect</footer>
 <script>
 const API='https://opportunity-connect-production.up.railway.app/api';const token=sessionStorage.getItem('opconnectSessionToken');const headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'};
 document.getElementById('year').textContent=new Date().getFullYear();

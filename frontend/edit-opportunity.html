@@ -1,0 +1,111 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Edit Opportunity | OpConnect</title>
+<style>
+:root{--navy:#142d4e;--blue:#245b91;--bg:#f3f6fa;--text:#243449;--muted:#68788b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--text)}
+header{background:var(--navy);color:white;padding:19px 6%;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+header a{color:white;text-decoration:none;margin-left:14px}.brand{font-size:22px;font-weight:bold}
+main{max-width:900px;margin:30px auto;padding:0 18px}h1,h2{color:var(--navy)}
+.panel{background:white;padding:23px;border-radius:12px;margin:18px 0;box-shadow:0 3px 14px #172b4d12}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:13px}
+label{display:block;font-weight:bold;font-size:13px;margin:12px 0 6px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #ccd5e0;border-radius:7px;font:inherit}
+textarea{min-height:95px}.wide{grid-column:1/-1}
+button,.btn{background:var(--blue);color:white;border:0;padding:12px 16px;border-radius:7px;cursor:pointer;text-decoration:none;display:inline-block;margin:8px 8px 0 0}
+.secondary{background:#e8edf4;color:var(--navy)}
+#message{display:none;padding:12px;border-radius:7px;margin:15px 0}.error{background:#ffe5e5;color:#9b2525}.success{background:#e2f5e8;color:#176536}
+</style>
+</head>
+<body>
+<header><div class="brand">OpConnect</div><nav><a href="manage-opportunities.html">My Opportunities</a><a href="dashboard.html">Dashboard</a></nav></header>
+<main>
+<a class="btn secondary" href="manage-opportunities.html">← Back</a>
+<h1>Edit Opportunity</h1><div id="message"></div><p id="loading">Loading opportunity...</p>
+<form id="form" hidden>
+<section class="panel"><h2>Basic Information</h2><div class="grid">
+<div class="wide"><label>Title *</label><input id="title" required></div>
+<div><label>Opportunity Type *</label><select id="type"><option>job</option><option>internship</option><option>scholarship</option><option>volunteering</option><option>fellowship</option><option>grant</option><option>tender</option><option>training</option><option>competition</option><option>event</option><option>other</option></select></div>
+<div><label>Category *</label><select id="category" required></select></div>
+<div><label>Sector</label><select id="sector"><option value="">None</option></select></div>
+<div><label>Country</label><input id="country"></div>
+<div class="wide"><label>Summary</label><textarea id="summary"></textarea></div>
+</div></section>
+<section class="panel"><h2>Description and Requirements</h2>
+<label>Full Description</label><textarea id="description"></textarea>
+<label>Responsibilities</label><textarea id="responsibilities"></textarea>
+<label>Qualifications</label><textarea id="qualifications"></textarea>
+<label>How to Apply</label><textarea id="howToApply"></textarea>
+<label>Additional Information</label><textarea id="additional"></textarea>
+<label>Requirements (one per line)</label><textarea id="requirements"></textarea>
+<label>Benefits (one per line)</label><textarea id="benefits"></textarea>
+<label>Tags (comma separated)</label><input id="tags">
+</section>
+<section class="panel"><h2>Location</h2><div class="grid">
+<div><label>County</label><input id="county"></div><div><label>Town</label><input id="town"></div>
+<div><label>Address</label><input id="address"></div>
+<div><label>Work Arrangement</label><select id="arrangement"><option value="not_applicable">Not applicable</option><option value="onsite">On-site</option><option value="remote">Remote</option><option value="hybrid">Hybrid</option></select></div>
+</div></section>
+<section class="panel"><h2>Application Information</h2><div class="grid">
+<div><label>Application Method</label><select id="method"><option value="platform">Platform</option><option value="external_link">External Link</option><option value="email">Email</option><option value="physical">Physical</option></select></div>
+<div><label>Deadline</label><input id="deadline" type="datetime-local"></div>
+<div class="wide"><label>Application URL</label><input id="applicationUrl" type="url"></div>
+<div class="wide"><label>Application Email</label><input id="applicationEmail" type="email"></div>
+</div>
+<button type="submit">Save Changes</button>
+<a class="btn secondary" href="manage-opportunities.html">Cancel</a>
+</section>
+</form>
+</main>
+<script>
+const API='https://opportunity-connect-production.up.railway.app/api';
+const token=sessionStorage.getItem('opconnectSessionToken'),id=new URLSearchParams(location.search).get('id');
+const form=document.getElementById('form'),msg=document.getElementById('message');
+function headers(){return {'Authorization':'Bearer '+token,'Content-Type':'application/json'}}
+function notify(t,type='error'){msg.textContent=t;msg.className=type;msg.style.display='block';msg.scrollIntoView({behavior:'smooth'})}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function request(path,options={}){const r=await fetch(API+path,{...options,headers:{...headers(),...(options.headers||{})}});const d=await r.json();if(!r.ok)throw new Error(d.message||'Request failed.');return d}
+function val(k,v){document.getElementById(k).value=v??''}
+function listText(items,key){return (items||[]).map(x=>typeof x==='string'?x:x[key]||'').join('\n')}
+async function load(){
+ if(!token){location.href='login.html';return}
+ if(!id){notify('Opportunity ID is missing.');return}
+ try{
+  const [d,c,s]=await Promise.all([request('/opportunities/'+encodeURIComponent(id)),fetch(API+'/categories').then(r=>r.json()),fetch(API+'/categories/sectors').then(r=>r.json())]);
+  const o=d.opportunity;if(!o)throw new Error('Opportunity not found.');
+  document.getElementById('category').innerHTML=(c.categories||[]).map(x=>`<option value="${x.category_id}">${esc(x.category_name)}</option>`).join('');
+  document.getElementById('sector').innerHTML='<option value="">None</option>'+(s.sectors||[]).map(x=>`<option value="${x.sector_id}">${esc(x.sector_name)}</option>`).join('');
+  val('title',o.title);val('type',o.opportunity_type);val('category',o.category_id);val('sector',o.sector_id);val('country',o.country);val('summary',o.summary);
+  val('description',o.full_description);val('responsibilities',o.responsibilities);val('qualifications',o.qualifications);val('howToApply',o.how_to_apply);val('additional',o.additional_information);
+  val('requirements',listText(o.requirements,'requirement_text'));val('benefits',listText(o.benefits,'benefit_text'));val('tags',listText(o.tags,'tag_name').replace(/\n/g,', '));
+  const loc=o.locations?.[0]||{};val('county',loc.county);val('town',loc.town);val('address',loc.address);val('arrangement',loc.work_arrangement);
+  val('method',o.application_method);val('applicationUrl',o.application_url);val('applicationEmail',o.application_email);
+  if(o.application_deadline){const date=new Date(o.application_deadline);if(!isNaN(date))val('deadline',new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,16))}
+  form.hidden=false;document.getElementById('loading').hidden=true;
+ }catch(e){notify(e.message);document.getElementById('loading').textContent='Unable to load opportunity.'}
+}
+form.addEventListener('submit',async e=>{
+ e.preventDefault();const method=document.getElementById('method').value;
+ const body={
+  title:document.getElementById('title').value.trim(),opportunityType:document.getElementById('type').value,
+  categoryId:Number(document.getElementById('category').value),sectorId:document.getElementById('sector').value?Number(document.getElementById('sector').value):null,
+  country:document.getElementById('country').value.trim(),summary:document.getElementById('summary').value.trim(),
+  details:{fullDescription:document.getElementById('description').value,responsibilities:document.getElementById('responsibilities').value,qualifications:document.getElementById('qualifications').value,howToApply:document.getElementById('howToApply').value,additionalInformation:document.getElementById('additional').value},
+  requirements:document.getElementById('requirements').value.split('\n').map(x=>x.trim()).filter(Boolean),
+  benefits:document.getElementById('benefits').value.split('\n').map(x=>x.trim()).filter(Boolean),
+  tags:document.getElementById('tags').value.split(',').map(x=>x.trim()).filter(Boolean),
+  locations:[{country:document.getElementById('country').value.trim()||'Kenya',county:document.getElementById('county').value.trim()||null,town:document.getElementById('town').value.trim()||null,address:document.getElementById('address').value.trim()||null,workArrangement:document.getElementById('arrangement').value}],
+  applicationMethod:method,applicationUrl:document.getElementById('applicationUrl').value.trim()||null,
+  applicationEmail:document.getElementById('applicationEmail').value.trim()||null,
+  applicationDeadline:document.getElementById('deadline').value?new Date(document.getElementById('deadline').value).toISOString().slice(0,19).replace('T',' '):null
+ };
+ try{await request('/opportunities/'+encodeURIComponent(id),{method:'PATCH',body:JSON.stringify(body)});notify('Opportunity updated successfully.','success')}
+ catch(err){notify(err.message)}
+});
+load();
+</script>
+</body>
+</html>

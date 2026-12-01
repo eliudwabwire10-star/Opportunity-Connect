@@ -29,6 +29,31 @@ const WORK_ARRANGEMENTS = [
     'not_applicable'
 ];
 
+function validateApplicationUrl(value) {
+    if (!value || !String(value).trim()) {
+        throw new Error('A valid application URL is required.');
+    }
+
+    let parsed;
+
+    try {
+        parsed = new URL(String(value).trim());
+    } catch {
+        throw new Error('Enter a valid application URL beginning with https:// or http://.');
+    }
+
+    if (
+        !['https:', 'http:'].includes(parsed.protocol) ||
+        !parsed.hostname ||
+        parsed.username ||
+        parsed.password
+    ) {
+        throw new Error('Application URLs must use http:// or https:// and cannot contain embedded credentials.');
+    }
+
+    return parsed.href;
+}
+
 function createSlug(title) {
     const base = String(title)
         .toLowerCase()
@@ -236,9 +261,10 @@ async function createOpportunity(userId, data) {
         throw new Error('A new opportunity must be saved as a draft or submitted for review.');
     }
 
-    if (applicationMethod === 'external_link' && !applicationUrl) {
-        throw new Error('An application URL is required for external-link applications.');
-    }
+    const validatedApplicationUrl = applicationMethod === 'external_link'
+        ? validateApplicationUrl(applicationUrl)
+        : applicationUrl;
+
 
     if (applicationMethod === 'email' && !applicationEmail) {
         throw new Error('An application email address is required for email applications.');
@@ -311,7 +337,7 @@ async function createOpportunity(userId, data) {
                 opportunityType,
                 summary,
                 applicationMethod,
-                applicationUrl,
+                validatedApplicationUrl,
                 applicationEmail,
                 applicationDeadline,
                 publicationStatus,
@@ -546,7 +572,9 @@ async function updateOpportunity(opportunityId, userId, data) {
                 values.push(
                     key === 'title'
                         ? String(data[key]).trim()
-                        : data[key]
+                        : key === 'applicationUrl' && data[key]
+                            ? validateApplicationUrl(data[key])
+                            : data[key]
                 );
                 updatedData[column] = data[key];
             }
@@ -557,11 +585,15 @@ async function updateOpportunity(opportunityId, userId, data) {
             values.push(createSlug(data.title));
         }
 
-        if (
-            data.applicationMethod === 'external_link' &&
-            !(data.applicationUrl || existing.application_url)
-        ) {
-            throw new Error('An application URL is required for external-link applications.');
+        const resultingApplicationMethod =
+            data.applicationMethod || existing.application_method;
+        const resultingApplicationUrl =
+            data.applicationUrl !== undefined
+                ? data.applicationUrl
+                : existing.application_url;
+
+        if (resultingApplicationMethod === 'external_link') {
+            validateApplicationUrl(resultingApplicationUrl);
         }
 
         if (

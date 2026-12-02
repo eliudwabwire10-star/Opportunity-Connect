@@ -121,9 +121,13 @@ async function load(){
    document.getElementById('createForm').classList.remove('hidden');
    return;
   }
+  const sectorNames=(currentProfile.sector_ids||[]).map(id=>document.querySelector(`#editPublisherSectors option[value="${Number(id)}"]`)?.textContent).filter(Boolean);
+  const countyNames=(currentProfile.county_ids||[]).map(id=>document.querySelector(`#editPublisherCounties option[value="${Number(id)}"]`)?.textContent).filter(Boolean);
   document.getElementById('profileStatus').innerHTML=`
    <h3>${esc(currentProfile.display_name)}</h3>
    <p>Publisher type: ${esc(currentProfile.publisher_type)}</p>
+   <p>Sectors: ${esc(sectorNames.join(', ')||'Not specified')}</p>
+   <p>Operating counties: ${esc(countyNames.join(', ')||'Not specified')}</p>
    <p>Verification status: ${badge(currentProfile.verification_status)}</p>
    <p class="muted">Profile ID: ${esc(currentProfile.publisher_profile_id)}</p>`;
   document.getElementById('editDisplayName').value=currentProfile.display_name||'';

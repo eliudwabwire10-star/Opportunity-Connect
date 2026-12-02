@@ -9,6 +9,7 @@ async function searchOpportunities(filters = {}) {
         opportunityType = null,
         country = null,
         county = null,
+        countyId = null,
         town = null,
         workArrangement = null,
         deadlineAfter = null,
@@ -63,6 +64,24 @@ async function searchOpportunities(filters = {}) {
         values.push(country);
     }
 
+    if (countyId) {
+        const safeCountyId = Number(countyId);
+        if (!Number.isSafeInteger(safeCountyId) || safeCountyId < 1) {
+            throw new Error('Select a valid county filter.');
+        }
+
+        conditions.push(
+            `EXISTS (
+                SELECT 1
+                FROM opportunity_locations ol
+                LEFT JOIN counties c ON c.county_name = ol.county
+                WHERE ol.opportunity_id = o.opportunity_id
+                  AND (c.county_id = ? OR ol.county = 'All Counties')
+            )`
+        );
+        values.push(safeCountyId);
+    }
+
     if (county) {
         conditions.push(
             `EXISTS (
@@ -71,7 +90,7 @@ async function searchOpportunities(filters = {}) {
                   AND (ol.county = ? OR ol.county = 'All Counties')
             )`
         );
-        values.push(county);
+        values.push(String(county).trim());
     }
 
     if (town) {

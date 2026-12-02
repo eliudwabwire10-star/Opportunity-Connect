@@ -40,6 +40,24 @@ async function getSectors(req, res, next) {
     } catch (error) { next(error); }
 }
 
+async function getOpportunityTypes(req, res) {
+    const opportunityTypes = [
+        { value: 'job', label: 'Jobs' },
+        { value: 'internship', label: 'Internships' },
+        { value: 'scholarship', label: 'Scholarships' },
+        { value: 'volunteering', label: 'Volunteering' },
+        { value: 'fellowship', label: 'Fellowships' },
+        { value: 'grant', label: 'Grants' },
+        { value: 'tender', label: 'Tenders' },
+        { value: 'training', label: 'Training' },
+        { value: 'competition', label: 'Competitions' },
+        { value: 'event', label: 'Events' },
+        { value: 'other', label: 'Other opportunities' }
+    ];
+
+    res.json({ success: true, opportunityTypes });
+}
+
 async function getCounties(req, res, next) {
     try {
         const counties = await service.getCounties();
@@ -76,6 +94,7 @@ module.exports = {
     updateCategory,
     getSectors,
     getCounties,
+    getOpportunityTypes,
     getSector,
     createSector,
     updateSector

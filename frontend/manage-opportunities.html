@@ -48,6 +48,8 @@ async function load(){
    <article class="card">
     <h2>${esc(o.title)}</h2>
     <p>${esc(o.category_name||'Uncategorised')} · ${esc(o.opportunity_type)}</p>
+    <p>Sector: ${esc(o.sector_name||'Not specified')}</p>
+    <p>County: ${esc(o.county||o.counties||'Not specified')}</p>
     <p class="muted">${esc(o.organisation_name||'Individual publisher')}</p>
     <p>Created: ${o.created_at?new Date(o.created_at).toLocaleDateString():'—'}</p>
     <p>Status: <span class="status ${statusClass(o.publication_status)}">${esc(o.publication_status)}</span></p>

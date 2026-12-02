@@ -31,7 +31,7 @@ button,.btn{border:0;border-radius:7px;padding:12px 17px;background:var(--blue);
 <form id="form">
 <section class="panel"><h2>Basic Information</h2><div class="formgrid">
 <div class="wide"><label for="title">Opportunity Title *</label><input id="title" maxlength="250" required></div>
-<div><label for="type">Opportunity Type *</label><select id="type" required><option value="">Select type</option><option>job</option><option>internship</option><option>scholarship</option><option>volunteering</option><option>fellowship</option><option>grant</option><option>tender</option><option>training</option><option>competition</option><option>event</option><option>other</option></select></div>
+<div><label for="type">Opportunity Type *</label><select id="type" required><option value="">Loading opportunity types...</option></select></div>
 <div><label for="category">Category *</label><select id="category" required><option value="">Loading categories...</option></select></div>
 <div><label for="sector">Sector *</label><select id="sector" required><option value="">Loading sectors...</option></select></div>
 <div><label for="organisationId">Organisation ID (optional)</label><input id="organisationId" type="number" min="1"></div>
@@ -76,9 +76,10 @@ function notify(t,type='error'){msg.textContent=t;msg.className=type;msg.style.d
 async function request(path,options={}){const r=await fetch(API+path,{...options,headers:{...headers(),...(options.headers||{})}});const d=await r.json();if(!r.ok)throw new Error(d.message||'Request failed.');return d}
 function lines(id){return document.getElementById(id).value.split('\n').map(x=>x.trim()).filter(Boolean)}
 async function loadOptions(){
- const [c,s,k]=await Promise.all([fetch(API+'/categories'),fetch(API+'/categories/sectors'),fetch(API+'/categories/counties')]);
- const cd=await c.json(),sd=await s.json(),kd=await k.json();
- if(!c.ok||!s.ok||!k.ok)throw new Error('Could not load categories, sectors and counties.');
+ const [c,s,k,t]=await Promise.all([fetch(API+'/categories'),fetch(API+'/categories/sectors'),fetch(API+'/categories/counties'),fetch(API+'/categories/opportunity-types')]);
+ const [cd,sd,kd,td]=await Promise.all([c.json(),s.json(),k.json(),t.json()]);
+ if(!c.ok||!s.ok||!k.ok||!t.ok)throw new Error('Could not load categories, sectors, counties and opportunity types.');
+ document.getElementById('type').innerHTML='<option value="">Select opportunity type</option>'+(td.opportunityTypes||[]).map(x=>`<option value="${String(x.value).replace(/[&<>"\']/g,'')}">${String(x.label).replace(/[&<>"\']/g,'')}</option>`).join('');
  document.getElementById('category').innerHTML='<option value="">Select category</option>'+(cd.categories||[]).map(x=>`<option value="${x.category_id}">${String(x.category_name).replace(/[&<>"']/g,'')}</option>`).join('');
  document.getElementById('sector').innerHTML='<option value="">Select sector</option>'+(sd.sectors||[]).map(x=>`<option value="${x.sector_id}">${String(x.sector_name).replace(/[&<>"']/g,'')}</option>`).join('');
  document.getElementById('county').innerHTML=(kd.counties||[]).map(x=>`<option value="${String(x.county_name).replace(/[&<>"']/g,'')}">${String(x.county_name).replace(/[&<>"']/g,'')}</option>`).join('')+'<option value="All Counties">All Counties (National)</option>'; 
@@ -97,7 +98,7 @@ form.addEventListener('submit',async e=>{
   title:document.getElementById('title').value.trim(),
   opportunityType:document.getElementById('type').value,
   categoryId:Number(document.getElementById('category').value),
-  sectorId:document.getElementById('sector').value?Number(document.getElementById('sector').value):null,
+  sectorId:Number(document.getElementById('sector').value),
   organisationId:document.getElementById('organisationId').value?Number(document.getElementById('organisationId').value):null,
   country:document.getElementById('country').value.trim()||'Kenya',
   summary:document.getElementById('summary').value.trim()||null,

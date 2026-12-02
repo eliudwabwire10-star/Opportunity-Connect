@@ -126,7 +126,15 @@ function validateLocations(data, defaultCountry = 'Kenya') {
 }
 
 async function insertLocations(connection, opportunityId, locations) {
-    const selectedCounties = [...new Set(locations.map(x => x.county).filter(x => x && x !== 'All Counties'))];
+    if (locations.some(location => !location.county)) {
+        throw new Error('Select a county for every opportunity location, or choose All Counties (National).');
+    }
+
+    const selectedCounties = [...new Set(
+        locations
+            .map(location => location.county)
+            .filter(county => county && !['All Counties', 'All Counties (National)'].includes(county))
+    )];
     if (selectedCounties.length) {
         const [validCounties] = await connection.query(
             `SELECT county_name FROM counties WHERE is_active = 1 AND county_name IN (${selectedCounties.map(() => '?').join(',')})`, selectedCounties
@@ -148,7 +156,9 @@ async function insertLocations(connection, opportunityId, locations) {
             [
                 opportunityId,
                 location.country,
-                location.county,
+                ['All Counties', 'All Counties (National)'].includes(location.county)
+                    ? 'All Counties'
+                    : location.county,
                 location.town,
                 location.address,
                 location.workArrangement
@@ -308,6 +318,14 @@ async function createOpportunity(userId, data) {
 
     try {
         await connection.beginTransaction();
+
+        const [activeSector] = await connection.query(
+            'SELECT sector_id FROM sectors WHERE sector_id = ? AND is_active = 1 LIMIT 1',
+            [sectorId]
+        );
+        if (!activeSector.length) {
+            throw new Error('Select a valid active sector for this opportunity.');
+        }
 
         const slug = createSlug(title);
 
@@ -533,6 +551,22 @@ async function updateOpportunity(opportunityId, userId, data) {
         }
 
         const existing = existingRows[0];
+
+        const resultingSectorId = data.sectorId !== undefined
+            ? data.sectorId
+            : existing.sector_id;
+
+        if (!resultingSectorId) {
+            throw new Error('Select a sector for this opportunity.');
+        }
+
+        const [activeSector] = await connection.query(
+            'SELECT sector_id FROM sectors WHERE sector_id = ? AND is_active = 1 LIMIT 1',
+            [resultingSectorId]
+        );
+        if (!activeSector.length) {
+            throw new Error('Select a valid active sector for this opportunity.');
+        }
 
         if (data.sectorId !== undefined && !data.sectorId) {
             throw new Error('Select a sector for this opportunity.');

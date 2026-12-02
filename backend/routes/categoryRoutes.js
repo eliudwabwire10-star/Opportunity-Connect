@@ -10,6 +10,7 @@ const categoryController = require('../controllers/categoryController');
 router.get('/', categoryController.getCategories);
 router.get('/sectors', categoryController.getSectors);
 router.get('/counties', categoryController.getCounties);
+router.get('/opportunity-types', categoryController.getOpportunityTypes);
 router.get('/sectors/:sectorId', categoryController.getSector);
 router.get('/:categoryId', categoryController.getCategory);
 

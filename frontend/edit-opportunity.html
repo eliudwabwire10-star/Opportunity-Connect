@@ -28,7 +28,7 @@ button,.btn{background:var(--blue);color:white;border:0;padding:12px 16px;border
 <form id="form" hidden>
 <section class="panel"><h2>Basic Information</h2><div class="grid">
 <div class="wide"><label>Title *</label><input id="title" required></div>
-<div><label>Opportunity Type *</label><select id="type"><option>job</option><option>internship</option><option>scholarship</option><option>volunteering</option><option>fellowship</option><option>grant</option><option>tender</option><option>training</option><option>competition</option><option>event</option><option>other</option></select></div>
+<div><label>Opportunity Type *</label><select id="type" required><option value="">Loading opportunity types...</option></select></div>
 <div><label>Category *</label><select id="category" required></select></div>
 <div><label>Sector *</label><select id="sector" required><option value="">Loading sectors...</option></select></div>
 <div><label>Country</label><input id="country"></div>
@@ -74,8 +74,10 @@ async function load(){
  if(!token){location.href='login.html';return}
  if(!id){notify('Opportunity ID is missing.');return}
  try{
-  const [d,c,s,k]=await Promise.all([request('/opportunities/'+encodeURIComponent(id)),fetch(API+'/categories').then(r=>r.json()),fetch(API+'/categories/sectors').then(r=>r.json()),fetch(API+'/categories/counties').then(r=>r.json())]);
+  const [d,c,s,k,t]=await Promise.all([request('/opportunities/'+encodeURIComponent(id)),fetch(API+'/categories').then(r=>r.json()),fetch(API+'/categories/sectors').then(r=>r.json()),fetch(API+'/categories/counties').then(r=>r.json()),fetch(API+'/categories/opportunity-types').then(r=>r.json())]);
   const o=d.opportunity;if(!o)throw new Error('Opportunity not found.');
+  if(!Array.isArray(t.opportunityTypes))throw new Error('Could not load opportunity types.');
+  document.getElementById('type').innerHTML='<option value="">Select opportunity type</option>'+(t.opportunityTypes||[]).map(x=>`<option value="${esc(x.value)}">${esc(x.label)}</option>`).join('');
   document.getElementById('category').innerHTML=(c.categories||[]).map(x=>`<option value="${x.category_id}">${esc(x.category_name)}</option>`).join('');
   document.getElementById('sector').innerHTML='<option value="">Select sector</option>'+(s.sectors||[]).map(x=>`<option value="${x.sector_id}">${esc(x.sector_name)}</option>`).join('');
   document.getElementById('county').innerHTML=(k.counties||[]).map(x=>`<option value="${esc(x.county_name)}">${esc(x.county_name)}</option>`).join('')+'<option value="All Counties">All Counties (National)</option>'; 
@@ -96,7 +98,7 @@ form.addEventListener('submit',async e=>{
  if(!document.getElementById('county').selectedOptions.length){notify('Select at least one county, or choose All Counties (National).');return;}
  const body={
   title:document.getElementById('title').value.trim(),opportunityType:document.getElementById('type').value,
-  categoryId:Number(document.getElementById('category').value),sectorId:document.getElementById('sector').value?Number(document.getElementById('sector').value):null,
+  categoryId:Number(document.getElementById('category').value),sectorId:Number(document.getElementById('sector').value),
   country:document.getElementById('country').value.trim(),summary:document.getElementById('summary').value.trim(),
   details:{fullDescription:document.getElementById('description').value,responsibilities:document.getElementById('responsibilities').value,qualifications:document.getElementById('qualifications').value,howToApply:document.getElementById('howToApply').value,additionalInformation:document.getElementById('additional').value},
   requirements:document.getElementById('requirements').value.split('\n').map(x=>x.trim()).filter(Boolean),

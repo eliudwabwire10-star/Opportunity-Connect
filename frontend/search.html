@@ -201,6 +201,7 @@ function formatDate(value) {
 function card(item) {
     const type = escapeHTML((item.opportunity_type || "Opportunity").replaceAll("_"," "));
     const location = [item.town,item.county,item.country].filter(Boolean).map(escapeHTML).join(", ");
+    const sector = escapeHTML(item.sector_name || "Sector not specified");
     return `
     <article class="card">
         <span class="tag">${type}</span>
@@ -208,6 +209,7 @@ function card(item) {
         <p>${escapeHTML(item.summary || "Open this listing to read the full opportunity details.")}</p>
         <div class="meta">
             <div>${escapeHTML(item.organisation_name || item.publisher_name || "Publisher not specified")}</div>
+            <div>Sector: ${sector}</div>
             <div>${location || "Location not specified"}</div>
             <div>Deadline: ${escapeHTML(formatDate(item.application_deadline))}</div>
         </div>

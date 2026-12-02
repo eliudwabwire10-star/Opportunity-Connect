@@ -85,20 +85,7 @@ footer a{color:var(--gold);margin:0 8px}
 <button class="btn primary" type="submit">Search</button>
 </div>
 <div class="filters">
-<select id="typeFilter">
-<option value="">All opportunity types</option>
-<option value="job">Jobs</option>
-<option value="internship">Internships</option>
-<option value="scholarship">Scholarships</option>
-<option value="volunteering">Volunteering</option>
-<option value="fellowship">Fellowships</option>
-<option value="grant">Grants</option>
-<option value="tender">Tenders</option>
-<option value="training">Training</option>
-<option value="competition">Competitions</option>
-<option value="event">Events</option>
-<option value="other">Other</option>
-</select>
+<select id="typeFilter"><option value="">All opportunity types</option></select>
 <input id="countryFilter" type="text" placeholder="Country (e.g. Kenya)">
 <select id="sectorFilter"><option value="">All sectors</option></select>
 <select id="countyFilter"><option value="">All counties</option></select>
@@ -286,9 +273,10 @@ if (initialParams.get("type")) {
     document.getElementById("typeFilter").value = initialParams.get("type");
 }
 async function loadClassificationFilters(){
- const [s,c]=await Promise.all([fetch(API_BASE+"/categories/sectors").then(r=>r.json()),fetch(API_BASE+"/categories/counties").then(r=>r.json())]);
+ const [s,c,t]=await Promise.all([fetch(API_BASE+"/categories/sectors").then(r=>r.json()),fetch(API_BASE+"/categories/counties").then(r=>r.json()),fetch(API_BASE+"/categories/opportunity-types").then(r=>r.json())]);
  document.getElementById("sectorFilter").innerHTML='<option value="">All sectors</option>'+(s.sectors||[]).map(x=>`<option value="${x.sector_id}">${escapeHTML(x.sector_name)}</option>`).join("");
  document.getElementById("countyFilter").innerHTML='<option value="">All counties</option>'+(c.counties||[]).map(x=>`<option value="${escapeHTML(x.county_name)}">${escapeHTML(x.county_name)}</option>`).join("");
+ document.getElementById("typeFilter").innerHTML='<option value="">All opportunity types</option>'+(t.opportunityTypes||[]).map(x=>`<option value="${escapeHTML(x.value)}">${escapeHTML(x.label)}</option>`).join("");
 }
 loadClassificationFilters().then(loadOpportunities).catch(()=>loadOpportunities());
 </script>

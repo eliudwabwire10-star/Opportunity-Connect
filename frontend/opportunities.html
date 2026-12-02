@@ -162,6 +162,7 @@ function opportunityCard(item) {
     const title = escapeHTML(item.title || "Untitled opportunity");
     const type = escapeHTML((item.opportunity_type || "Opportunity").replaceAll("_", " "));
     const summary = escapeHTML(item.summary || "Open this opportunity to read its full details and application information.");
+    const sector = escapeHTML(item.sector_name || "Sector not specified");
     const organisation = escapeHTML(item.organisation_name || item.publisher_name || "Publisher not specified");
     const location = [item.town, item.county, item.country].filter(Boolean).map(escapeHTML).join(", ") || "Location not specified";
     const featured = Number(item.is_featured) === 1;
@@ -173,6 +174,7 @@ function opportunityCard(item) {
         <p class="summary">${summary}</p>
         <div class="meta">
             <div>${organisation}</div>
+            <div>Sector: ${sector}</div>
             <div>${location}</div>
             <div>${escapeHTML(formatDate(item.application_deadline))}</div>
         </div>

@@ -90,20 +90,7 @@ footer a{color:var(--gold);margin:0 8px}
 
 <div class="field">
 <label for="type">Opportunity type</label>
-<select id="type">
-<option value="">All types</option>
-<option value="job">Job</option>
-<option value="internship">Internship</option>
-<option value="scholarship">Scholarship</option>
-<option value="volunteering">Volunteering</option>
-<option value="fellowship">Fellowship</option>
-<option value="grant">Grant</option>
-<option value="tender">Tender</option>
-<option value="training">Training</option>
-<option value="competition">Competition</option>
-<option value="event">Event</option>
-<option value="other">Other</option>
-</select>
+<select id="type"><option value="">All types</option></select>
 </div>
 
 <div class="field">
@@ -319,9 +306,10 @@ if (query.get("keyword")) document.getElementById("keyword").value = query.get("
 if (query.get("type")) document.getElementById("type").value = query.get("type");
 
 async function loadFilterOptions(){
- const [s,c]=await Promise.all([fetch(API_BASE+'/categories/sectors').then(r=>r.json()),fetch(API_BASE+'/categories/counties').then(r=>r.json())]);
+ const [s,c,t]=await Promise.all([fetch(API_BASE+'/categories/sectors').then(r=>r.json()),fetch(API_BASE+'/categories/counties').then(r=>r.json()),fetch(API_BASE+'/categories/opportunity-types').then(r=>r.json())]);
  document.getElementById('sector').innerHTML='<option value="">All sectors</option>'+(s.sectors||[]).map(x=>`<option value="${x.sector_id}">${escapeHTML(x.sector_name)}</option>`).join('');
  document.getElementById('county').innerHTML='<option value="">All counties</option>'+(c.counties||[]).map(x=>`<option value="${escapeHTML(x.county_name)}">${escapeHTML(x.county_name)}</option>`).join('');
+ document.getElementById('type').innerHTML='<option value="">All types</option>'+(t.opportunityTypes||[]).map(x=>`<option value="${escapeHTML(x.value)}">${escapeHTML(x.label)}</option>`).join('');
 }
 loadFilterOptions().then(runSearch).catch(()=>runSearch());
 </script>

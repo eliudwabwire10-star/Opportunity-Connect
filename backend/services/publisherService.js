@@ -1,79 +1,89 @@
-
 const db = require('../config/db');
 
-async function createPublisherProfile({
-    userId,
-    publisherType,
-    organisationId = null,
-    displayName,
-    description = null,
-    sectorIds = [],
-    countyIds = []
-}) {
-    if (!userId || !publisherType || !displayName) {
-        throw new Error('User, publisher type and display name are required.');
+const PUBLISHER_TYPES = ['individual', 'organisation'];
+
+function normaliseIds(values, fieldName) {
+    if (!Array.isArray(values)) {
+        throw new Error(`${fieldName} must be an array.`);
     }
 
-    if (organisationId) {
-        const [membership] = await db.query(
-            `SELECT organisation_member_id
-             FROM organisation_members
-             WHERE organisation_id = ?
-               AND user_id = ?
-               AND membership_status = 'active'
-             LIMIT 1`,
-            [organisationId, userId]
-        );
+    const ids = values.map(Number);
 
-        if (membership.length === 0) {
-            throw new Error('You must belong to the organisation to create its publisher profile.');
-        }
+    if (ids.some(id => !Number.isSafeInteger(id) || id < 1)) {
+        throw new Error(`${fieldName} contains an invalid ID.`);
     }
 
-    const [existing] = await db.query(
-        `SELECT publisher_profile_id
-         FROM publisher_profiles
-         WHERE user_id = ?
-         LIMIT 1`,
-        [userId]
-    );
-
-    if (existing.length > 0) {
-        throw new Error('This user already has a publisher profile.');
-    }
-
-    const cleanSectorIds = [...new Set((Array.isArray(sectorIds) ? sectorIds : []).map(Number).filter(Number.isInteger))];
-    const cleanCountyIds = [...new Set((Array.isArray(countyIds) ? countyIds : []).map(Number).filter(Number.isInteger))];
-    if (!cleanSectorIds.length) throw new Error('Select at least one publisher sector.');
-    if (!cleanCountyIds.length) throw new Error('Select at least one operating county.');
-
-    const [result] = await db.query(
-        `INSERT INTO publisher_profiles
-            (
-                user_id,
-                publisher_type,
-                organisation_id,
-                display_name,
-                description,
-                verification_status,
-                created_at
-            )
-         VALUES (?, ?, ?, ?, ?, 'pending', NOW())`,
-        [
-            userId,
-            publisherType,
-            organisationId,
-            displayName.trim(),
-            description
-        ]
-    );
-
-    await replacePublisherClassifications(result.insertId, cleanSectorIds, cleanCountyIds);
-    return getPublisherProfile(result.insertId);
+    return [...new Set(ids)];
 }
 
-async function getPublisherProfile(publisherProfileId) {
-    const [rows] = await db.query(
+async function validateClassifications(connection, sectorIds, countyIds) {
+    if (!sectorIds.length) throw new Error('Select at least one publisher sector.');
+    if (!countyIds.length) throw new Error('Select at least one operating county.');
+
+    const [sectors] = await connection.query(
+        `SELECT sector_id FROM sectors
+         WHERE is_active = 1
+           AND sector_id IN (${sectorIds.map(() => '?').join(',')})`,
+        sectorIds
+    );
+
+    const [counties] = await connection.query(
+        `SELECT county_id FROM counties
+         WHERE is_active = 1
+           AND county_id IN (${countyIds.map(() => '?').join(',')})`,
+        countyIds
+    );
+
+    if (sectors.length !== sectorIds.length) {
+        throw new Error('One or more selected sectors are invalid or inactive.');
+    }
+
+    if (counties.length !== countyIds.length) {
+        throw new Error('One or more selected counties are invalid or inactive.');
+    }
+}
+
+async function replacePublisherClassifications(
+    connection,
+    profileId,
+    sectorIds,
+    countyIds
+) {
+    const cleanSectorIds = normaliseIds(sectorIds, 'Sector selections');
+    const cleanCountyIds = normaliseIds(countyIds, 'County selections');
+
+    await validateClassifications(connection, cleanSectorIds, cleanCountyIds);
+
+    await connection.query(
+        'DELETE FROM publisher_sectors WHERE publisher_profile_id = ?',
+        [profileId]
+    );
+    await connection.query(
+        'DELETE FROM publisher_counties WHERE publisher_profile_id = ?',
+        [profileId]
+    );
+
+    for (let index = 0; index < cleanSectorIds.length; index++) {
+        await connection.query(
+            `INSERT INTO publisher_sectors
+                (publisher_profile_id, sector_id, is_primary)
+             VALUES (?, ?, ?)`,
+            [profileId, cleanSectorIds[index], index === 0 ? 1 : 0]
+        );
+    }
+
+    for (let index = 0; index < cleanCountyIds.length; index++) {
+        await connection.query(
+            `INSERT INTO publisher_counties
+                (publisher_profile_id, county_id, is_headquarters)
+             VALUES (?, ?, ?)`,
+            [profileId, cleanCountyIds[index], index === 0 ? 1 : 0]
+        );
+    }
+}
+
+async function getPublisherProfile(publisherProfileId, connection = db) {
+    const [rows] = await connection.query(
         `SELECT
             pp.*,
             u.full_name,
@@ -89,20 +99,130 @@ async function getPublisherProfile(publisherProfileId) {
     );
 
     if (!rows.length) return null;
+
     const profile = rows[0];
-    const [sectorRows] = await db.query(
-        `SELECT s.sector_id, s.sector_name, ps.is_primary FROM publisher_sectors ps
+
+    const [sectors] = await connection.query(
+        `SELECT s.sector_id, s.sector_name, ps.is_primary
+         FROM publisher_sectors ps
          INNER JOIN sectors s ON s.sector_id = ps.sector_id
-         WHERE ps.publisher_profile_id = ? ORDER BY ps.is_primary DESC, s.sector_name ASC`,
+         WHERE ps.publisher_profile_id = ?
+         ORDER BY ps.is_primary DESC, s.sector_name ASC`,
         [publisherProfileId]
     );
-    const [countyRows] = await db.query(
-        `SELECT c.county_id, c.county_name, pc.is_headquarters FROM publisher_counties pc
+
+    const [counties] = await connection.query(
+        `SELECT c.county_id, c.county_name, pc.is_headquarters
+         FROM publisher_counties pc
          INNER JOIN counties c ON c.county_id = pc.county_id
-         WHERE pc.publisher_profile_id = ? ORDER BY pc.is_headquarters DESC, c.county_name ASC`,
+         WHERE pc.publisher_profile_id = ?
+         ORDER BY pc.is_headquarters DESC, c.county_name ASC`,
         [publisherProfileId]
     );
-    return { ...profile, sectors: sectorRows, counties: countyRows, sector_ids: sectorRows.map(x => x.sector_id), county_ids: countyRows.map(x => x.county_id) };
+
+    return {
+        ...profile,
+        sectors,
+        counties,
+        sector_ids: sectors.map(item => item.sector_id),
+        county_ids: counties.map(item => item.county_id)
+    };
+}
+
+async function createPublisherProfile({
+    userId,
+    publisherType,
+    organisationId = null,
+    displayName,
+    description = null,
+    sectorIds = [],
+    countyIds = []
+}) {
+    if (!userId || !publisherType || !displayName || !String(displayName).trim()) {
+        throw new Error('User, publisher type and display name are required.');
+    }
+
+    if (!PUBLISHER_TYPES.includes(publisherType)) {
+        throw new Error('Invalid publisher type.');
+    }
+
+    const cleanSectorIds = normaliseIds(sectorIds, 'Sector selections');
+    const cleanCountyIds = normaliseIds(countyIds, 'County selections');
+
+    const connection = await db.getConnection();
+
+    try {
+        await connection.beginTransaction();
+
+        if (organisationId) {
+            const [membership] = await connection.query(
+                `SELECT organisation_member_id
+                 FROM organisation_members
+                 WHERE organisation_id = ?
+                   AND user_id = ?
+                   AND membership_status = 'active'
+                 LIMIT 1
+                 FOR UPDATE`,
+                [organisationId, userId]
+            );
+
+            if (!membership.length) {
+                throw new Error('You must belong to the organisation to create its publisher profile.');
+            }
+        }
+
+        const [existing] = await connection.query(
+            `SELECT publisher_profile_id
+             FROM publisher_profiles
+             WHERE user_id = ?
+             LIMIT 1
+             FOR UPDATE`,
+            [userId]
+        );
+
+        if (existing.length) {
+            throw new Error('This user already has a publisher profile.');
+        }
+
+        await validateClassifications(connection, cleanSectorIds, cleanCountyIds);
+
+        const [result] = await connection.query(
+            `INSERT INTO publisher_profiles
+                (
+                    user_id,
+                    publisher_type,
+                    organisation_id,
+                    display_name,
+                    description,
+                    verification_status,
+                    created_at
+                )
+             VALUES (?, ?, ?, ?, ?, 'pending', NOW())`,
+            [
+                userId,
+                publisherType,
+                organisationId,
+                String(displayName).trim(),
+                description
+            ]
+        );
+
+        await replacePublisherClassifications(
+            connection,
+            result.insertId,
+            cleanSectorIds,
+            cleanCountyIds
+        );
+
+        await connection.commit();
+        return getPublisherProfile(result.insertId);
+
+    } catch (error) {
+        await connection.rollback();
+        throw error;
+    } finally {
+        connection.release();
+    }
 }
 
 async function getPublisherByUserId(userId) {
@@ -114,77 +234,97 @@ async function getPublisherByUserId(userId) {
         [userId]
     );
 
-    if (rows.length === 0) {
-        return null;
-    }
-
+    if (!rows.length) return null;
     return getPublisherProfile(rows[0].publisher_profile_id);
 }
 
-async function replacePublisherClassifications(profileId, sectorIds, countyIds) {
-    const cleanSectors = [...new Set((Array.isArray(sectorIds) ? sectorIds : []).map(Number).filter(Number.isInteger))];
-    const cleanCounties = [...new Set((Array.isArray(countyIds) ? countyIds : []).map(Number).filter(Number.isInteger))];
-    if (!cleanSectors.length) throw new Error('Select at least one publisher sector.');
-    if (!cleanCounties.length) throw new Error('Select at least one operating county.');
-    const [validSectors] = await db.query(
-        `SELECT sector_id FROM sectors WHERE is_active = 1 AND sector_id IN (${cleanSectors.map(() => '?').join(',')})`, cleanSectors
-    );
-    const [validCounties] = await db.query(
-        `SELECT county_id FROM counties WHERE is_active = 1 AND county_id IN (${cleanCounties.map(() => '?').join(',')})`, cleanCounties
-    );
-    if (validSectors.length !== cleanSectors.length) throw new Error('One or more selected sectors are invalid.');
-    if (validCounties.length !== cleanCounties.length) throw new Error('One or more selected counties are invalid.');
-    await db.query('DELETE FROM publisher_sectors WHERE publisher_profile_id = ?', [profileId]);
-    await db.query('DELETE FROM publisher_counties WHERE publisher_profile_id = ?', [profileId]);
-    for (let i = 0; i < cleanSectors.length; i++) await db.query(
-        'INSERT INTO publisher_sectors (publisher_profile_id, sector_id, is_primary) VALUES (?, ?, ?)', [profileId, cleanSectors[i], i === 0 ? 1 : 0]
-    );
-    for (let i = 0; i < cleanCounties.length; i++) await db.query(
-        'INSERT INTO publisher_counties (publisher_profile_id, county_id, is_headquarters) VALUES (?, ?, ?)', [profileId, cleanCounties[i], i === 0 ? 1 : 0]
-    );
-}
-
 async function updatePublisherProfile(userId, data) {
-    const allowedFields = {
-        displayName: 'display_name',
-        description: 'description',
-        publisherType: 'publisher_type'
-    };
+    const connection = await db.getConnection();
 
-    const updates = [];
-    const values = [];
+    try {
+        await connection.beginTransaction();
 
-    for (const [key, column] of Object.entries(allowedFields)) {
-        if (data[key] !== undefined) {
-            updates.push(`${column} = ?`);
-            values.push(data[key]);
+        const [profileRows] = await connection.query(
+            `SELECT publisher_profile_id
+             FROM publisher_profiles
+             WHERE user_id = ?
+             LIMIT 1
+             FOR UPDATE`,
+            [userId]
+        );
+
+        if (!profileRows.length) {
+            throw new Error('Publisher profile not found.');
         }
+
+        const profileId = profileRows[0].publisher_profile_id;
+        const allowedFields = {
+            displayName: 'display_name',
+            description: 'description',
+            publisherType: 'publisher_type'
+        };
+
+        const updates = [];
+        const values = [];
+
+        for (const [key, column] of Object.entries(allowedFields)) {
+            if (data[key] !== undefined) {
+                if (key === 'displayName' && !String(data[key]).trim()) {
+                    throw new Error('Publisher display name cannot be empty.');
+                }
+
+                if (key === 'publisherType' && !PUBLISHER_TYPES.includes(data[key])) {
+                    throw new Error('Invalid publisher type.');
+                }
+
+                updates.push(`${column} = ?`);
+                values.push(
+                    key === 'displayName' ? String(data[key]).trim() : data[key]
+                );
+            }
+        }
+
+        if (updates.length) {
+            await connection.query(
+                `UPDATE publisher_profiles
+                 SET ${updates.join(', ')}
+                 WHERE publisher_profile_id = ?`,
+                [...values, profileId]
+            );
+        }
+
+        if (data.sectorIds !== undefined || data.countyIds !== undefined) {
+            const current = await getPublisherProfile(profileId, connection);
+            await replacePublisherClassifications(
+                connection,
+                profileId,
+                data.sectorIds !== undefined ? data.sectorIds : current.sector_ids,
+                data.countyIds !== undefined ? data.countyIds : current.county_ids
+            );
+        }
+
+        if (!updates.length &&
+            data.sectorIds === undefined &&
+            data.countyIds === undefined) {
+            throw new Error('No publisher profile changes were provided.');
+        }
+
+        await connection.commit();
+        return getPublisherByUserId(userId);
+
+    } catch (error) {
+        await connection.rollback();
+        throw error;
+    } finally {
+        connection.release();
     }
-
-    const hasSectorChanges = data.sectorIds !== undefined;
-    const hasCountyChanges = data.countyIds !== undefined;
-    if (updates.length === 0 && !hasSectorChanges && !hasCountyChanges) throw new Error('No publisher profile changes were provided.');
-
-    values.push(userId);
-
-    const [profileRows] = await db.query('SELECT publisher_profile_id FROM publisher_profiles WHERE user_id = ? LIMIT 1', [userId]);
-    if (!profileRows.length) throw new Error('Publisher profile not found.');
-    const profileId = profileRows[0].publisher_profile_id;
-    if (updates.length) {
-        const [result] = await db.query(`UPDATE publisher_profiles SET ${updates.join(', ')} WHERE user_id = ?`, values);
-        if (result.affectedRows === 0) throw new Error('Publisher profile not found.');
-    }
-    if (hasSectorChanges || hasCountyChanges) {
-        const current = await getPublisherProfile(profileId);
-        await replacePublisherClassifications(profileId, hasSectorChanges ? data.sectorIds : current.sector_ids, hasCountyChanges ? data.countyIds : current.county_ids);
-    }
-
-    return getPublisherByUserId(userId);
 }
 
 async function listPublishers({
     search = '',
     verificationStatus = null,
+    sectorId = null,
+    countyId = null,
     limit = 20,
     offset = 0
 } = {}) {
@@ -193,7 +333,7 @@ async function listPublishers({
 
     if (search) {
         conditions.push('(pp.display_name LIKE ? OR u.full_name LIKE ?)');
-        const term = `%${search}%`;
+        const term = `%${String(search).trim()}%`;
         values.push(term, term);
     }
 
@@ -202,10 +342,25 @@ async function listPublishers({
         values.push(verificationStatus);
     }
 
-    const where = conditions.length
-        ? `WHERE ${conditions.join(' AND ')}`
-        : '';
+    if (sectorId) {
+        conditions.push(`EXISTS (
+            SELECT 1 FROM publisher_sectors psf
+            WHERE psf.publisher_profile_id = pp.publisher_profile_id
+              AND psf.sector_id = ?
+        )`);
+        values.push(Number(sectorId));
+    }
 
+    if (countyId) {
+        conditions.push(`EXISTS (
+            SELECT 1 FROM publisher_counties pcf
+            WHERE pcf.publisher_profile_id = pp.publisher_profile_id
+              AND pcf.county_id = ?
+        )`);
+        values.push(Number(countyId));
+    }
+
+    const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
     const safeLimit = Math.min(Math.max(Number(limit) || 20, 1), 100);
     const safeOffset = Math.max(Number(offset) || 0, 0);
 
@@ -225,7 +380,45 @@ async function listPublishers({
         [...values, safeLimit, safeOffset]
     );
 
-    return rows;
+    if (!rows.length) return [];
+
+    const profileIds = rows.map(row => row.publisher_profile_id);
+    const placeholders = profileIds.map(() => '?').join(',');
+
+    const [sectorRows] = await db.query(
+        `SELECT ps.publisher_profile_id, s.sector_id, s.sector_name, ps.is_primary
+         FROM publisher_sectors ps
+         INNER JOIN sectors s ON s.sector_id = ps.sector_id
+         WHERE ps.publisher_profile_id IN (${placeholders})
+         ORDER BY ps.is_primary DESC, s.sector_name ASC`,
+        profileIds
+    );
+
+    const [countyRows] = await db.query(
+        `SELECT pc.publisher_profile_id, c.county_id, c.county_name, pc.is_headquarters
+         FROM publisher_counties pc
+         INNER JOIN counties c ON c.county_id = pc.county_id
+         WHERE pc.publisher_profile_id IN (${placeholders})
+         ORDER BY pc.is_headquarters DESC, c.county_name ASC`,
+        profileIds
+    );
+
+    return rows.map(profile => {
+        const sectors = sectorRows.filter(
+            item => item.publisher_profile_id === profile.publisher_profile_id
+        );
+        const counties = countyRows.filter(
+            item => item.publisher_profile_id === profile.publisher_profile_id
+        );
+
+        return {
+            ...profile,
+            sectors,
+            counties,
+            sector_ids: sectors.map(item => item.sector_id),
+            county_ids: counties.map(item => item.county_id)
+        };
+    });
 }
 
 module.exports = {

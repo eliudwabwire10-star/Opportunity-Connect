@@ -786,16 +786,12 @@
         })[character]);
     }
 
-    /*
-     * Read an opportunity property safely.
-     * The backend may return nested category and location objects.
-     */
-    function getOpportunityCategory(opportunity) {
-        return opportunity.category_name ||
-            opportunity.category?.category_name ||
-            opportunity.category?.name ||
-            opportunity.category ||
-            'Opportunity';
+    function getOpportunityBadge(opportunity) {
+        const sector = opportunity.sector_name || opportunity.sector?.sector_name;
+        const type = opportunity.opportunity_type;
+        if (sector) return sector;
+        if (type) return String(type).replace(/_/g, ' ').replace(/\\b\\w/g, letter => letter.toUpperCase());
+        return 'Opportunity';
     }
 
     function getOpportunityLocation(opportunity) {
@@ -828,13 +824,13 @@
         }
 
         const title = escapeHTML(getOpportunityTitle(opportunity));
-        const category = escapeHTML(getOpportunityCategory(opportunity));
+        const badgeLabel = escapeHTML(getOpportunityBadge(opportunity));
         const location = escapeHTML(getOpportunityLocation(opportunity));
         const description = escapeHTML(getOpportunityDescription(opportunity));
 
         return `
             <article class="opportunity-card">
-                <span class="card-category">${category}</span>
+                <span class="card-category">${badgeLabel}</span>
 
                 <h3>${title}</h3>
 

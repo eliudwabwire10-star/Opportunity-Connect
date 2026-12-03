@@ -32,7 +32,7 @@
 </form>
 </section></main><footer>© <span id="year"></span> Opnect</footer>
 <script>
-const API='https://opportunity-connect-production.up.railway.app/api';const token=sessionStorage.getItem('opconnectSessionToken');const headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'};const form=document.getElementById('profileForm');const message=document.getElementById('message');
+const API='/api';const token=sessionStorage.getItem('opconnectSessionToken');const headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'};const form=document.getElementById('profileForm');const message=document.getElementById('message');
 document.getElementById('year').textContent=new Date().getFullYear();
 function show(text,type){message.textContent=text;message.className='message '+type}
 function set(id,value){document.getElementById(id).value=value??''}

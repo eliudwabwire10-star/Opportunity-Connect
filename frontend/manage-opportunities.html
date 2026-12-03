@@ -47,7 +47,7 @@ async function load(){
   list.innerHTML='<div class="grid">'+items.map(o=>`
    <article class="card">
     <h2>${esc(o.title)}</h2>
-    <p>${esc(o.category_name||'Uncategorised')} · ${esc(o.opportunity_type)}</p>
+    <p>${esc(o.opportunity_type)}</p>
     <p>Sector: ${esc(o.sector_name||'Not specified')}</p>
     <p>County: ${esc(o.county||o.counties||'Not specified')}</p>
     <p class="muted">${esc(o.organisation_name||'Individual publisher')}</p>

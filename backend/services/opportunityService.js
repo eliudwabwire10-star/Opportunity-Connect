@@ -245,7 +245,6 @@ async function replaceTags(connection, opportunityId, tags) {
 async function createOpportunity(userId, data) {
     const {
         organisationId = null,
-        categoryId,
         sectorId = null,
         title,
         opportunityType,
@@ -262,8 +261,8 @@ async function createOpportunity(userId, data) {
         tags = []
     } = data;
 
-    if (!userId || !categoryId || !sectorId || !title || !String(title).trim() || !opportunityType) {
-        throw new Error('Publisher, category, sector, opportunity title and opportunity type are required.');
+    if (!userId || !sectorId || !title || !String(title).trim() || !opportunityType) {
+        throw new Error('Publisher, sector, opportunity title and opportunity type are required.');
     }
 
     if (!OPPORTUNITY_TYPES.includes(opportunityType)) {
@@ -334,7 +333,6 @@ async function createOpportunity(userId, data) {
                 (
                     publisher_user_id,
                     organisation_id,
-                    category_id,
                     sector_id,
                     title,
                     slug,
@@ -351,12 +349,11 @@ async function createOpportunity(userId, data) {
                     created_at,
                     updated_at
                 )
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?,
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?,
                      NULL, NOW(), NOW())`,
             [
                 userId,
                 organisationId,
-                categoryId,
                 sectorId,
                 String(title).trim(),
                 slug,
@@ -457,7 +454,6 @@ async function getOpportunityById(opportunityId) {
             o.*,
             u.full_name AS publisher_name,
             org.organisation_name,
-            c.category_name,
             s.sector_name,
             d.full_description,
             d.responsibilities,
@@ -467,7 +463,6 @@ async function getOpportunityById(opportunityId) {
          FROM opportunities o
          LEFT JOIN users u ON u.user_id = o.publisher_user_id
          LEFT JOIN organisations org ON org.organisation_id = o.organisation_id
-         LEFT JOIN categories c ON c.category_id = o.category_id
          LEFT JOIN sectors s ON s.sector_id = o.sector_id
          LEFT JOIN opportunity_details d ON d.opportunity_id = o.opportunity_id
          WHERE o.opportunity_id = ?
@@ -578,7 +573,6 @@ async function updateOpportunity(opportunityId, userId, data) {
 
         const allowedFields = {
             title: 'title',
-            categoryId: 'category_id',
             sectorId: 'sector_id',
             opportunityType: 'opportunity_type',
             summary: 'summary',
@@ -897,11 +891,9 @@ async function listPublisherOpportunities(
     const [rows] = await db.query(
         `SELECT
             o.*,
-            c.category_name,
             s.sector_name,
             org.organisation_name
          FROM opportunities o
-         LEFT JOIN categories c ON c.category_id = o.category_id
          LEFT JOIN sectors s ON s.sector_id = o.sector_id
          LEFT JOIN organisations org ON org.organisation_id = o.organisation_id
          WHERE o.publisher_user_id = ?

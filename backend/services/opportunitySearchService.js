@@ -4,7 +4,6 @@ const db = require('../config/db');
 async function searchOpportunities(filters = {}) {
     const {
         keyword = '',
-        categoryId = null,
         sectorId = null,
         opportunityType = null,
         country = null,
@@ -42,11 +41,6 @@ async function searchOpportunities(filters = {}) {
 
         const term = `%${keyword.trim()}%`;
         values.push(term, term, term, term);
-    }
-
-    if (categoryId) {
-        conditions.push('o.category_id = ?');
-        values.push(categoryId);
     }
 
     if (sectorId) {
@@ -148,7 +142,6 @@ async function searchOpportunities(filters = {}) {
             o.country,
             o.published_at,
             o.created_at,
-            c.category_name,
             s.sector_name,
             u.full_name AS publisher_name,
             org.organisation_name,
@@ -172,7 +165,6 @@ async function searchOpportunities(filters = {}) {
          FROM opportunities o
          LEFT JOIN opportunity_details d
             ON d.opportunity_id = o.opportunity_id
-         LEFT JOIN categories c ON c.category_id = o.category_id
          LEFT JOIN sectors s ON s.sector_id = o.sector_id
          LEFT JOIN users u ON u.user_id = o.publisher_user_id
          LEFT JOIN organisations org
@@ -216,11 +208,9 @@ async function getFeaturedOpportunities(limit = 10) {
             o.application_deadline,
             o.country,
             o.published_at,
-            c.category_name,
             s.sector_name,
             org.organisation_name
          FROM opportunities o
-         LEFT JOIN categories c ON c.category_id = o.category_id
          LEFT JOIN sectors s ON s.sector_id = o.sector_id
          LEFT JOIN organisations org
             ON org.organisation_id = o.organisation_id
@@ -248,11 +238,9 @@ async function getLatestOpportunities(limit = 10) {
             o.application_deadline,
             o.country,
             o.published_at,
-            c.category_name,
             s.sector_name,
             org.organisation_name
          FROM opportunities o
-         LEFT JOIN categories c ON c.category_id = o.category_id
          LEFT JOIN sectors s ON s.sector_id = o.sector_id
          LEFT JOIN organisations org
             ON org.organisation_id = o.organisation_id
@@ -278,23 +266,19 @@ async function getSimilarOpportunities(opportunityId, limit = 5) {
             o.summary,
             o.application_deadline,
             o.country,
-            c.category_name,
             s.sector_name
          FROM opportunities current
          INNER JOIN opportunities o
             ON o.opportunity_id <> current.opportunity_id
             AND (
-                o.category_id = current.category_id
-                OR o.sector_id = current.sector_id
+                o.sector_id = current.sector_id
                 OR o.opportunity_type = current.opportunity_type
             )
-         LEFT JOIN categories c ON c.category_id = o.category_id
          LEFT JOIN sectors s ON s.sector_id = o.sector_id
          WHERE current.opportunity_id = ?
            AND o.publication_status = 'published'
            AND (o.application_deadline IS NULL OR o.application_deadline >= CURDATE())
          ORDER BY
-            (o.category_id = current.category_id) DESC,
             (o.sector_id = current.sector_id) DESC,
             o.published_at DESC
          LIMIT ?`,

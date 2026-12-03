@@ -236,7 +236,7 @@ function renderOpportunity(item) {
         <span class="tag">${escapeHTML(type)}</span>
         <h1>${escapeHTML(title)}</h1>
         <p class="hero-meta">${escapeHTML(item.organisation_name || item.publisher_name || "Publisher not specified")}
-        ${item.category_name ? " · " + escapeHTML(item.category_name) : ""}</p>`;
+        ${item.sector_name ? " · " + escapeHTML(item.sector_name) : ""}</p>`;
 
     const location = Array.isArray(item.locations) && item.locations.length
         ? item.locations.map(loc => [loc.town,loc.county,loc.country].filter(Boolean).join(", ")).join(" | ")
@@ -245,7 +245,6 @@ function renderOpportunity(item) {
     document.getElementById("overview").innerHTML = `
         <div class="detail-row"><strong>Opportunity type</strong>${escapeHTML(type)}</div>
         <div class="detail-row"><strong>Organisation / Publisher</strong>${escapeHTML(item.organisation_name || item.publisher_name || "Not specified")}</div>
-        <div class="detail-row"><strong>Category</strong>${escapeHTML(item.category_name || "Not specified")}</div>
         <div class="detail-row"><strong>Sector</strong>${escapeHTML(item.sector_name || "Not specified")}</div>
         <div class="detail-row"><strong>Location</strong>${escapeHTML(location || "Not specified")}</div>
         <div class="detail-row"><strong>Application deadline</strong>${escapeHTML(formatDate(item.application_deadline))}</div>
@@ -373,7 +372,7 @@ async function loadSimilar() {
         document.getElementById("similarGrid").innerHTML = data.opportunities.map(item => `
             <article class="similar-item">
                 <h3>${escapeHTML(item.title)}</h3>
-                <p style="font-size:12px;color:#718096">${escapeHTML(item.category_name || item.opportunity_type || "Opportunity")}</p>
+                <p style="font-size:12px;color:#718096">${escapeHTML(item.sector_name || item.opportunity_type || "Opportunity")}</p>
                 <a href="opportunity-details.html?id=${encodeURIComponent(item.opportunity_id)}">View opportunity →</a>
             </article>`).join("");
 

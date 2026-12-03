@@ -129,13 +129,11 @@ async function getSavedOpportunities(userId, { limit = 20, offset = 0 } = {}) {
             o.country,
             o.publication_status,
             so.saved_at,
-            c.category_name,
             s.sector_name,
             org.organisation_name
          FROM saved_opportunities so
          INNER JOIN opportunities o
             ON o.opportunity_id = so.opportunity_id
-         LEFT JOIN categories c ON c.category_id = o.category_id
          LEFT JOIN sectors s ON s.sector_id = o.sector_id
          LEFT JOIN organisations org
             ON org.organisation_id = o.organisation_id

@@ -5,7 +5,8 @@ const requiredVariables = [
     'MYSQLHOST',
     'MYSQLUSER',
     'MYSQLPASSWORD',
-    'MYSQLDATABASE'
+    'MYSQLDATABASE',
+    'OWNER_EMAIL'
 ];
 
 function validateEnvironment() {

@@ -67,7 +67,7 @@ a.link{display:inline-block;background:var(--blue);color:white;text-decoration:n
 </main>
 </div>
 <script>
-const API='https://opportunity-connect-production.up.railway.app/api';
+const API='/api';
 if(!sessionStorage.getItem('opconnectSessionToken'))location.href='admin-login.html';
 document.getElementById('logout').onclick=async()=>{
 const token=sessionStorage.getItem('opconnectSessionToken');

@@ -253,13 +253,28 @@ async function createOpportunity(userId, data) {
         applicationUrl = null,
         applicationEmail = null,
         applicationDeadline = null,
-        publicationStatus = 'draft',
+        publicationStatus: requestedPublicationStatus = 'draft',
         country = 'Kenya',
         details = {},
         requirements = [],
         benefits = [],
         tags = []
     } = data;
+
+    let publicationStatus = requestedPublicationStatus;
+    const configuredOwnerEmail = String(process.env.OWNER_EMAIL || '').trim().toLowerCase();
+    const [ownerRows] = await db.query(
+        'SELECT email FROM users WHERE user_id = ? LIMIT 1',
+        [userId]
+    );
+    const isPlatformOwner = Boolean(configuredOwnerEmail) &&
+        ownerRows.length > 0 &&
+        String(ownerRows[0].email || '').trim().toLowerCase() === configuredOwnerEmail;
+
+    // The configured platform owner may publish personal opportunities directly.
+    if (isPlatformOwner) {
+        publicationStatus = 'published';
+    }
 
     if (!userId || !sectorId || !title || !String(title).trim() || !opportunityType) {
         throw new Error('Publisher, sector, opportunity title and opportunity type are required.');
@@ -273,7 +288,8 @@ async function createOpportunity(userId, data) {
         throw new Error('Invalid application method.');
     }
 
-    if (!['draft', 'pending_review'].includes(publicationStatus)) {
+    if (!['draft', 'pending_review', 'published'].includes(publicationStatus) ||
+        (publicationStatus === 'published' && !isPlatformOwner)) {
         throw new Error('A new opportunity must be saved as a draft or submitted for review.');
     }
 
@@ -350,7 +366,7 @@ async function createOpportunity(userId, data) {
                     updated_at
                 )
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?,
-                     NULL, NOW(), NOW())`,
+                     IF(? = 'published', NOW(), NULL), NOW(), NOW())`,
             [
                 userId,
                 organisationId,
@@ -364,7 +380,8 @@ async function createOpportunity(userId, data) {
                 applicationEmail,
                 applicationDeadline,
                 publicationStatus,
-                country
+                country,
+                publicationStatus
             ]
         );
 

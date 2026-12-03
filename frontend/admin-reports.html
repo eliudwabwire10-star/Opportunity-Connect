@@ -59,7 +59,7 @@ button{cursor:pointer}.refresh,.save{background:var(--blue);color:white;border:0
 </main>
 </div>
 <script>
-const API='https://opportunity-connect-production.up.railway.app/api';
+const API='/api';
 const token=sessionStorage.getItem('opconnectSessionToken');
 const rows=document.getElementById('rows'),msg=document.getElementById('message');
 if(!token)location.href='admin-login.html';

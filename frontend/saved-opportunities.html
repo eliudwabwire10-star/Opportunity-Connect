@@ -19,7 +19,7 @@
 </main>
 <footer>© <span id="year"></span> Opnect</footer>
 <script>
-const API='https://opportunity-connect-production.up.railway.app/api';const token=sessionStorage.getItem('opconnectSessionToken');const headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'};const LIMIT=12;let offset=0;let currentItems=[];
+const API='/api';const token=sessionStorage.getItem('opconnectSessionToken');const headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'};const LIMIT=12;let offset=0;let currentItems=[];
 document.getElementById('year').textContent=new Date().getFullYear();
 function escapeHTML(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function dateText(v){if(!v)return 'Not specified';const d=new Date(v);return isNaN(d)?'Not specified':d.toLocaleDateString()}

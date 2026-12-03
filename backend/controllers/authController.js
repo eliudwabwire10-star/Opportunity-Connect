@@ -46,6 +46,24 @@ async function register(req, res, next) {
     }
 }
 
+
+/**
+ * Resend an email verification link.
+ * POST /api/auth/resend-verification
+ */
+async function resendVerification(req, res, next) {
+    try {
+        const { email } = req.body;
+
+        const result = await authService.resendVerificationEmail(email);
+
+        return res.status(200).json(result);
+
+    } catch (error) {
+        next(error);
+    }
+}
+
 /**
  * Verify a user's email address.
  * GET /api/auth/verify-email?token=...
@@ -153,6 +171,7 @@ async function resetPassword(req, res, next) {
 
 module.exports = {
     register,
+    resendVerification,
     verifyEmail,
     login,
     logout,

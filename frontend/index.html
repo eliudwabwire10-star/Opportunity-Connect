@@ -790,7 +790,7 @@
         const sector = opportunity.sector_name || opportunity.sector?.sector_name;
         const type = opportunity.opportunity_type;
         if (sector) return sector;
-        if (type) return String(type).replace(/_/g, ' ').replace(/\\b\\w/g, letter => letter.toUpperCase());
+        if (type) return String(type).replace(/_/g, ' ').replace(/\b\w/g, letter => letter.toUpperCase());
         return 'Opportunity';
     }
 

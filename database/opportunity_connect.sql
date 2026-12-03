@@ -228,7 +228,6 @@ CREATE TABLE opportunities (
     opportunity_id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     publisher_user_id BIGINT UNSIGNED NOT NULL,
     organisation_id BIGINT UNSIGNED NULL,
-    category_id INT UNSIGNED NOT NULL,
     sector_id INT UNSIGNED NULL,
     title VARCHAR(255) NOT NULL,
     slug VARCHAR(300) NOT NULL UNIQUE,
@@ -256,11 +255,9 @@ CREATE TABLE opportunities (
         ON UPDATE CURRENT_TIMESTAMP,
     INDEX idx_opportunity_status (publication_status),
     INDEX idx_opportunity_deadline (application_deadline),
-    INDEX idx_opportunity_category (category_id),
     FOREIGN KEY (publisher_user_id) REFERENCES users(user_id),
     FOREIGN KEY (organisation_id)
         REFERENCES organisations(organisation_id) ON DELETE SET NULL,
-    FOREIGN KEY (category_id) REFERENCES categories(category_id),
     FOREIGN KEY (sector_id)
         REFERENCES sectors(sector_id) ON DELETE SET NULL
 ) ENGINE=InnoDB;

@@ -67,7 +67,13 @@ function validatePassword(password) {
 }
 
 function getApplicationUrl() {
-    const url = process.env.FRONTEND_URL;
+    // FRONTEND_URL may contain a comma-separated CORS allowlist.
+    // Email links must use one canonical frontend origin only.
+    const configuredUrl =
+        process.env.FRONTEND_APP_URL ||
+        (process.env.FRONTEND_URL || '').split(',')[0];
+
+    const url = configuredUrl.trim();
 
     if (!url) {
         throw createError(
@@ -313,6 +319,74 @@ async function registerUser({
             roles: requestedRoleNames
         }
     };
+}
+
+
+async function resendVerificationEmail(email) {
+    const normalizedEmail = normalizeEmail(email);
+
+    const genericResponse = {
+        success: true,
+        message: 'If an unverified account exists with that email address, a new verification email will be sent.'
+    };
+
+    const user = await getUserByEmail(normalizedEmail);
+
+    // Keep the response identical for unknown, already verified and inactive
+    // accounts so this endpoint cannot be used to enumerate registered users.
+    if (
+        !user ||
+        user.email_verified_at ||
+        user.account_status !== 'pending'
+    ) {
+        return genericResponse;
+    }
+
+    const verification = generateTokenWithExpiry(
+        EMAIL_VERIFICATION_EXPIRY_MINUTES
+    );
+
+    const connection = await db.getConnection();
+
+    try {
+        await connection.beginTransaction();
+
+        // Invalidate older unused links before issuing a fresh one.
+        await connection.query(
+            `UPDATE email_verifications
+             SET verified_at = NOW()
+             WHERE user_id = ?
+               AND verified_at IS NULL`,
+            [user.user_id]
+        );
+
+        await connection.query(
+            `INSERT INTO email_verifications (
+                user_id,
+                token_hash,
+                expires_at,
+                created_at
+            ) VALUES (?, ?, ?, NOW())`,
+            [
+                user.user_id,
+                verification.tokenHash,
+                verification.expiresAt
+            ]
+        );
+
+        await connection.commit();
+
+    } catch (error) {
+        await connection.rollback();
+        throw error;
+
+    } finally {
+        connection.release();
+    }
+
+    await sendVerificationEmail(user, verification.token);
+
+    return genericResponse;
 }
 
 async function verifyEmail(token) {
@@ -692,6 +766,7 @@ async function resetPassword({
 
 module.exports = {
     registerUser,
+    resendVerificationEmail,
     verifyEmail,
     loginUser,
     logoutUser,

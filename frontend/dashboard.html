@@ -48,7 +48,7 @@
 </main>
 <footer>© <span id="year"></span> Opnect. Connecting people to opportunities.</footer>
 <script>
-const API_BASE='https://opportunity-connect-production.up.railway.app/api';
+const API_BASE='/api';
 const token=sessionStorage.getItem('opconnectSessionToken');
 const storedUser=JSON.parse(sessionStorage.getItem('opconnectUser')||'null');
 const headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'};

@@ -34,9 +34,16 @@ function requireRoles(...allowedRoles) {
 
         const userRoles = assignedRoles.map(normalizeRole);
 
-        const hasPermission = userRoles.some(role =>
-            permittedRoles.includes(role)
-        );
+        const requestsSuperAdmin = permittedRoles.includes('super admin');
+        const ownerEmail = String(process.env.OWNER_EMAIL || '').trim().toLowerCase();
+        const isConfiguredOwner =
+            Boolean(ownerEmail) &&
+            String(req.user.email || '').trim().toLowerCase() === ownerEmail;
+
+        // Super Admin access is exclusive to the configured platform owner.
+        const hasPermission = requestsSuperAdmin
+            ? isConfiguredOwner && userRoles.includes('super admin')
+            : userRoles.some(role => permittedRoles.includes(role));
 
         if (!hasPermission) {
             return res.status(403).json({

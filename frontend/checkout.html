@@ -34,7 +34,7 @@ button:disabled{opacity:.6;cursor:not-allowed}.notice{padding:13px;background:#e
 </section>
 </main>
 <script>
-const API='https://opportunity-connect-production.up.railway.app/api';
+const API='/api';
 const token=sessionStorage.getItem('opconnectSessionToken');
 const params=new URLSearchParams(location.search);
 const planId=Number(params.get('planId'));

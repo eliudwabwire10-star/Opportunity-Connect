@@ -30,7 +30,7 @@
 </div>
 </section></main><footer>© <span id="year"></span> Opnect</footer>
 <script>
-const API='https://opportunity-connect-production.up.railway.app/api';const token=sessionStorage.getItem('opconnectSessionToken');const headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'};
+const API='/api';const token=sessionStorage.getItem('opconnectSessionToken');const headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'};
 document.getElementById('year').textContent=new Date().getFullYear();
 function put(id,value){document.getElementById(id).textContent=value||'Not provided'}
 async function load(){

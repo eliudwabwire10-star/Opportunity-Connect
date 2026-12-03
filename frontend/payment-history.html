@@ -37,7 +37,7 @@ button{border:0;border-radius:8px;padding:10px 14px;background:var(--blue);color
 </section>
 </main>
 <script>
-const API='https://opportunity-connect-production.up.railway.app/api';
+const API='/api';
 const token=sessionStorage.getItem('opconnectSessionToken');
 const $=id=>document.getElementById(id);
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}

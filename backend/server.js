@@ -162,7 +162,24 @@ async function ensurePlatformOwner() {
         [users[0].user_id, roles[0].role_id]
     );
 
-    console.log('Platform owner account verified and Super Admin role ensured.');
+    const [publisherRoles] = await db.query(
+        `SELECT role_id
+         FROM roles
+         WHERE LOWER(REPLACE(role_name, '_', ' ')) = 'individual publisher'
+         LIMIT 1`
+    );
+
+    if (publisherRoles.length === 0) {
+        throw new Error('The Individual Publisher system role is missing from the database.');
+    }
+
+    await db.query(
+        `INSERT IGNORE INTO user_roles (user_id, role_id)
+         VALUES (?, ?)`,
+        [users[0].user_id, publisherRoles[0].role_id]
+    );
+
+    console.log('Platform owner account verified with Super Admin and Individual Publisher roles ensured.');
 }
 
 async function startServer() {

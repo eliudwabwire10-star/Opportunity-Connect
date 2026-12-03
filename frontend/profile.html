@@ -1,48 +1,37 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>My Profile | Opnect</title>
 <style>
-:root{--navy:#102a43;--blue:#1769aa;--gold:#d6a83b;--bg:#f3f6fa;--text:#243b53;--muted:#627d98;--border:#d9e2ec}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--text)}header{background:var(--navy);padding:17px 6%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px}.brand{font-size:22px;font-weight:800;color:white;text-decoration:none}.brand span{color:var(--gold)}nav{display:flex;gap:18px;flex-wrap:wrap}nav a{color:white;text-decoration:none;font-size:14px}.wrap{max-width:900px;margin:35px auto;padding:0 20px}.panel{background:white;border:1px solid var(--border);border-radius:13px;padding:27px}.top{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}.btn{display:inline-block;padding:11px 17px;background:var(--blue);color:white;text-decoration:none;border:0;border-radius:7px;font-weight:700;cursor:pointer}.avatar{width:105px;height:105px;border-radius:50%;object-fit:cover;background:#e8eef5;border:3px solid white;box-shadow:0 0 0 1px var(--border)}.identity{display:flex;align-items:center;gap:20px;margin:25px 0}.identity h1{margin:0 0 7px}.muted{color:var(--muted);font-size:14px}.details{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;margin-top:25px}.field{padding:14px 0;border-bottom:1px solid var(--border)}.field label{display:block;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.5px;margin-bottom:7px}.field strong{overflow-wrap:anywhere}.message{padding:13px;border-radius:8px;margin:14px 0}.error{background:#fde8e7;color:#9b1c1c}.loading{color:var(--muted)}footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}@media(max-width:600px){.panel{padding:20px}.identity{align-items:flex-start}.avatar{width:78px;height:78px}}
-/* Opnect visual identity */body{background:#e8f2e6!important}.opnect-first{color:#4b2e1f!important}.brand-logo{width:64px!important;height:64px!important}</style>
+:root{--navy:#102a43;--blue:#1769aa;--text:#243b53;--muted:#627d98;--border:#d9e2ec}
+*{box-sizing:border-box}body{margin:0;background:#e8f2e6;font-family:Arial,sans-serif;color:var(--text)}header{background:var(--navy);padding:17px 6%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px}.brand{font-size:22px;font-weight:800;color:white;text-decoration:none}.opnect-first{color:#4b2e1f!important}nav{display:flex;gap:18px;flex-wrap:wrap}nav a{color:white;text-decoration:none;font-size:14px}.wrap{max-width:900px;margin:35px auto;padding:0 20px}.panel{background:white;border:1px solid var(--border);border-radius:13px;padding:27px}.top{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}.btn{display:inline-block;padding:11px 17px;background:var(--blue);color:white;text-decoration:none;border:0;border-radius:7px;font-weight:700;cursor:pointer}.avatar{width:105px;height:105px;border-radius:50%;object-fit:cover;background:#e8eef5;border:3px solid white;box-shadow:0 0 0 1px var(--border)}.identity{display:flex;align-items:center;gap:20px;margin:25px 0}.identity h1{margin:0 0 7px}.muted{color:var(--muted);font-size:14px}.details{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;margin-top:25px}.field{padding:14px 0;border-bottom:1px solid var(--border)}.field label{display:block;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.5px;margin-bottom:7px}.field strong{overflow-wrap:anywhere}.message{padding:13px;border-radius:8px;margin:14px 0}.error{background:#fde8e7;color:#9b1c1c}.loading{color:var(--muted)}footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}@media(max-width:600px){.panel{padding:20px}.identity{align-items:flex-start}.avatar{width:78px;height:78px}}
+</style>
 </head>
 <body>
 <header><a class="brand" href="index.html"><span class="opnect-first">Op</span>nect</a><nav><a href="dashboard.html">Dashboard</a><a href="opportunities.html">Opportunities</a><a href="applications.html">Applications</a></nav></header>
 <main class="wrap"><section class="panel">
 <div class="top"><div><h2>My profile</h2><p class="muted">Your personal and professional information.</p></div><a class="btn" href="edit-profile.html">Edit profile</a></div>
 <div id="message" class="loading">Loading your profile...</div>
-<div class="identity"><img id="photo" class="avatar" alt="Profile photo" src="https://placehold.co/120x120?text=OC"><div><h1 id="fullName">—</h1><div class="muted" id="professionalField">Professional field not added</div><div class="muted" id="email">—</div></div></div>
+<div class="identity"><img id="photo" class="avatar" alt="Profile photo" src="https://placehold.co/120x120?text=Opnect"><div><h1 id="fullName">—</h1><div class="muted" id="professionalField">Professional field not added</div><div class="muted" id="email">—</div></div></div>
 <h3>About me</h3><p id="bio" class="muted">No biography has been added.</p>
-<h3>Personal and professional details</h3>
-<div class="details">
-<div class="field"><label>Phone</label><strong id="phone">—</strong></div>
-<div class="field"><label>Country</label><strong id="country">—</strong></div>
-<div class="field"><label>County / State</label><strong id="county">—</strong></div>
-<div class="field"><label>Town / City</label><strong id="town">—</strong></div>
-<div class="field"><label>Education level</label><strong id="education">—</strong></div>
-<div class="field"><label>Professional field</label><strong id="field">—</strong></div>
-<div class="field"><label>Website</label><strong id="website">—</strong></div>
-<div class="field"><label>LinkedIn</label><strong id="linkedin">—</strong></div>
-<div class="field"><label>Account status</label><strong id="status">—</strong></div>
-</div>
-</section></main><footer>© <span id="year"></span> Opnect</footer>
+<h3>Personal and professional details</h3><div class="details">
+<div class="field"><label>Phone</label><strong id="phone">—</strong></div><div class="field"><label>Country</label><strong id="country">—</strong></div><div class="field"><label>County / State</label><strong id="county">—</strong></div><div class="field"><label>Town / City</label><strong id="town">—</strong></div><div class="field"><label>Education level</label><strong id="education">—</strong></div><div class="field"><label>Professional field</label><strong id="field">—</strong></div><div class="field"><label>Website</label><strong id="website">—</strong></div><div class="field"><label>LinkedIn</label><strong id="linkedin">—</strong></div><div class="field"><label>Account status</label><strong id="status">—</strong></div>
+</div></section></main><footer>© <span id="year"></span> Opnect</footer>
 <script>
-const API='/api';const token=sessionStorage.getItem('opconnectSessionToken');const headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'};
+const API='/api',token=sessionStorage.getItem('opconnectSessionToken'),headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'};
 document.getElementById('year').textContent=new Date().getFullYear();
 function put(id,value){document.getElementById(id).textContent=value||'Not provided'}
 async function load(){
-if(!token){location.href='login.html?redirect=profile.html';return}
-try{
-const [uRes,pRes]=await Promise.all([fetch(API+'/users/me',{headers}),fetch(API+'/users/me/profile',{headers})]);
-const u=await uRes.json();const p=await pRes.json();if(!uRes.ok)throw new Error(u.message||'Unable to load account details.');if(!pRes.ok)throw new Error(p.message||'Unable to load profile.');
-const user=u.user||{},profile=p.profile||{};
-put('fullName',user.full_name);put('email',user.email);put('phone',user.phone);put('country',profile.country);put('county',profile.county);put('town',profile.town);put('education',profile.education_level);put('professionalField',profile.professional_field);put('field',profile.professional_field);put('bio',profile.bio||'No biography has been added.');put('website',profile.website);put('linkedin',profile.linkedin_url);put('status',user.account_status);
-if(profile.profile_photo){document.getElementById('photo').src=profile.profile_photo}
-document.getElementById('message').textContent='Profile loaded successfully.';
-}catch(e){document.getElementById('message').className='message error';document.getElementById('message').textContent=e.message}
+ if(!token){location.href='login.html?redirect=profile.html';return}
+ try{
+  const [uRes,pRes]=await Promise.all([fetch(API+'/users/me',{headers}),fetch(API+'/users/me/profile',{headers})]);
+  const u=await uRes.json(),p=await pRes.json();if(!uRes.ok)throw new Error(u.message||'Unable to load account details.');if(!pRes.ok)throw new Error(p.message||'Unable to load profile.');
+  const user=u.user||{},profile=p.profile||{};
+  put('fullName',user.full_name);put('email',user.email);put('phone',user.phone);put('country',profile.country);put('county',profile.county);put('town',profile.town);put('education',profile.education_level);put('professionalField',profile.professional_field);put('field',profile.professional_field);put('bio',profile.bio||'No biography has been added.');put('website',profile.website);put('linkedin',profile.linkedin_url);put('status',user.account_status);
+  if(profile.profile_photo)document.getElementById('photo').src=profile.profile_photo;
+  document.getElementById('message').textContent='Profile loaded successfully.';
+ }catch(e){document.getElementById('message').className='message error';document.getElementById('message').textContent=e.message}
 }
 load();
 </script>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Resend your Opnect account verification email.">
+<title>Resend Verification Email | Opnect</title>
+<style>
+:root{--navy:#142b4a;--blue:#245b9e;--gold:#e0ad38;--text:#26364a;--muted:#68778a}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;font-family:Arial,Helvetica,sans-serif;background:#e8f2e6;color:var(--text)}
+header{background:var(--navy);padding:17px 6%}
+.logo{color:#fff;text-decoration:none;font-size:25px;font-weight:800}
+.logo img{width:60px;height:60px;object-fit:contain;vertical-align:middle;margin-right:9px}
+.opnect-first{color:#4b2e1f}
+main{flex:1;display:grid;place-items:center;padding:35px 18px}
+.card{width:100%;max-width:460px;background:#fff;padding:35px;border-radius:18px;box-shadow:0 10px 35px rgba(20,43,74,.09)}
+h1{color:var(--navy);margin:0 0 8px;font-size:29px}
+.subtitle{color:var(--muted);line-height:1.6;margin-bottom:25px}
+label{display:block;font-weight:bold;margin:16px 0 7px;font-size:14px}
+input{width:100%;padding:13px;border:1px solid #ccd5e0;border-radius:8px;font-size:16px}
+button{width:100%;padding:14px;margin-top:22px;border:0;border-radius:8px;background:var(--blue);color:#fff;font-size:16px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
+.message{display:none;padding:12px;border-radius:8px;margin-top:15px;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.message.show{display:block}.message.error{background:#fff0f0;color:#a32222}.message.success{background:#eaf7ee;color:#176b36}
+.links{text-align:center;margin-top:20px;font-size:14px}.links a{color:var(--blue);text-decoration:none}
+footer{background:#0d1d32;color:#dbe4ef;text-align:center;padding:20px;font-size:13px}
+@media(max-width:480px){.card{padding:25px 20px}}
+</style>
+</head>
+<body>
+<header><a class="logo" href="index.html"><img src="logo.png" alt="Opnect logo"><span class="opnect-first">Op</span>nect</a></header>
+<main><section class="card">
+<h1>Resend verification email</h1>
+<p class="subtitle">Enter the email address you used to register. If the account is still waiting for verification, we will send a fresh verification link.</p>
+<form id="resendForm">
+<label for="email">Email address</label>
+<input id="email" name="email" type="email" autocomplete="email" required maxlength="190">
+<button id="resendButton" type="submit">Send verification email</button>
+</form>
+<div id="message" class="message" role="status" aria-live="polite"></div>
+<div class="links"><p><a href="login.html">Return to login</a></p><p><a href="register.html">Create an account</a></p><p><a href="index.html">Return to homepage</a></p></div>
+</section></main>
+<footer>&copy; <span id="year"></span> Opnect</footer>
+<script>
+const API_BASE="/api";
+const form=document.getElementById("resendForm");
+const button=document.getElementById("resendButton");
+const messageBox=document.getElementById("message");
+document.getElementById("year").textContent=new Date().getFullYear();
+function showMessage(message,type){messageBox.textContent=message;messageBox.className="message show "+type;}
+form.addEventListener("submit",async function(event){
+ event.preventDefault();
+ const email=document.getElementById("email").value.trim();
+ button.disabled=true;button.textContent="Sending...";messageBox.className="message";
+ try{
+  const response=await fetch(API_BASE+"/auth/resend-verification",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email})});
+  const data=await response.json();
+  if(!response.ok||!data.success)throw new Error(data.message||"Unable to process the request. Please try again.");
+  showMessage(data.message||"If an unverified account exists with that email address, a new verification email will be sent.","success");
+  button.textContent="Request sent";
+ }catch(error){
+  showMessage(error.message||"A connection error occurred. Please try again.","error");
+  button.disabled=false;button.textContent="Send verification email";
+ }
+});
+</script>
+</body>
+</html>

@@ -126,6 +126,45 @@ app.use('/api/payments', paymentRoutes);
 app.use(notFound);
 app.use(errorHandler);
 
+async function ensurePlatformOwner() {
+    const ownerEmail = String(process.env.OWNER_EMAIL || '').trim().toLowerCase();
+
+    if (!ownerEmail) {
+        throw new Error('OWNER_EMAIL must be configured before the API can start.');
+    }
+
+    const [users] = await db.query(
+        `SELECT user_id, email
+         FROM users
+         WHERE LOWER(email) = ?
+         LIMIT 1`,
+        [ownerEmail]
+    );
+
+    if (users.length === 0) {
+        throw new Error('The configured platform owner account was not found. Register and verify OWNER_EMAIL before startup.');
+    }
+
+    const [roles] = await db.query(
+        `SELECT role_id
+         FROM roles
+         WHERE LOWER(REPLACE(role_name, '_', ' ')) = 'super admin'
+         LIMIT 1`
+    );
+
+    if (roles.length === 0) {
+        throw new Error('The Super Admin system role is missing from the database.');
+    }
+
+    await db.query(
+        `INSERT IGNORE INTO user_roles (user_id, role_id)
+         VALUES (?, ?)`,
+        [users[0].user_id, roles[0].role_id]
+    );
+
+    console.log('Platform owner account verified and Super Admin role ensured.');
+}
+
 async function startServer() {
     try {
         validateEnvironment();
@@ -134,6 +173,9 @@ async function startServer() {
         if (!databaseConnected) {
             throw new Error('The database connection could not be established.');
         }
+
+        // Ensure only the configured owner account receives the Super Admin role.
+        await ensurePlatformOwner();
 
         // Verify Gmail API authentication before starting the server.
         console.log('Checking Gmail API authentication...');

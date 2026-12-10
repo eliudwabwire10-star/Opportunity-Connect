@@ -19,7 +19,7 @@
 <div class="field"><label>Phone</label><strong id="phone">—</strong></div><div class="field"><label>Country</label><strong id="country">—</strong></div><div class="field"><label>County / State</label><strong id="county">—</strong></div><div class="field"><label>Town / City</label><strong id="town">—</strong></div><div class="field"><label>Education level</label><strong id="education">—</strong></div><div class="field"><label>Professional field</label><strong id="field">—</strong></div><div class="field"><label>Website</label><strong id="website">—</strong></div><div class="field"><label>LinkedIn</label><strong id="linkedin">—</strong></div><div class="field"><label>Account status</label><strong id="status">—</strong></div>
 </div></section></main><footer>© <span id="year"></span> Opnect</footer>
 <script>
-const API='/api',token=sessionStorage.getItem('opconnectSessionToken'),headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'};
+const API='https://api.opnect.co.ke/api',token=sessionStorage.getItem('opconnectSessionToken'),headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'};
 document.getElementById('year').textContent=new Date().getFullYear();
 function put(id,value){document.getElementById(id).textContent=value||'Not provided'}
 async function load(){

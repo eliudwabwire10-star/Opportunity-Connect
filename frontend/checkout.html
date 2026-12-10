@@ -34,7 +34,7 @@ button:disabled{opacity:.6;cursor:not-allowed}.notice{padding:13px;background:#e
 </section>
 </main>
 <script>
-const API='/api';
+const API='https://api.opnect.co.ke/api';
 const token=sessionStorage.getItem('opconnectSessionToken');
 const params=new URLSearchParams(location.search);
 const planId=Number(params.get('planId'));

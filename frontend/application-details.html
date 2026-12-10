@@ -27,7 +27,7 @@
 <section class="panel"><h2>Messages and notes</h2><p class="muted">You can add a note visible to the applicant and publisher.</p><div id="notes"></div><form id="noteForm"><textarea id="noteText" maxlength="3000" placeholder="Write a note..." required></textarea><p><button class="btn" type="submit">Add note</button></p></form></section>
 </main><footer>© <span id="year"></span> Opnect</footer>
 <script>
-const API='/api';const token=sessionStorage.getItem('opconnectSessionToken');const headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'};const id=new URLSearchParams(location.search).get('id');let application=null;
+const API='https://api.opnect.co.ke/api';const token=sessionStorage.getItem('opconnectSessionToken');const headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'};const id=new URLSearchParams(location.search).get('id');let application=null;
 document.getElementById('year').textContent=new Date().getFullYear();
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function pretty(v){return String(v||'unknown').replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase())}

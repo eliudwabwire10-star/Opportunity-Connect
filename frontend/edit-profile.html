@@ -34,7 +34,7 @@
 <div class="modal" id="cropModal" role="dialog" aria-modal="true" aria-labelledby="cropTitle"><div class="modal-card"><h2 id="cropTitle">Edit your profile photo</h2><p class="muted">Move the image to position it, zoom in or out, then save your crop.</p><div class="crop-stage"><img id="cropImage" alt="Selected image to crop"></div><div class="crop-tools"><label for="zoomRange">Zoom</label><input id="zoomRange" type="range" min="0" max="100" value="0"></div><div class="modal-actions"><button class="btn secondary" id="cancelCrop" type="button">Cancel</button><button class="btn" id="applyCrop" type="button">Use this photo</button></div></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
 <script>
-const API='/api';const token=sessionStorage.getItem('opconnectSessionToken');const headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'};
+const API='https://api.opnect.co.ke/api';const token=sessionStorage.getItem('opconnectSessionToken');const headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'};
 const form=document.getElementById('profileForm'),message=document.getElementById('message'),fileInput=document.getElementById('photoFile'),cropModal=document.getElementById('cropModal'),cropImage=document.getElementById('cropImage');
 let cropper=null,selectedPhotoBlob=null,currentPhotoUrl='';
 document.getElementById('year').textContent=new Date().getFullYear();

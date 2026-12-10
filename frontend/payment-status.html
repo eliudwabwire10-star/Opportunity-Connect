@@ -29,7 +29,7 @@ button{border:0;border-radius:8px;padding:12px 17px;background:var(--blue);color
 </section>
 </main>
 <script>
-const API='/api';
+const API='https://api.opnect.co.ke/api';
 const token=sessionStorage.getItem('opconnectSessionToken');
 const params=new URLSearchParams(location.search);
 const paymentId=params.get('paymentId')||sessionStorage.getItem('opconnectLastPaymentId');

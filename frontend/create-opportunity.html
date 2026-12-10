@@ -67,7 +67,7 @@ button,.btn{border:0;border-radius:7px;padding:12px 17px;background:var(--blue);
 </form>
 </main>
 <script>
-const API='/api';
+const API='https://api.opnect.co.ke/api';
 const token=sessionStorage.getItem('opconnectSessionToken');
 const msg=document.getElementById('message'),form=document.getElementById('form');
 function headers(){return {'Authorization':'Bearer '+token,'Content-Type':'application/json'}}

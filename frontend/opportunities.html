@@ -61,17 +61,36 @@ footer a{color:var(--gold);margin:0 8px}
 <body>
 <script>if(sessionStorage.getItem('opconnectSessionToken'))document.body.classList.add('dashboard-sidebar-page');</script>
 <header>
-<div class="container navbar">
-<a href="index.html" class="brand"><img src="logo.png" alt="Opnect logo" style="width:60px;height:60px;object-fit:contain;vertical-align:middle;margin-right:9px;"></a>
-<nav>
+<a href="index.html" class="brand" aria-label="Opnect home"><img src="logo.png" alt="Opnect logo"></a>
+<nav id="pageNavigation" aria-label="Main navigation">
 <a href="index.html">Home</a>
 <a href="opportunities.html">Opportunities</a>
 <a href="organisations.html">Organisations</a>
 <a href="dashboard.html">Dashboard</a>
 <a href="login.html">Login</a>
 </nav>
-</div>
 </header>
+<script>
+(function () {
+    const navigation = document.getElementById('pageNavigation');
+    if (!sessionStorage.getItem('opconnectSessionToken')) return;
+    navigation.innerHTML = `
+        <a href="dashboard.html">Member Dashboard</a>
+        <a href="opportunities.html" aria-current="page">Opportunities</a>
+        <a href="profile.html">My Profile</a>
+        <a href="applications.html">Applications</a>
+        <a href="individual-publisher-dashboard.html">Publisher Dashboard</a>
+        <a href="publisher-dashboard.html">Publisher Profile</a>
+        <a href="#" id="sidebarLogout">Log out</a>
+    `;
+    document.getElementById('sidebarLogout').addEventListener('click', event => {
+        event.preventDefault();
+        sessionStorage.removeItem('opconnectSessionToken');
+        sessionStorage.removeItem('opconnectUser');
+        location.href = 'login.html';
+    });
+})();
+</script>
 
 <section class="hero">
 <div class="container">

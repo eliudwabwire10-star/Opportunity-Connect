@@ -22,7 +22,7 @@
 </main></div>
 <script>
 const API='https://api.opnect.co.ke/api',token=sessionStorage.getItem('opconnectSessionToken'),user=JSON.parse(sessionStorage.getItem('opconnectUser')||'null');
-const roles=Array.isArray(user?.roles)?user.roles:[],norm=x=>String(typeof x==='string'?x:x?.role_name||x?.name||'').trim().toLowerCase().replace(/[_-]+/g,' ').replace(/\\s+/g,' ');
+const roles=Array.isArray(user?.roles)?user.roles:[],norm=x=>String(typeof x==='string'?x:x?.role_name||x?.name||'').trim().toLowerCase().replace(/[_-]+/g,' ').replace(/\s+/g,' ');
 if(!token){location.href='admin-login.html'}
 else if(!roles.some(x=>norm(x)==='super admin')){location.href='login.html'}
 function count(v){if(Array.isArray(v))return v.length;if(v&&typeof v==='object'){for(const k of ['activities','reports','flags','verifications','documents','items'])if(Array.isArray(v[k]))return v[k].length;if(typeof v.total==='number')return v.total}return '—'}

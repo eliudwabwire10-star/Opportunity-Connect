@@ -66,9 +66,20 @@ button:disabled, input:disabled, .btn:disabled, .button:disabled {
 }
 
 
-/* One-colour Opnect wordmark: inherit the surrounding logo colour so it stays legible on light and dark headers/footers. */
+/* Consistent one-colour wordmarks across all navigation, dashboard and footer branding.
+   The brand container determines the colour for its background; every wordmark
+   segment inherits that same colour instead of keeping a separate brown/gold accent. */
+.brand,
+.logo,
+.footer-brand {
+  color: inherit;
+}
+.brand .opnect-first,
+.brand .opnect-wordmark,
 .brand span,
+.logo .opnect-first,
 .logo span,
+.footer-brand .opnect-first,
 .footer-brand span,
 .opnect-first {
   color: inherit !important;

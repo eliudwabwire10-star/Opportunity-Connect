@@ -207,7 +207,17 @@ form.addEventListener("submit", async function(event) {
 
         showMessage("Login successful. Opening your dashboard...", "success");
 
-        window.location.href = "dashboard.html";
+        const roles = Array.isArray(data.user?.roles) ? data.user.roles : [];
+        const roleNames = roles.map(role => String(
+            typeof role === "string" ? role : role?.role_name || role?.name || ""
+        ).trim().toLowerCase().replace(/[_-]+/g, " ").replace(/\s+/g, " "));
+        // Route each account to its highest-priority assigned dashboard.
+        let destination = "dashboard.html";
+        if (roleNames.includes("super admin")) destination = "admin-dashboard.html";
+        else if (roleNames.includes("moderator")) destination = "moderator-dashboard.html";
+        else if (roleNames.includes("organisation publisher")) destination = "organisation-dashboard.html";
+        else if (roleNames.includes("individual publisher")) destination = "individual-publisher-dashboard.html";
+        window.location.href = destination;
 
     } catch (error) {
         showMessage(

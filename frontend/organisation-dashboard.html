@@ -79,42 +79,5 @@ document.getElementById('logout').addEventListener('click',async e=>{
 });
 load();
 </script>
-<script>
-(function(){
- const links=[...document.querySelectorAll('header nav a, header a:not(.brand), .layout > aside a')];
- function markActive(){
-  const current=(location.pathname.split('/').pop()||'index.html').toLowerCase(), hash=location.hash;
-  links.forEach(a=>{
-   const u=new URL(a.getAttribute('href')||'',location.href);
-   const same=u.pathname.split('/').pop().toLowerCase()===current;
-   const active=same && (hash ? u.hash===hash : !u.hash);
-   a.classList.toggle('active',active);
-   if(active)a.setAttribute('aria-current',u.hash?'location':'page'); else a.removeAttribute('aria-current');
-  });
- }
- markActive(); window.addEventListener('hashchange',markActive);
-})();
-</script>
-
-<script>
-/* Keep the last selected dashboard control visibly green. */
-(function(){
- document.addEventListener('click',function(event){
-  const control=event.target.closest('button, input[type="button"], input[type="submit"], a.btn, .btn, .action, .links a, header a:not(.brand), .layout > aside a, [role="button"]');
-  if(!control || control.disabled) return;
-  const group=control.closest('.actions, .links, nav, aside, td');
-  if(group){
-   group.querySelectorAll('button.active, a.active, .btn.active, .action.active, [role="button"].active').forEach(item=>{
-    if(item!==control){item.classList.remove('active');item.removeAttribute('aria-pressed');}
-   });
-  }
-  if(control.tagName==='BUTTON' || control.matches('input[type="button"],input[type="submit"],a.btn,.btn,.action,.links a,header a:not(.brand),.layout > aside a,[role="button"]')){
-   control.classList.add('active');
-   if(control.tagName==='BUTTON' || control.getAttribute('role')==='button') control.setAttribute('aria-pressed','true');
-  }
- });
-})();
-</script>
-
 </body>
 </html>

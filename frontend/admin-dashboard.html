@@ -30,4 +30,20 @@ function value(v){if(v==null)return '—';if(typeof v==='number'||typeof v==='st
 async function load(){try{const r=await fetch(API+'/admin/dashboard',{headers:{Authorization:'Bearer '+token}}),d=await r.json();if(!r.ok||!d.success)throw Error(d.message||'Could not load platform overview.');const x=d.dashboard||{};document.getElementById('activityCount').textContent=count(x.recentActivity);document.getElementById('reportCount').textContent=count(x.reports);document.getElementById('flagCount').textContent=count(x.contentFlags);document.getElementById('organisationCount').textContent=count(x.pendingOrganisationVerifications);document.getElementById('publisherCount').textContent=count(x.pendingPublisherDocuments);document.getElementById('emailStats').textContent=value(x.emailStatistics);document.getElementById('status').textContent='Platform overview loaded successfully.'}catch(e){document.getElementById('status').className='message error';document.getElementById('status').textContent=e.message}}
 document.getElementById('logoutButton').onclick=async()=>{try{await fetch(API+'/auth/logout',{method:'POST',headers:{Authorization:'Bearer '+token}})}catch(_){}sessionStorage.removeItem('opconnectSessionToken');sessionStorage.removeItem('opconnectUser');location.href='admin-login.html'};
 if(token)load();
-</script></body></html>
+</script><script>
+(function(){
+ const links=[...document.querySelectorAll('header nav a, .layout > aside a')];
+ function markActive(){
+  const current=(location.pathname.split('/').pop()||'index.html').toLowerCase(), hash=location.hash;
+  links.forEach(a=>{
+   const u=new URL(a.getAttribute('href')||'',location.href);
+   const same=u.pathname.split('/').pop().toLowerCase()===current;
+   const active=same && (hash ? u.hash===hash : !u.hash);
+   a.classList.toggle('active',active);
+   if(active)a.setAttribute('aria-current',u.hash?'location':'page'); else a.removeAttribute('aria-current');
+  });
+ }
+ markActive(); window.addEventListener('hashchange',markActive);
+})();
+</script>
+</body></html>

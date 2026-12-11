@@ -95,5 +95,26 @@ load();
  markActive(); window.addEventListener('hashchange',markActive);
 })();
 </script>
+
+<script>
+/* Keep the last selected dashboard control visibly green. */
+(function(){
+ document.addEventListener('click',function(event){
+  const control=event.target.closest('button, input[type="button"], input[type="submit"], a.btn, .btn, .action, .links a, [role="button"]');
+  if(!control || control.disabled) return;
+  const group=control.closest('.actions, .links, nav, aside, td');
+  if(group){
+   group.querySelectorAll('button.active, a.active, .btn.active, .action.active, [role="button"].active').forEach(item=>{
+    if(item!==control){item.classList.remove('active');item.removeAttribute('aria-pressed');}
+   });
+  }
+  if(control.tagName==='BUTTON' || control.matches('input[type="button"],input[type="submit"],a.btn,.btn,.action,.links a,[role="button"]')){
+   control.classList.add('active');
+   if(control.tagName==='BUTTON' || control.getAttribute('role')==='button') control.setAttribute('aria-pressed','true');
+  }
+ });
+})();
+</script>
+
 </body>
 </html>

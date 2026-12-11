@@ -200,12 +200,15 @@ document.getElementById('documentForm').addEventListener('submit',async e=>{
   notify('Verification document submitted.','success');e.target.reset();await loadDocuments();
  }catch(err){notify(err.message)}
 });
-document.getElementById('publisherProfileLogout').addEventListener('click', event => {
- event.preventDefault();
- sessionStorage.removeItem('opconnectSessionToken');
- sessionStorage.removeItem('opconnectUser');
- location.href='login.html';
-});
+const publisherProfileLogout=document.getElementById('publisherProfileLogout');
+if(publisherProfileLogout){
+ publisherProfileLogout.addEventListener('click', event => {
+  event.preventDefault();
+  sessionStorage.removeItem('opconnectSessionToken');
+  sessionStorage.removeItem('opconnectUser');
+  location.href='login.html';
+ });
+}
 Promise.allSettled([loadClassificationOptions(),load()]).then(results=>{const failed=results.find(x=>x.status==='rejected');if(failed){notify(failed.reason?.message||'Some publisher profile options could not be loaded.');if(!document.getElementById('profileStatus').dataset.loaded)document.getElementById('profileStatus').textContent='Publisher profile details are unavailable. Please refresh to try again.';}});
 </script>
 </body>

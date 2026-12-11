@@ -199,3 +199,35 @@ body.dashboard-sidebar-page > footer {
     height: auto;
   }
 }
+
+/* Keep every left-sidebar navigation link clearly readable. */
+body.dashboard-sidebar-page > header nav a,
+.layout > aside a,
+.layout aside a,
+aside.sidebar a,
+.sidebar a {
+  color: #ffffff !important;
+  font-weight: 700 !important;
+}
+
+body.dashboard-sidebar-page > header nav a:visited,
+.layout > aside a:visited,
+.layout aside a:visited,
+aside.sidebar a:visited,
+.sidebar a:visited {
+  color: #ffffff !important;
+}
+
+body.dashboard-sidebar-page > header nav a:hover,
+body.dashboard-sidebar-page > header nav a:focus-visible,
+.layout > aside a:hover,
+.layout > aside a:focus-visible,
+.layout aside a:hover,
+.layout aside a:focus-visible,
+aside.sidebar a:hover,
+aside.sidebar a:focus-visible,
+.sidebar a:hover,
+.sidebar a:focus-visible {
+  color: #ffffff !important;
+  font-weight: 700 !important;
+}

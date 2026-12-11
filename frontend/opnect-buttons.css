@@ -84,3 +84,28 @@ button:disabled, input:disabled, .btn:disabled, .button:disabled {
 .opnect-first {
   color: inherit !important;
 }
+
+
+/* Dashboard navigation: one clear horizontal row, gold by default and green
+   for the page/section currently being displayed. */
+header nav, .layout > aside {
+ display:flex !important; flex-direction:row !important; flex-wrap:nowrap !important;
+ align-items:center; gap:8px !important; overflow-x:auto; overflow-y:hidden;
+ white-space:nowrap; scrollbar-width:thin; padding:10px 0; max-width:100%;
+}
+header nav a, .layout > aside a {
+ display:inline-flex !important; flex:0 0 auto; align-items:center; justify-content:center;
+ min-height:40px; margin:0 !important; padding:10px 15px !important;
+ border:1px solid #9b741b !important; border-radius:7px !important;
+ background:#b88716 !important; color:#fff !important; font-size:14px;
+ font-weight:700; text-decoration:none !important; white-space:nowrap;
+ transition:background-color .18s ease,border-color .18s ease;
+}
+header nav a:hover, .layout > aside a:hover { background:#96700f !important; border-color:#96700f !important; color:#fff !important; }
+header nav a.active, .layout > aside a.active,
+header nav a[aria-current="page"], .layout > aside a[aria-current="page"],
+header nav a[aria-current="location"], .layout > aside a[aria-current="location"] {
+ background:#145b3b !important; border-color:#145b3b !important; color:#fff !important;
+}
+header nav a:focus-visible, .layout > aside a:focus-visible { outline:3px solid rgba(20,91,59,.35); outline-offset:2px; }
+@media(max-width:780px){header nav{width:100%}.layout > aside{width:100%}}

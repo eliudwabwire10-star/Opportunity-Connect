@@ -165,3 +165,85 @@ button:focus-visible, a.btn:focus-visible, .btn:focus-visible,
   outline:3px solid rgba(20,91,59,.35);
   outline-offset:3px;
 }
+
+
+/* Dashboard-wide navigation and action controls: one horizontal row. */
+header nav {
+  display:flex !important;
+  flex-wrap:nowrap !important;
+  align-items:center !important;
+  gap:9px !important;
+  max-width:100%;
+  overflow-x:auto !important;
+  overflow-y:hidden !important;
+  white-space:nowrap !important;
+  padding:4px 0 8px;
+}
+header nav a,
+header a:not(.brand),
+.layout > aside a {
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  flex:0 0 auto !important;
+  min-height:40px;
+  padding:9px 14px !important;
+  margin:0 !important;
+  background:#b88716 !important;
+  border:1px solid #8f6910 !important;
+  border-radius:8px !important;
+  color:#fff !important;
+  font-weight:700 !important;
+  text-decoration:none !important;
+  white-space:nowrap !important;
+}
+header nav a:hover,
+header a:not(.brand):hover,
+.layout > aside a:hover {
+  background:#96700f !important;
+  border-color:#96700f !important;
+  color:#fff !important;
+}
+header nav a.active,
+header a:not(.brand).active,
+header nav a[aria-current="page"],
+header nav a[aria-current="location"],
+.layout > aside a.active,
+.layout > aside a[aria-current="page"] {
+  background:#145b3b !important;
+  border-color:#145b3b !important;
+  color:#fff !important;
+}
+
+/* The Super Admin sidebar is also a single horizontal control strip. */
+.layout {
+  grid-template-columns:minmax(0,1fr) !important;
+}
+.layout > aside {
+  display:flex !important;
+  flex-direction:row !important;
+  flex-wrap:nowrap !important;
+  align-items:center !important;
+  gap:8px !important;
+  overflow-x:auto !important;
+  overflow-y:hidden !important;
+  padding:12px 16px !important;
+}
+.layout > aside a {
+  margin:0 !important;
+  flex:0 0 auto !important;
+}
+
+/* Keep dashboard action groups on one line, with horizontal scrolling on narrow screens. */
+.actions, .links {
+  display:flex !important;
+  flex-direction:row !important;
+  flex-wrap:nowrap !important;
+  align-items:center !important;
+  gap:9px !important;
+  max-width:100%;
+  overflow-x:auto !important;
+  overflow-y:hidden !important;
+  white-space:nowrap !important;
+}
+.actions > *, .links > * { flex:0 0 auto !important; }

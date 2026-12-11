@@ -85,5 +85,21 @@ function escapeHTML(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':
 document.getElementById('logoutLink').addEventListener('click',async e=>{e.preventDefault();if(token){try{await fetch(API_BASE+'/auth/logout',{method:'POST',headers})}catch(e){}}sessionStorage.removeItem('opconnectSessionToken');sessionStorage.removeItem('opconnectUser');location.href='login.html'});
 loadDashboard();
 </script>
+<script>
+(function(){
+ const links=[...document.querySelectorAll('header nav a, .layout > aside a')];
+ function markActive(){
+  const current=(location.pathname.split('/').pop()||'index.html').toLowerCase(), hash=location.hash;
+  links.forEach(a=>{
+   const u=new URL(a.getAttribute('href')||'',location.href);
+   const same=u.pathname.split('/').pop().toLowerCase()===current;
+   const active=same && (hash ? u.hash===hash : !u.hash);
+   a.classList.toggle('active',active);
+   if(active)a.setAttribute('aria-current',u.hash?'location':'page'); else a.removeAttribute('aria-current');
+  });
+ }
+ markActive(); window.addEventListener('hashchange',markActive);
+})();
+</script>
 </body>
 </html>

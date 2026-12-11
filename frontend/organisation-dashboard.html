@@ -81,7 +81,7 @@ load();
 </script>
 <script>
 (function(){
- const links=[...document.querySelectorAll('header nav a, .layout > aside a')];
+ const links=[...document.querySelectorAll('header nav a, header a:not(.brand), .layout > aside a')];
  function markActive(){
   const current=(location.pathname.split('/').pop()||'index.html').toLowerCase(), hash=location.hash;
   links.forEach(a=>{
@@ -100,7 +100,7 @@ load();
 /* Keep the last selected dashboard control visibly green. */
 (function(){
  document.addEventListener('click',function(event){
-  const control=event.target.closest('button, input[type="button"], input[type="submit"], a.btn, .btn, .action, .links a, [role="button"]');
+  const control=event.target.closest('button, input[type="button"], input[type="submit"], a.btn, .btn, .action, .links a, header a:not(.brand), .layout > aside a, [role="button"]');
   if(!control || control.disabled) return;
   const group=control.closest('.actions, .links, nav, aside, td');
   if(group){
@@ -108,7 +108,7 @@ load();
     if(item!==control){item.classList.remove('active');item.removeAttribute('aria-pressed');}
    });
   }
-  if(control.tagName==='BUTTON' || control.matches('input[type="button"],input[type="submit"],a.btn,.btn,.action,.links a,[role="button"]')){
+  if(control.tagName==='BUTTON' || control.matches('input[type="button"],input[type="submit"],a.btn,.btn,.action,.links a,header a:not(.brand),.layout > aside a,[role="button"]')){
    control.classList.add('active');
    if(control.tagName==='BUTTON' || control.getAttribute('role')==='button') control.setAttribute('aria-pressed','true');
   }

@@ -209,7 +209,7 @@ if(publisherProfileLogout){
   location.href='login.html';
  });
 }
-Promise.allSettled([loadClassificationOptions(),load()]).then(results=>{const failed=results.find(x=>x.status==='rejected');if(failed){notify(failed.reason?.message||'Some publisher profile options could not be loaded.');if(!document.getElementById('profileStatus').dataset.loaded)document.getElementById('profileStatus').textContent='Publisher profile details are unavailable. Please refresh to try again.';}});
+(async()=>{try{await loadClassificationOptions()}catch(error){notify('Sector and county options could not be loaded: '+error.message)}await load()})();
 </script>
 </body>
 </html>

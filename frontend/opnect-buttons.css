@@ -231,3 +231,107 @@ aside.sidebar a:focus-visible,
   color: #ffffff !important;
   font-weight: 700 !important;
 }
+
+
+/* Consistent sidebar shell for member and publisher pages. */
+body.dashboard-sidebar-page > header {
+  background: #102b46 !important;
+  color: #ffffff !important;
+  border: 0 !important;
+  box-shadow: 3px 0 18px rgba(10, 31, 51, .14);
+  z-index: 20;
+}
+body.dashboard-sidebar-page > header > a,
+body.dashboard-sidebar-page > header .brand,
+body.dashboard-sidebar-page > header > .container > .navbar > a,
+body.dashboard-sidebar-page > header > .container > .navbar > .brand {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100%;
+  margin: 0 !important;
+  padding: 4px 0 18px !important;
+  color: #ffffff !important;
+}
+body.dashboard-sidebar-page > header img {
+  display: block;
+  width: 76px !important;
+  height: 76px !important;
+  max-width: 100%;
+  object-fit: contain;
+  margin: 0 auto !important;
+}
+body.dashboard-sidebar-page > header nav,
+body.dashboard-sidebar-page > header > .container > .navbar > nav {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  flex-wrap: nowrap !important;
+  width: 100% !important;
+  gap: 4px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+body.dashboard-sidebar-page > header nav a,
+body.dashboard-sidebar-page > header > .container > .navbar > nav a {
+  display: flex !important;
+  align-items: center !important;
+  width: 100% !important;
+  min-height: 44px !important;
+  padding: 11px 12px !important;
+  margin: 0 !important;
+  border-radius: 7px !important;
+  background: transparent !important;
+  color: #f8fbff !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  line-height: 1.35 !important;
+  text-align: left !important;
+  text-decoration: none !important;
+  white-space: normal !important;
+}
+body.dashboard-sidebar-page > header nav a:hover,
+body.dashboard-sidebar-page > header nav a:focus-visible,
+body.dashboard-sidebar-page > header > .container > .navbar > nav a:hover,
+body.dashboard-sidebar-page > header > .container > .navbar > nav a:focus-visible {
+  color: #ffffff !important;
+  background: rgba(255,255,255,.14) !important;
+}
+body.dashboard-sidebar-page > header > .container,
+body.dashboard-sidebar-page > header > .container > .navbar {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  width: 100% !important;
+  min-height: 0 !important;
+  gap: 12px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+body.dashboard-sidebar-page > .hero,
+body.dashboard-sidebar-page > section.hero {
+  grid-column: 2;
+  min-width: 0;
+}
+@media (max-width: 780px) {
+  body.dashboard-sidebar-page {
+    grid-template-columns: 190px minmax(0, 1fr) !important;
+  }
+  body.dashboard-sidebar-page > header {
+    width: 190px !important;
+  }
+}
+@media (max-width: 520px) {
+  body.dashboard-sidebar-page {
+    grid-template-columns: 155px minmax(0, 1fr) !important;
+  }
+  body.dashboard-sidebar-page > header {
+    width: 155px !important;
+  }
+  body.dashboard-sidebar-page > header nav a {
+    padding: 10px 8px !important;
+    font-size: 12px !important;
+  }
+}

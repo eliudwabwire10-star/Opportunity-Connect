@@ -56,6 +56,7 @@ footer a{color:var(--gold);margin:0 8px}
 @media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.filters{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:600px){nav{gap:10px;flex-wrap:wrap;justify-content:flex-end}nav a{font-size:12px}.navbar{padding:12px 0}.search-row{grid-template-columns:1fr}.grid,.filters{grid-template-columns:1fr}.content-heading{align-items:flex-start;flex-direction:column}}
 /* Opnect visual identity */body{background:#e8f2e6!important}.opnect-first{color:#4b2e1f!important}.brand-logo{width:64px!important;height:64px!important}</style>
+    <link rel="stylesheet" href="opnect-buttons.css">
 </head>
 <body>
 <header>
@@ -180,7 +181,7 @@ function opportunityCard(item) {
         </div>
         <div class="card-bottom">
             ${featured ? '<span class="featured">★ Featured</span>' : '<span></span>'}
-            <a href="opportunity-details.html?id=${encodeURIComponent(id)}">View details →</a>
+            <a href="opportunity-details.html?id=${encodeURIComponent(id)}">View details</a>
         </div>
     </article>`;
 }

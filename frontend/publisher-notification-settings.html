@@ -1,0 +1,64 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Publisher Notification Settings | Opnect</title>
+<style>
+:root{--navy:#102747;--blue:#2457a7;--gold:#d6a63b;--bg:#f4f7fb;--text:#243247;--muted:#718096;--border:#e1e7ef}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--text)}
+header{background:var(--navy);color:white;padding:18px 5%;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}header a{color:white;text-decoration:none}
+main{max-width:780px;margin:35px auto;padding:0 18px}.card{background:white;border:1px solid var(--border);border-radius:12px;padding:23px;margin:18px 0}
+.preference{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:18px 0;border-bottom:1px solid var(--border)}.preference:last-child{border:0}
+.preference h3{font-size:16px;margin:0 0 6px}.preference p{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--blue);cursor:pointer}
+button{border:0;border-radius:8px;padding:12px 17px;cursor:pointer;font-weight:600;background:var(--blue);color:white;margin:8px 6px 0 0}.light{background:#eaf0f8;color:var(--navy)}
+.notice{padding:12px;background:#edf4ff;border-radius:8px;margin:12px 0}.error{background:#fff0f0;color:#a32626}.success{background:#eaf8ef;color:#176b38}
+@media(max-width:550px){.card{padding:16px}.preference{align-items:flex-start}}
+/* Opnect visual identity */body{background:#e8f2e6!important}.opnect-first{color:#4b2e1f!important}.brand-logo{width:64px!important;height:64px!important}</style>
+    <link rel="stylesheet" href="opnect-buttons.css">
+</head>
+<body class="dashboard-sidebar-page">
+<header class="opnect-workspace-sidebar"><a class="brand" href="index.html" aria-label="Opnect home"><img src="logo.png" alt="Opnect logo"></a><nav aria-label="Publisher navigation"><a href="individual-publisher-dashboard.html">Publisher Dashboard</a><a href="create-opportunity.html">Publish an Opportunity</a><a href="manage-opportunities.html">My Listings</a><a href="manage-applications.html">Manage Applications</a><a href="publisher-dashboard.html">Publisher Profile</a><a href="dashboard.html">Member Dashboard</a><a href="publisher-notifications.html">Notifications</a><a href="publisher-notification-settings.html" aria-current="page">Notification Settings</a><a href="login.html" onclick="sessionStorage.removeItem('opconnectSessionToken');sessionStorage.removeItem('opconnectUser');location.href='login.html';return false;">Log out</a></nav></header>
+<main>
+<h1>Publisher Notification Settings</h1>
+<p style="color:#718096">Choose which updates you would like to receive.</p>
+<div id="message"></div>
+<section class="card">
+<div class="preference"><div><h3>Email notifications</h3><p>Receive platform notifications through email where supported.</p></div><input type="checkbox" id="email_notifications"></div>
+<div class="preference"><div><h3>Platform notifications</h3><p>Receive notifications within your Opnect account.</p></div><input type="checkbox" id="platform_notifications"></div>
+<div class="preference"><div><h3>Application updates</h3><p>Receive updates relating to your applications.</p></div><input type="checkbox" id="application_updates"></div>
+<div class="preference"><div><h3>Opportunity alerts</h3><p>Receive relevant opportunity alerts.</p></div><input type="checkbox" id="opportunity_alerts"></div>
+<div class="preference"><div><h3>Marketing emails</h3><p>Receive optional promotional and platform news emails.</p></div><input type="checkbox" id="marketing_emails"></div>
+<button id="save">Save Preferences</button>
+<button class="light" id="reset">Restore Defaults</button>
+</section>
+</main>
+<script>
+const API='https://api.opnect.co.ke/api';
+const token=sessionStorage.getItem('opconnectSessionToken');
+const fields=['email_notifications','platform_notifications','application_updates','opportunity_alerts','marketing_emails'];
+const $=id=>document.getElementById(id);
+function message(t,type='notice'){$('message').innerHTML=`<div class="${type}">${t}</div>`;}
+async function api(path,method='GET',body){
+ if(!token){location.href='login.html';throw Error('Please sign in first.');}
+ const r=await fetch(API+path,{method,headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+ const d=await r.json().catch(()=>({}));if(!r.ok||d.success===false)throw Error(d.message||'Request failed.');return d;
+}
+function showPreferences(p){fields.forEach(f=>$(f).checked=Boolean(p[f]));}
+async function load(){try{const d=await api('/notifications/preferences');showPreferences(d.preferences); }catch(e){message(e.message,'error');}}
+$('save').onclick=async()=>{
+ const preferences={};fields.forEach(f=>preferences[f]=$(f).checked);
+ try{const d=await api('/notifications/preferences','PATCH',preferences);showPreferences(d.preferences);message('Your notification preferences have been saved.','success');}
+ catch(e){message(e.message,'error');}
+};
+$('reset').onclick=async()=>{
+ if(!confirm('Restore the default notification settings?'))return;
+ try{const d=await api('/notifications/preferences/reset','POST',{});showPreferences(d.preferences);message('Default preferences restored.','success');}
+ catch(e){message(e.message,'error');}
+};
+load();
+</script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+/* Opnect shared professional button system */
+:root {
+  --opnect-navy: #102b46;
+  --opnect-blue: #2463a6;
+  --opnect-blue-hover: #193d60;
+  --opnect-gold: #e7ad42;
+  --opnect-green: #16845b;
+}
+button, input[type="button"], input[type="submit"], input[type="reset"],
+a.btn, .btn, .button, .action-btn, [role="button"] {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 10px 18px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: var(--opnect-blue);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color .18s ease, color .18s ease, border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+button:hover, input[type="button"]:hover, input[type="submit"]:hover,
+a.btn:hover, .btn:hover, .button:hover, .action-btn:hover, [role="button"]:hover {
+  background: var(--opnect-blue-hover);
+  color: #fff;
+  border-color: var(--opnect-blue-hover);
+  box-shadow: 0 5px 14px rgba(16,43,70,.16);
+  transform: translateY(-1px);
+}
+button:active, input[type="button"]:active, input[type="submit"]:active,
+a.btn:active, .btn:active, .button:active, .action-btn:active, [role="button"]:active {
+  transform: translateY(0);
+  box-shadow: none;
+}
+button:focus-visible, input[type="button"]:focus-visible, input[type="submit"]:focus-visible,
+a.btn:focus-visible, .btn:focus-visible, .button:focus-visible, .action-btn:focus-visible, [role="button"]:focus-visible {
+  outline: 3px solid rgba(231,173,66,.55);
+  outline-offset: 3px;
+}
+.btn-primary, .button-primary, .primary-btn { background: var(--opnect-blue); color: #fff; }
+.btn-secondary, .btn-outline, .button-secondary, .secondary-btn {
+  background: #fff;
+  color: var(--opnect-navy);
+  border-color: #cbd5df;
+}
+.btn-secondary:hover, .btn-outline:hover, .button-secondary:hover, .secondary-btn:hover {
+  background: #edf3f8;
+  color: var(--opnect-navy);
+  border-color: var(--opnect-blue);
+}
+.btn-gold, .button-gold { background: var(--opnect-gold); color: var(--opnect-navy); }
+.btn-gold:hover, .button-gold:hover { background: #f2bf60; color: var(--opnect-navy); border-color: #f2bf60; }
+button:disabled, input:disabled, .btn:disabled, .button:disabled {
+  opacity: .55; cursor: not-allowed; transform: none; box-shadow: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  button, input[type="button"], input[type="submit"], a.btn, .btn, .button, .action-btn, [role="button"] { transition: none; }
+}

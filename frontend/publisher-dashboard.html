@@ -28,20 +28,7 @@ button,.btn{background:var(--blue);color:white;border:0;padding:12px 17px;border
     <link rel="stylesheet" href="opnect-buttons.css">
 </head>
 <body class="dashboard-sidebar-page">
-<header>
-<div class="brand"><img src="logo.png" alt="Opnect logo" style="width:60px;height:60px;object-fit:contain;vertical-align:middle;margin-right:9px;"></div>
-<nav aria-label="Main navigation">
-<a href="dashboard.html">Member Dashboard</a>
-<a href="opportunities.html">Opportunities</a>
-<a href="profile.html">My Profile</a>
-<a href="applications.html">Applications</a>
-<a href="saved-opportunities.html">Saved Opportunities</a>
-<a href="notifications.html">Notifications</a>
-<a href="individual-publisher-dashboard.html">Publisher Dashboard</a>
-<a href="publisher-dashboard.html" aria-current="page">Publisher Profile</a>
-<a href="#" id="publisherProfileLogout">Log out</a>
-</nav>
-</header>
+<header class="opnect-workspace-sidebar"><a class="brand" href="index.html" aria-label="Opnect home"><img src="logo.png" alt="Opnect logo"></a><nav aria-label="Publisher navigation"><a href="individual-publisher-dashboard.html">Publisher Dashboard</a><a href="create-opportunity.html">Publish an Opportunity</a><a href="manage-opportunities.html">My Listings</a><a href="manage-applications.html">Manage Applications</a><a href="publisher-dashboard.html" aria-current="page">Publisher Profile</a><a href="dashboard.html">Member Dashboard</a><a href="profile.html">My Profile</a><a href="notifications.html">Notifications</a><a href="notification-settings.html">Notification Settings</a><a href="login.html" onclick="sessionStorage.removeItem('opconnectSessionToken');sessionStorage.removeItem('opconnectUser');location.href='login.html';return false;">Log out</a></nav></header>
 <main>
 <h1>Publisher Profile</h1>
 <p class="muted">Create your publisher profile and manage your verification information.</p>

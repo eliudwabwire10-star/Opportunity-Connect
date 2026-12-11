@@ -64,3 +64,12 @@ button:disabled, input:disabled, .btn:disabled, .button:disabled {
 @media (prefers-reduced-motion: reduce) {
   button, input[type="button"], input[type="submit"], a.btn, .btn, .button, .action-btn, [role="button"] { transition: none; }
 }
+
+
+/* One-colour Opnect wordmark: inherit the surrounding logo colour so it stays legible on light and dark headers/footers. */
+.brand span,
+.logo span,
+.footer-brand span,
+.opnect-first {
+  color: inherit !important;
+}

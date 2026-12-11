@@ -62,7 +62,7 @@ if(!requireLogin())return;
 try{
 const [userRes,appsRes,savedRes]=await Promise.all([
 fetch(API_BASE+'/users/me',{headers}),
-fetch(API_BASE+'/applications/my?limit=5&offset=0',{headers}),
+fetch(API_BASE+'/applications/my?limit=100&offset=0',{headers}),
 fetch(API_BASE+'/opportunities/user/saved?limit=100&offset=0',{headers})
 ]);
 const userData=await userRes.json();const appsData=await appsRes.json();const savedData=await savedRes.json();

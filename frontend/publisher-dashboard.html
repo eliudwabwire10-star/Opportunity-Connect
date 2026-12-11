@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Publisher Dashboard | Opnect</title>
+<title>Publisher Profile | Opnect</title>
 <style>
 :root{--navy:#142d4e;--blue:#245b91;--bg:#f3f6fa;--text:#243449;--muted:#68788b}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--text)}
@@ -30,10 +30,17 @@ button,.btn{background:var(--blue);color:white;border:0;padding:12px 17px;border
 <body class="dashboard-sidebar-page">
 <header>
 <div class="brand"><img src="logo.png" alt="Opnect logo" style="width:60px;height:60px;object-fit:contain;vertical-align:middle;margin-right:9px;"></div>
-<nav><a href="individual-publisher-dashboard.html">Publisher Workspace</a><a href="manage-opportunities.html">My Listings</a><a href="create-opportunity.html">Publish</a><a href="dashboard.html">Member Dashboard</a><a href="profile.html">Profile</a></nav>
+<nav aria-label="Main navigation">
+<a href="dashboard.html">Member Dashboard</a>
+<a href="opportunities.html">Opportunities</a>
+<a href="profile.html">My Profile</a>
+<a href="applications.html">Applications</a>
+<a href="individual-publisher-dashboard.html">Publisher Dashboard</a>
+<a href="#" id="publisherProfileLogout">Log out</a>
+</nav>
 </header>
 <main>
-<h1>Publisher Dashboard</h1>
+<h1>Publisher Profile</h1>
 <p class="muted">Create your publisher profile and manage your verification information.</p>
 <div id="message"></div>
 <section class="panel" id="profilePanel">
@@ -198,6 +205,12 @@ document.getElementById('documentForm').addEventListener('submit',async e=>{
   })});
   notify('Verification document submitted.','success');e.target.reset();await loadDocuments();
  }catch(err){notify(err.message)}
+});
+document.getElementById('publisherProfileLogout').addEventListener('click', event => {
+ event.preventDefault();
+ sessionStorage.removeItem('opconnectSessionToken');
+ sessionStorage.removeItem('opconnectUser');
+ location.href='login.html';
 });
 loadClassificationOptions().then(load).catch(e=>notify(e.message));
 </script>

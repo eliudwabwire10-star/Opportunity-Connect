@@ -109,3 +109,59 @@ header nav a[aria-current="location"], .layout > aside a[aria-current="location"
 }
 header nav a:focus-visible, .layout > aside a:focus-visible { outline:3px solid rgba(20,91,59,.35); outline-offset:2px; }
 @media(max-width:780px){header nav{width:100%}.layout > aside{width:100%}}
+
+
+/* Unified dashboard controls: gold at rest, dark green while selected. */
+button, input[type="button"], input[type="submit"], input[type="reset"],
+a.btn, .btn, .button, .action-btn, .refresh, .links a, .action,
+header nav a, .layout > aside a, [role="button"] {
+  background:#b88716 !important;
+  border:1px solid #8f6910 !important;
+  color:#fff !important;
+  border-radius:8px !important;
+  font-weight:700 !important;
+  text-decoration:none !important;
+  cursor:pointer;
+  transition:background-color .18s ease,border-color .18s ease,color .18s ease;
+}
+button:hover, input[type="button"]:hover, input[type="submit"]:hover,
+input[type="reset"]:hover, a.btn:hover, .btn:hover, .button:hover,
+.action-btn:hover, .refresh:hover, .links a:hover, .action:hover,
+header nav a:hover, .layout > aside a:hover, [role="button"]:hover {
+  background:#96700f !important;
+  border-color:#96700f !important;
+  color:#fff !important;
+}
+button.active, input.active, a.active, .btn.active, .action.active,
+[role="button"].active, button[aria-pressed="true"], a[aria-current="page"],
+a[aria-current="location"] {
+  background:#145b3b !important;
+  border-color:#145b3b !important;
+  color:#fff !important;
+}
+.actions {
+  display:flex !important;
+  flex-wrap:nowrap !important;
+  align-items:center;
+  gap:9px !important;
+  overflow-x:auto;
+  overflow-y:hidden;
+  padding:4px 0 8px;
+  white-space:nowrap;
+}
+.actions > a, .actions > button { flex:0 0 auto; }
+.links {
+  display:flex !important;
+  flex-wrap:nowrap !important;
+  gap:10px !important;
+  overflow-x:auto;
+  overflow-y:hidden;
+  padding:4px 0 8px;
+}
+.links > a { flex:0 0 auto; min-width:175px; }
+.action { display:inline-flex !important; flex-direction:column; }
+button:focus-visible, a.btn:focus-visible, .btn:focus-visible,
+.action:focus-visible, .links a:focus-visible {
+  outline:3px solid rgba(20,91,59,.35);
+  outline-offset:3px;
+}

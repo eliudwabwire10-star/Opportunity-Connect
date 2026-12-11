@@ -201,5 +201,21 @@ document.getElementById('documentForm').addEventListener('submit',async e=>{
 });
 loadClassificationOptions().then(load).catch(e=>notify(e.message));
 </script>
+<script>
+(function(){
+ const links=[...document.querySelectorAll('header nav a, .layout > aside a')];
+ function markActive(){
+  const current=(location.pathname.split('/').pop()||'index.html').toLowerCase(), hash=location.hash;
+  links.forEach(a=>{
+   const u=new URL(a.getAttribute('href')||'',location.href);
+   const same=u.pathname.split('/').pop().toLowerCase()===current;
+   const active=same && (hash ? u.hash===hash : !u.hash);
+   a.classList.toggle('active',active);
+   if(active)a.setAttribute('aria-current',u.hash?'location':'page'); else a.removeAttribute('aria-current');
+  });
+ }
+ markActive(); window.addEventListener('hashchange',markActive);
+})();
+</script>
 </body>
 </html>

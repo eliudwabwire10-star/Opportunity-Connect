@@ -19,6 +19,7 @@
 <a href="notifications.html">Notifications</a>
 <a href="individual-publisher-dashboard.html">Publisher Dashboard</a>
 <a href="publisher-dashboard.html">Publisher Profile</a>
+<a href="#" id="profileLogout">Log out</a>
 </nav></header>
 <main class="wrap"><section class="panel">
 <div class="top"><div><h2>My profile</h2><p class="muted">Your personal and professional information.</p></div><a class="btn" href="edit-profile.html">Edit profile</a></div>
@@ -43,6 +44,12 @@ async function load(){
   document.getElementById('message').textContent='Profile loaded successfully.';
  }catch(e){document.getElementById('message').className='message error';document.getElementById('message').textContent=e.message}
 }
+document.getElementById('profileLogout').addEventListener('click', event => {
+ event.preventDefault();
+ sessionStorage.removeItem('opconnectSessionToken');
+ sessionStorage.removeItem('opconnectUser');
+ location.href='login.html';
+});
 load();
 </script>
 </body>

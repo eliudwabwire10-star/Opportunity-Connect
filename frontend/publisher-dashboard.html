@@ -96,7 +96,7 @@ let currentProfile=null;
 function headers(){return {'Authorization':'Bearer '+token,'Content-Type':'application/json'}}
 function notify(t,type='error'){message.textContent=t;message.className=type;message.style.display='block'}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-async function request(path,options={}){const r=await fetch(API+path,{...options,headers:{...headers(),...(options.headers||{})}});const d=await r.json();if(!r.ok)throw new Error(d.message||'Request failed.');return d}
+async function request(path,options={}){const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),15000);try{const r=await fetch(API+path,{...options,signal:controller.signal,headers:{...headers(),...(options.headers||{})}});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.message||`Request failed (${r.status}).`);return d}catch(error){if(error.name==='AbortError')throw new Error('The server took too long to respond. Please refresh and try again.');throw error}finally{clearTimeout(timer)}}
 function badge(s){return `<span class="status ${s==='approved'?'approved':s==='rejected'?'rejected':''}">${esc(s||'pending')}</span>`}
 async function loadClassificationOptions(){
  const [s,c]=await Promise.all([request('/categories/sectors'),request('/categories/counties')]);
@@ -135,12 +135,16 @@ async function load(){
   setSelected('editPublisherCounties',currentProfile.county_ids);
   document.getElementById('editForm').classList.remove('hidden');
   document.getElementById('documentsPanel').classList.remove('hidden');
+  document.getElementById('profileStatus').dataset.loaded='true';
   await loadDocuments();
  }catch(e){
   if(e.message.toLowerCase().includes('publisher profile not found')){
    document.getElementById('profileStatus').textContent='You have not created a publisher profile yet.';
    document.getElementById('createForm').classList.remove('hidden');
-  }else{notify(e.message)}
+  }else{
+   document.getElementById('profileStatus').textContent='Your publisher profile could not be loaded.';
+   notify(e.message);
+  }
  }
 }
 async function loadDocuments(){
@@ -202,7 +206,7 @@ document.getElementById('publisherProfileLogout').addEventListener('click', even
  sessionStorage.removeItem('opconnectUser');
  location.href='login.html';
 });
-loadClassificationOptions().then(load).catch(e=>notify(e.message));
+Promise.allSettled([loadClassificationOptions(),load()]).then(results=>{const failed=results.find(x=>x.status==='rejected');if(failed){notify(failed.reason?.message||'Some publisher profile options could not be loaded.');if(!document.getElementById('profileStatus').dataset.loaded)document.getElementById('profileStatus').textContent='Publisher profile details are unavailable. Please refresh to try again.';}});
 </script>
 </body>
 </html>

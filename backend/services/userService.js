@@ -117,6 +117,30 @@ async function getUserRoles(userId) {
     return rows;
 }
 
+async function deleteUserPermanently(userId) {
+    const connection = await db.getConnection();
+    try {
+        await connection.beginTransaction();
+        const [users] = await connection.query('SELECT user_id FROM users WHERE user_id = ? LIMIT 1 FOR UPDATE', [userId]);
+        if (!users.length) { const e = new Error('User not found.'); e.statusCode = 404; throw e; }
+        const [admins] = await connection.query(`SELECT ur.role_id FROM user_roles ur
+            INNER JOIN roles r ON r.role_id = ur.role_id
+            WHERE ur.user_id = ? AND LOWER(REPLACE(r.role_name, '_', ' ')) = 'super admin' LIMIT 1`, [userId]);
+        if (admins.length) { const e = new Error('A Super Admin account cannot be deleted from user management.'); e.statusCode = 403; throw e; }
+        await connection.query('DELETE FROM users WHERE user_id = ?', [userId]);
+        await connection.commit();
+        return true;
+    } catch (error) {
+        await connection.rollback();
+        if (error.code === 'ER_ROW_IS_REFERENCED_2' || error.errno === 1451) {
+            const e = new Error('This account is linked to protected records (such as published opportunities, applications, or payment records). Those records must be handled before this account can be permanently deleted. No data was deleted.');
+            e.statusCode = 409;
+            throw e;
+        }
+        throw error;
+    } finally { connection.release(); }
+}
+
 async function updateAccountStatus(userId, status) {
     const allowedStatuses = ['active', 'pending', 'suspended', 'disabled'];
     if (!allowedStatuses.includes(status)) throw new Error('Invalid account status.');
@@ -152,5 +176,5 @@ async function listUsers({ search = '', status = null, limit = 20, offset = 0 } 
 module.exports = {
     getUserById, getUserByEmail, updateUser, getUserProfile,
     createOrUpdateProfile, updateProfilePhoto, getUserRoles,
-    updateAccountStatus, listUsers
+    updateAccountStatus, deleteUserPermanently, listUsers
 };

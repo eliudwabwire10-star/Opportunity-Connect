@@ -679,6 +679,9 @@ footer {
             <button class="secondary-button" id="cancelModalButton">
                 Close
             </button>
+            <button class="danger-button" id="deleteUserButton" type="button">
+                Permanently delete user
+            </button>
         </div>
 
     </div>
@@ -745,6 +748,9 @@ const newStatus =
 
 const saveStatusButton =
     document.getElementById('saveStatusButton');
+
+const deleteUserButton =
+    document.getElementById('deleteUserButton');
 
 
 /* ==========================================
@@ -1319,6 +1325,37 @@ saveStatusButton.addEventListener('click', async function() {
 
     }
 
+});
+
+
+/* ==========================================
+   PERMANENT USER DELETION
+========================================== */
+
+deleteUserButton.addEventListener('click', async function() {
+    if (!selectedUser) return;
+    const userId = selectedUser.user_id;
+    const email = String(selectedUser.email || '').trim();
+    if (!window.confirm('PERMANENTLY DELETE this user account? This cannot be undone. User-linked data configured to cascade will also be deleted.')) return;
+    const typedEmail = window.prompt('Type this user email exactly to confirm permanent deletion:\n' + email);
+    if (typedEmail === null || typedEmail.trim().toLowerCase() !== email.toLowerCase()) {
+        showMessage('Deletion cancelled. The email did not match.', 'info');
+        return;
+    }
+    deleteUserButton.disabled = true;
+    deleteUserButton.textContent = 'Deleting...';
+    try {
+        await apiRequest('/admin/users/' + encodeURIComponent(userId), { method: 'DELETE' });
+        closeUserModal();
+        showMessage('The user account was permanently deleted.', 'success');
+        currentPage = 1;
+        await loadUsers();
+    } catch (error) {
+        showMessage(error.message || 'The user could not be deleted.', 'error');
+    } finally {
+        deleteUserButton.disabled = false;
+        deleteUserButton.textContent = 'Permanently delete user';
+    }
 });
 
 

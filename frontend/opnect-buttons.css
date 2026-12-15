@@ -389,3 +389,17 @@ aside.sidebar a:focus-visible,
   outline: 3px solid #e7ad42 !important;
   outline-offset: 2px;
 }
+
+
+/* Keep the active navigation highlight, but never show a "Current Page" label. */
+body.dashboard-sidebar-page > header nav a[aria-current="page"]::after,
+body.dashboard-sidebar-page > header nav a.active::after,
+.layout a[aria-current="page"]::after,
+.layout a.active::after,
+aside a[aria-current="page"]::after,
+aside a.active::after,
+a[aria-current="page"]::after,
+button[aria-current="page"]::after {
+  content: none !important;
+  display: none !important;
+}

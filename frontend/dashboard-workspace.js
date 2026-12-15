@@ -24,6 +24,7 @@
     return;
   }
 
+  if (!document.body.classList.contains('dashboard-sidebar-page')) return;
   const nav = document.querySelector('body>header nav, body>.layout>aside, body>nav, body>aside');
   const main = document.querySelector('body>.layout>main, body>main, body>.wrap');
   if (!nav || !main) return;

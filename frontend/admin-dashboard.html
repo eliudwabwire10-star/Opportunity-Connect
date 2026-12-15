@@ -93,17 +93,30 @@ if(token)load();
     main.replaceChildren(frame);
     markActive(url);
   }
+  const overviewMarkup=main.innerHTML;
+  function showOverview(){
+    main.innerHTML=overviewMarkup;
+    markActive('admin-dashboard.html');
+  }
   links.forEach(a=>a.addEventListener('click',e=>{
     const u=new URL(a.href,location.href);
     if(u.origin!==location.origin)return;
-    e.preventDefault();openModule(a.href);
+    e.preventDefault();
+    if(u.pathname===location.pathname && !u.search){
+      history.pushState({},'',location.pathname);
+      showOverview();
+      return;
+    }
+    openModule(a.href);
   }));
   window.addEventListener('popstate',()=>{
     const moduleUrl=new URLSearchParams(location.search).get('module');
-    openModule(moduleUrl||location.pathname.split('/').pop(),false);
+    if(moduleUrl)openModule(moduleUrl,false);
+    else showOverview();
   });
   const initial=new URLSearchParams(location.search).get('module');
-  openModule(initial||'admin-dashboard.html',false);
+  if(initial)openModule(initial,false);
+  else markActive('admin-dashboard.html');
   document.title=originalTitle;
 })();
 </script>

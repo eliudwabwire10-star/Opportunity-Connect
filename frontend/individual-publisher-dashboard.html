@@ -25,5 +25,5 @@ host.innerHTML=items.length?items.slice(0,8).map(x=>'<div class="listing"><stron
 }catch(e){document.getElementById('message').className='message error';document.getElementById('message').textContent=e.message;document.getElementById('listings').textContent='Some dashboard information could not be loaded.'}}
 document.getElementById('logout').onclick=async e=>{e.preventDefault();try{await fetch(API+'/auth/logout',{method:'POST',headers})}catch(_){}sessionStorage.removeItem('opconnectSessionToken');sessionStorage.removeItem('opconnectUser');location.href='login.html'};
 load();
-</script><script src="dashboard-workspace.js"></script>
+</script><script src="dashboard-workspace.js?v=20261215-2"></script>
 </body></html>

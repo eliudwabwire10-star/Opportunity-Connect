@@ -11,10 +11,14 @@
     style.textContent = [
       'html,body{min-height:100%;margin:0!important;background:#e8f2e6!important}',
       'body{display:block!important;grid-template-columns:none!important}',
-      'body>header,body>aside,body>nav,body>footer,body>.layout>aside,body>.layout>header{display:none!important}',
+      'body header,body aside,body nav,body footer,body>.layout>aside,body>.layout>header,.opnect-workspace-sidebar,.dashboard-sidebar,.sidebar{display:none!important}',
       'body>.layout{display:block!important;min-height:100vh!important}',
-      'body>.layout>main,body>main,body>.wrap{display:block!important;grid-column:auto!important;width:100%!important;max-width:none!important;margin:0!important;padding:24px!important;min-height:100vh}',
-      'body>.hero{display:block!important;grid-column:auto!important}'
+      'body>.layout>main,body>main,body>.wrap,body main{display:block!important;grid-column:auto!important;width:100%!important;max-width:none!important;margin:0!important;padding:24px!important;min-height:100vh}',
+      'body>.hero{display:block!important;grid-column:auto!important}',
+      'body>footer,body footer{display:none!important}',
+      'body>main,body main{box-sizing:border-box!important}',
+      'html{overflow-x:hidden!important}',
+      'body{overflow-x:hidden!important}'
     ].join('');
     document.head.appendChild(style);
     return;
@@ -54,9 +58,9 @@
     main.replaceChildren(loading);
 
     const frame = document.createElement('iframe');
-    frame.title = 'Opnect dashboard content';
+    frame.title = target.pathname.split('/').pop().replace(/\\.html$/i, '').replace(/[-_]/g, ' ').replace(/\\b\\w/g, letter => letter.toUpperCase()) + ' | Opnect';
     frame.loading = 'eager';
-    frame.style.cssText = 'display:block;width:100%;height:calc(100vh - 42px);min-height:680px;border:0;background:#e8f2e6';
+    frame.style.cssText = 'display:block;width:100%;height:calc(100vh - 24px);min-height:620px;border:0;background:#e8f2e6;overflow:hidden';
     frame.src = target.href;
     frame.addEventListener('load', function () {
       try {

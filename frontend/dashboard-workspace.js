@@ -46,7 +46,7 @@
     if (!/\.html$/i.test(target.pathname)) return;
     target.searchParams.set('opnect_workspace', '1');
 
-    if (pushState) history.pushState({ opnectModule: url }, '', url);
+    if (pushState) history.pushState({ opnectModule: url }, '', location.pathname + '?module=' + encodeURIComponent(url));
     const loading = document.createElement('div');
     loading.setAttribute('role', 'status');
     loading.textContent = 'Loading workspace…';
@@ -98,8 +98,8 @@
   });
 
   window.addEventListener('popstate', function () {
-    const url = location.pathname.split('/').pop() + location.search;
-    loadModule(url, false);
+    const moduleUrl = new URLSearchParams(location.search).get('module');
+    loadModule(moduleUrl || location.pathname.split('/').pop(), false);
   });
 
   const initial = new URLSearchParams(location.search).get('module');

@@ -131,6 +131,23 @@ async function updateUserAccountStatus(req, res, next) {
 }
 
 /**
+ * DELETE /api/admin/users/:userId
+ * Permanently delete a non-Super-Admin user account.
+ */
+async function deleteUser(req, res, next) {
+    try {
+        if (String(req.params.userId) === String(req.user.userId)) {
+            return res.status(400).json({ success: false, message: 'You cannot delete your own account.' });
+        }
+        await userService.deleteUserPermanently(req.params.userId);
+        return res.json({ success: true, message: 'The user account was permanently deleted.' });
+    } catch (error) {
+        if (error.statusCode) return res.status(error.statusCode).json({ success: false, message: error.message });
+        next(error);
+    }
+}
+
+/**
  * GET /api/admin/activity
  * Retrieve recent activity across the platform.
  */
@@ -237,6 +254,7 @@ module.exports = {
     getDashboardOverview,
     getUsers,
     updateUserAccountStatus,
+    deleteUser,
     getPlatformActivity,
     getReports,
     getContentFlags,

@@ -76,8 +76,11 @@ async function showPublisherLinksForAssignedRoles(){
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.message||'Could not verify account roles.');
   const roles=(data.roles||[]).map(r=>String(r.role_name||r.name||r||'').trim().toLowerCase().replace(/[_-]+/g,' ').replace(/\s+/g,' '));
-  const canPublish=roles.includes('individual publisher')||roles.includes('organisation publisher');
-  document.getElementById('publisherDashboardLink').hidden=!roles.includes('individual publisher');
+  // Moderator accounts use the moderator workspace, not publisher navigation,
+  // even if publisher roles are also present on the same account.
+  const isModerator=roles.includes('moderator');
+  const canPublish=!isModerator&&(roles.includes('individual publisher')||roles.includes('organisation publisher'));
+  document.getElementById('publisherDashboardLink').hidden=!(canPublish&&roles.includes('individual publisher'));
   document.getElementById('publisherProfileLink').hidden=!canPublish;
  }catch(error){
   document.getElementById('publisherDashboardLink').hidden=true;

@@ -25,4 +25,5 @@ async function reviewOrganisation(id,reviewStatus){const reviewNotes=prompt('Add
 async function loadAll(){if(!token){location.href='login.html';return}await Promise.all([loadReports(),loadFlags(),loadDocuments(),loadOrganisations()]);say('Moderation queues refreshed.')}
 document.getElementById('logout').onclick=async e=>{e.preventDefault();try{await fetch(API+'/auth/logout',{method:'POST',headers:H})}catch(_){}sessionStorage.removeItem('opconnectSessionToken');sessionStorage.removeItem('opconnectUser');location.href='login.html'};
 loadAll();
-</script></body></html>
+</script><script src="dashboard-workspace.js"></script>
+</body></html>

@@ -67,7 +67,7 @@ if(token)load();
     if(target.origin!==location.origin)return;
     if(target.pathname===location.pathname && !target.search){target.searchParams.set('embedded','1');}
     else target.searchParams.set('embedded','1');
-    if(push)history.pushState({module:url},'',url);
+    if(push)history.pushState({module:url},'',location.pathname+'?module='+encodeURIComponent(url));
     main.innerHTML='<div class="workspace-loading" role="status">Loading workspace…</div>';
     frame=document.createElement('iframe');
     frame.title='Super Admin workspace content';
@@ -99,8 +99,8 @@ if(token)load();
     e.preventDefault();openModule(a.href);
   }));
   window.addEventListener('popstate',()=>{
-    const url=location.pathname.split('/').pop()+location.search;
-    openModule(url,false);
+    const moduleUrl=new URLSearchParams(location.search).get('module');
+    openModule(moduleUrl||location.pathname.split('/').pop(),false);
   });
   const initial=new URLSearchParams(location.search).get('module');
   openModule(initial||'admin-dashboard.html',false);

@@ -191,5 +191,14 @@ document.getElementById('activityType').addEventListener('keydown',event=>{
 
 loadActivities();
 </script>
+<script>
+/* Embedded Super Admin module mode: show only module content inside the parent workspace. */
+(function(){
+  if(new URLSearchParams(location.search).get('embedded')!=='1') return;
+  const style=document.createElement('style');
+  style.textContent='html,body{min-height:100%;margin:0!important;background:#e8f2e6!important}body{display:block!important}body>header,body>nav,body>aside,body>footer,body>.layout>aside{display:none!important}body>.layout{display:block!important;min-height:100vh!important}body>.layout>main,body>main{display:block!important;width:100%!important;max-width:none!important;margin:0!important;padding:26px!important;min-height:100vh}';
+  document.head.appendChild(style);
+})();
+</script>
 </body>
 </html>

@@ -26,7 +26,7 @@ async function get(path){
 }
 async function load(){if(!token){location.href='login.html';return}try{
 const roleData=await get('/users/me/roles');
-const roles=(roleData.roles||[]).map(r=>String(r.role_name||r.name||r||'').trim().toLowerCase().replace(/[_-]+/g,' ').replace(/\\s+/g,' '));
+const roles=(roleData.roles||[]).map(r=>String(r.role_name||r.name||r||'').trim().toLowerCase().replace(/[_-]+/g,' ').replace(/\s+/g,' '));
 if(!roles.includes('individual publisher')){
  document.getElementById('message').className='message error';
  document.getElementById('message').textContent='This workspace is available only to accounts with the Individual Publisher role. Returning to your dashboard…';

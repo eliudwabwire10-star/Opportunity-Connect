@@ -20,7 +20,7 @@ button{border:0;border-radius:8px;padding:12px 17px;cursor:pointer;font-weight:6
     <link rel="stylesheet" href="opnect-buttons.css">
 </head>
 <body class="dashboard-sidebar-page">
-<header class="opnect-workspace-sidebar"><a class="brand" href="index.html" aria-label="Opnect home"><img src="logo.png" alt="Opnect logo"></a><nav aria-label="Member navigation"><a href="dashboard.html">Member Dashboard</a><a href="opportunities.html">Opportunities</a><a href="applications.html">My Applications</a><a href="saved-opportunities.html">Saved Opportunities</a><a href="profile.html">My Profile</a><a href="notifications.html">Notifications</a><a href="notification-settings.html" aria-current="page">Notification Settings</a><a href="individual-publisher-dashboard.html">Publisher Dashboard</a><a href="publisher-dashboard.html">Publisher Profile</a><a href="login.html" onclick="sessionStorage.removeItem('opconnectSessionToken');sessionStorage.removeItem('opconnectUser');location.href='login.html';return false;">Log out</a></nav></header>
+<header class="opnect-workspace-sidebar"><a class="brand" href="index.html" aria-label="Opnect home"><img src="logo.png" alt="Opnect logo"></a><nav aria-label="Member navigation"><a href="dashboard.html">Member Dashboard</a><a href="opportunities.html">Opportunities</a><a href="applications.html">My Applications</a><a href="saved-opportunities.html">Saved Opportunities</a><a href="profile.html">My Profile</a><a href="notifications.html">Notifications</a><a href="notification-settings.html" aria-current="page">Notification Settings</a><a id="publisherDashboardLink" href="individual-publisher-dashboard.html" hidden>Publisher Dashboard</a><a id="publisherProfileLink" href="publisher-dashboard.html" hidden>Publisher Profile</a><a href="login.html" onclick="sessionStorage.removeItem('opconnectSessionToken');sessionStorage.removeItem('opconnectUser');location.href='login.html';return false;">Log out</a></nav></header>
 <main>
 <h1>Notification Settings</h1>
 <p style="color:#718096">Choose which updates you would like to receive.</p>
@@ -59,6 +59,36 @@ $('reset').onclick=async()=>{
  catch(e){message(e.message,'error');}
 };
 load();
+</script>
+<style>
+html body.dashboard-sidebar-page nav a[aria-current="page"]::before,
+html body.dashboard-sidebar-page nav a[aria-current="page"]::after,
+html body.dashboard-sidebar-page nav a.active::before,
+html body.dashboard-sidebar-page nav a.active::after,
+html body.dashboard-sidebar-page nav a .current-page,
+html body.dashboard-sidebar-page nav a .current-page-label,
+html body.dashboard-sidebar-page nav a .active-label,
+html body.dashboard-sidebar-page nav a[aria-current="page"] .badge,
+html body.dashboard-sidebar-page nav a.active .badge {content:none!important;display:none!important;visibility:hidden!important}
+#publisherDashboardLink[hidden],#publisherProfileLink[hidden]{display:none!important}
+</style>
+<script>
+(async function(){
+ const token=sessionStorage.getItem('opconnectSessionToken');
+ const dashboardLink=document.getElementById('publisherDashboardLink');
+ const profileLink=document.getElementById('publisherProfileLink');
+ if(!token){if(dashboardLink)dashboardLink.hidden=true;if(profileLink)profileLink.hidden=true;return;}
+ try{
+  const response=await fetch('https://api.opnect.co.ke/api/users/me/roles',{headers:{Authorization:'Bearer '+token}});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error('Role verification failed');
+  const roles=(data.roles||[]).map(r=>String(r.role_name||r.name||r||'').trim().toLowerCase().replace(/[_-]+/g,' ').replace(/\\s+/g,' '));
+  const moderator=roles.includes('moderator');
+  const canPublish=!moderator&&(roles.includes('individual publisher')||roles.includes('organisation publisher'));
+  if(dashboardLink)dashboardLink.hidden=!(canPublish&&roles.includes('individual publisher'));
+  if(profileLink)profileLink.hidden=!canPublish;
+ }catch(error){if(dashboardLink)dashboardLink.hidden=true;if(profileLink)profileLink.hidden=true;console.warn('Publisher links remain hidden because roles could not be verified.',error);}
+})();
 </script>
 </body>
 </html>

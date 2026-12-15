@@ -13,6 +13,7 @@ router.get('/my', roleController.getUserRoles);
 router.use(requireRoles(SYSTEM_ROLES.SUPER_ADMIN));
 
 router.get('/', roleController.getRoles);
+router.get('/users/:userId', roleController.getUserRoles);
 router.get('/:roleId', roleController.getRole);
 
 router.post('/', roleController.createRole);

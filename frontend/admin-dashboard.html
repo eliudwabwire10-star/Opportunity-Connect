@@ -30,4 +30,81 @@ function value(v){if(v==null)return '—';if(typeof v==='number'||typeof v==='st
 async function load(){try{const r=await fetch(API+'/admin/dashboard',{headers:{Authorization:'Bearer '+token}}),d=await r.json();if(!r.ok||!d.success)throw Error(d.message||'Could not load platform overview.');const x=d.dashboard||{};document.getElementById('activityCount').textContent=count(x.recentActivity);document.getElementById('reportCount').textContent=count(x.reports);document.getElementById('flagCount').textContent=count(x.contentFlags);document.getElementById('organisationCount').textContent=count(x.pendingOrganisationVerifications);document.getElementById('publisherCount').textContent=count(x.pendingPublisherDocuments);document.getElementById('emailStats').textContent=value(x.emailStatistics);document.getElementById('status').textContent='Platform overview loaded successfully.'}catch(e){document.getElementById('status').className='message error';document.getElementById('status').textContent=e.message}}
 document.getElementById('logoutButton').onclick=async()=>{try{await fetch(API+'/auth/logout',{method:'POST',headers:{Authorization:'Bearer '+token}})}catch(_){}sessionStorage.removeItem('opconnectSessionToken');sessionStorage.removeItem('opconnectUser');location.href='admin-login.html'};
 if(token)load();
-</script></body></html>
+</script>
+<script>
+/* Super Admin single-workspace navigation: keep the sidebar in place and load
+   each admin module inside the main workspace without a top-level page reload. */
+(function(){
+  const params=new URLSearchParams(location.search);
+  if(params.get('embedded')==='1'){
+    const style=document.createElement('style');
+    style.textContent=`
+      html,body{min-height:100%;margin:0!important;background:#e8f2e6!important}
+      body{display:block!important}
+      body>header,body>.layout>aside,body>aside,body>nav,body>footer{display:none!important}
+      body>.layout{display:block!important;min-height:100vh!important}
+      body>.layout>main,body>main{display:block!important;width:100%!important;max-width:none!important;margin:0!important;padding:26px!important;min-height:100vh}
+    `;
+    document.head.appendChild(style);
+    return;
+  }
+  const main=document.querySelector('.layout>main');
+  const sidebar=document.querySelector('.layout>aside');
+  if(!main||!sidebar)return;
+  const links=Array.from(sidebar.querySelectorAll('a[href]'));
+  const originalTitle=document.title;
+  function markActive(url){
+    const target=new URL(url,location.href).pathname.split('/').pop();
+    links.forEach(a=>{
+      const active=new URL(a.href,location.href).pathname.split('/').pop()===target;
+      a.classList.toggle('active',active);
+      if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+    });
+  }
+  let frame;
+  function openModule(url,push=true){
+    const target=new URL(url,location.href);
+    if(target.origin!==location.origin)return;
+    if(target.pathname===location.pathname && !target.search){target.searchParams.set('embedded','1');}
+    else target.searchParams.set('embedded','1');
+    if(push)history.pushState({module:url},'',url);
+    main.innerHTML='<div class="workspace-loading" role="status">Loading workspace…</div>';
+    frame=document.createElement('iframe');
+    frame.title='Super Admin workspace content';
+    frame.src=target.href;
+    frame.style.cssText='display:block;width:100%;min-height:calc(100vh - 90px);height:calc(100vh - 90px);border:0;background:#e8f2e6;border-radius:10px;';
+    frame.addEventListener('load',()=>{
+      try{
+        const doc=frame.contentDocument;
+        if(!doc)return;
+        const resize=()=>{const h=Math.max(doc.documentElement.scrollHeight,doc.body?.scrollHeight||0);frame.style.height=Math.max(window.innerHeight-90,h)+'px';};
+        resize();
+        new MutationObserver(resize).observe(doc.body,{childList:true,subtree:true,attributes:true});
+        doc.addEventListener('click',e=>{
+          const a=e.target.closest('a[href]');
+          if(!a||a.target==='_blank'||a.hasAttribute('download'))return;
+          const u=new URL(a.href,doc.baseURI);
+          if(u.origin===location.origin && /admin-[^/]+\.html$/.test(u.pathname)){
+            e.preventDefault();openModule(u.href);
+          }
+        });
+      }catch(_){}
+    });
+    main.replaceChildren(frame);
+    markActive(url);
+  }
+  links.forEach(a=>a.addEventListener('click',e=>{
+    const u=new URL(a.href,location.href);
+    if(u.origin!==location.origin)return;
+    e.preventDefault();openModule(a.href);
+  }));
+  window.addEventListener('popstate',()=>{
+    const url=location.pathname.split('/').pop()+location.search;
+    openModule(url,false);
+  });
+  const initial=new URLSearchParams(location.search).get('module');
+  openModule(initial||'admin-dashboard.html',false);
+  document.title=originalTitle;
+})();
+</script>
+</body></html>

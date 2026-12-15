@@ -43,6 +43,5 @@ filtered.forEach(a=>{const el=document.createElement('article');el.className='it
 document.getElementById('searchInput').addEventListener('input',render);document.getElementById('statusFilter').addEventListener('change',render);
 document.getElementById('previous').onclick=()=>{offset=Math.max(0,offset-LIMIT);load()};document.getElementById('next').onclick=()=>{offset+=LIMIT;load()};load();
 </script>
-<script src="dashboard-workspace.js?v=20261215-2"></script>
 </body>
 </html>

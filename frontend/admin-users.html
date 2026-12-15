@@ -653,6 +653,13 @@ footer {
             Select a user to view their details.
         </div>
 
+        <section class="panel" style="margin-top:20px;padding:16px;box-shadow:none;border:1px solid var(--border)">
+            <h3 style="margin:0 0 8px;color:var(--navy)">User roles</h3>
+            <p class="subtitle" style="margin-bottom:12px">Assign or remove the Moderator role. Other roles are left unchanged.</p>
+            <div id="userRolesList" class="loading" style="padding:12px">Loading roles...</div>
+            <div id="moderatorRoleActions" class="modal-actions" style="margin-top:12px"></div>
+        </section>
+
         <div class="field">
             <label for="newStatus">Change account status</label>
 
@@ -701,6 +708,8 @@ let currentPage = 1;
 let currentUsers = [];
 let selectedUser = null;
 let isLoading = false;
+let moderatorRoleId = null;
+let userRolesRequestId = 0;
 
 
 /* ==========================================
@@ -1116,6 +1125,90 @@ function openUserModal(userId) {
         String(user.account_status || 'pending').toLowerCase();
 
     userModal.classList.add('open');
+    loadSelectedUserRoles();
+}
+
+
+/* ==========================================
+   USER ROLE MANAGEMENT (SUPER ADMIN)
+========================================== */
+
+async function loadSelectedUserRoles() {
+    if (!selectedUser) return;
+    const requestId = ++userRolesRequestId;
+    const userId = selectedUser.user_id;
+    const list = document.getElementById('userRolesList');
+    const actions = document.getElementById('moderatorRoleActions');
+    list.textContent = 'Loading roles...';
+    actions.innerHTML = '';
+
+    try {
+        const [rolesData, userRolesData] = await Promise.all([
+            apiRequest('/roles'),
+            apiRequest('/roles/users/' + encodeURIComponent(userId))
+        ]);
+        if (requestId !== userRolesRequestId || !selectedUser ||
+            String(selectedUser.user_id) !== String(userId)) return;
+
+        const allRoles = Array.isArray(rolesData.roles) ? rolesData.roles : [];
+        const userRoles = Array.isArray(userRolesData.roles) ? userRolesData.roles : [];
+        const moderator = allRoles.find(role =>
+            String(role.role_name || '').trim().toLowerCase().replace(/[_-]+/g, ' ') === 'moderator'
+        );
+
+        moderatorRoleId = moderator ? moderator.role_id : null;
+        list.innerHTML = userRoles.length
+            ? userRoles.map(role => '<div class="detail-row"><strong>' +
+                escapeHTML(role.role_name) + '</strong><span>' +
+                (role.assigned_at ? escapeHTML(formatDate(role.assigned_at)) : 'Assigned') +
+                '</span></div>').join('')
+            : '<p class="subtitle">No roles are currently assigned to this account.</p>';
+
+        if (!moderator) {
+            actions.innerHTML = '<span class="subtitle">The Moderator system role is not configured in the database.</span>';
+            return;
+        }
+
+        const hasModerator = userRoles.some(role =>
+            String(role.role_id) === String(moderator.role_id)
+        );
+        actions.innerHTML = hasModerator
+            ? '<button type="button" class="danger-button" id="removeModeratorButton">Remove Moderator</button>'
+            : '<button type="button" class="primary-button" id="assignModeratorButton">Assign Moderator</button>';
+
+        const assignButton = document.getElementById('assignModeratorButton');
+        const removeButton = document.getElementById('removeModeratorButton');
+        if (assignButton) assignButton.addEventListener('click', () => changeModeratorRole('assign'));
+        if (removeButton) removeButton.addEventListener('click', () => changeModeratorRole('remove'));
+    } catch (error) {
+        if (requestId !== userRolesRequestId) return;
+        list.textContent = error.message || 'Could not load this user’s roles.';
+    }
+}
+
+async function changeModeratorRole(action) {
+    if (!selectedUser || !moderatorRoleId) return;
+    const userId = selectedUser.user_id;
+    const assigning = action === 'assign';
+    const prompt = assigning
+        ? 'Assign the Moderator role to this user? They will be able to access the Moderator Dashboard.'
+        : 'Remove the Moderator role from this user?';
+    if (!window.confirm(prompt)) return;
+
+    const buttons = document.querySelectorAll('#moderatorRoleActions button');
+    buttons.forEach(button => { button.disabled = true; });
+    try {
+        const method = assigning ? 'POST' : 'DELETE';
+        await apiRequest('/roles/users/' + encodeURIComponent(userId) + '/' +
+            encodeURIComponent(moderatorRoleId), { method });
+        showMessage(assigning
+            ? 'Moderator role assigned successfully.'
+            : 'Moderator role removed successfully.', 'success');
+        await loadSelectedUserRoles();
+    } catch (error) {
+        showMessage(error.message, 'error');
+        await loadSelectedUserRoles();
+    }
 }
 
 

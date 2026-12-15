@@ -112,6 +112,13 @@ function setSelected(id,values){const selected=new Set((values||[]).map(Number))
 async function load(){
  if(!token){location.href='login.html';return}
  try{
+  const roleData=await request('/users/me/roles');
+  const roles=(roleData.roles||[]).map(r=>String(r.role_name||r.name||r||'').trim().toLowerCase().replace(/[_-]+/g,' ').replace(/\\s+/g,' '));
+  if(!roles.includes('individual publisher')&&!roles.includes('organisation publisher')){
+   document.getElementById('profileStatus').textContent='This page is available only to registered publishers. Returning to your dashboard…';
+   setTimeout(()=>location.replace('dashboard.html'),1800);
+   return;
+  }
   const data=await request('/publishers/my/profile');
   currentProfile=data.profile;
   if(!currentProfile){

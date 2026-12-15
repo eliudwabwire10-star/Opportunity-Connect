@@ -13,6 +13,7 @@ router.get('/dashboard', adminController.getDashboardOverview);
 router.get('/users', adminController.getUsers);
 
 router.patch('/users/:userId/status', adminController.updateUserAccountStatus);
+router.delete('/users/:userId', adminController.deleteUser);
 
 router.get('/activity', adminController.getPlatformActivity);
 router.get('/reports', adminController.getReports);

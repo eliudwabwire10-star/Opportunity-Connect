@@ -41,7 +41,7 @@ if(token)load();
     style.textContent=`
       html,body{min-height:100%;margin:0!important;background:#e8f2e6!important}
       body{display:block!important}
-      body>header,body>.layout>aside,body>aside,body>nav,body>footer{display:none!important}
+      body header,body aside,body nav,body footer,.sidebar,.admin-sidebar{display:none!important}
       body>.layout{display:block!important;min-height:100vh!important}
       body>.layout>main,body>main{display:block!important;width:100%!important;max-width:none!important;margin:0!important;padding:26px!important;min-height:100vh}
     `;
@@ -70,7 +70,7 @@ if(token)load();
     if(push)history.pushState({module:url},'',location.pathname+'?module='+encodeURIComponent(url));
     main.innerHTML='<div class="workspace-loading" role="status">Loading workspace…</div>';
     frame=document.createElement('iframe');
-    frame.title='Super Admin workspace content';
+    frame.title=target.pathname.split('/').pop().replace(/\\.html$/i,'').replace(/[-_]/g,' ').replace(/\\b\\w/g,letter=>letter.toUpperCase())+' | Opnect Super Admin';
     frame.src=target.href;
     frame.style.cssText='display:block;width:100%;min-height:calc(100vh - 90px);height:calc(100vh - 90px);border:0;background:#e8f2e6;border-radius:10px;';
     frame.addEventListener('load',()=>{

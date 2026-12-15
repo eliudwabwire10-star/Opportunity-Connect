@@ -335,3 +335,57 @@ body.dashboard-sidebar-page > section.hero {
     font-size: 12px !important;
   }
 }
+
+
+/* Clear current-page indicator for every Opnect dashboard sidebar. */
+body.dashboard-sidebar-page > header nav a.active,
+body.dashboard-sidebar-page > header nav a[aria-current="page"],
+.layout > aside a.active,
+.layout > aside a[aria-current="page"],
+.layout aside a.active,
+.layout aside a[aria-current="page"],
+aside.sidebar a.active,
+aside.sidebar a[aria-current="page"],
+.sidebar a.active,
+.sidebar a[aria-current="page"] {
+  position: relative !important;
+  background: #315f7d !important;
+  color: #ffffff !important;
+  font-weight: 800 !important;
+  box-shadow: inset 4px 0 0 #e7ad42, 0 2px 8px rgba(0,0,0,.12) !important;
+  padding-left: 16px !important;
+}
+body.dashboard-sidebar-page > header nav a.active::after,
+body.dashboard-sidebar-page > header nav a[aria-current="page"]::after,
+.layout > aside a.active::after,
+.layout > aside a[aria-current="page"]::after,
+.layout aside a.active::after,
+.layout aside a[aria-current="page"]::after,
+aside.sidebar a.active::after,
+aside.sidebar a[aria-current="page"]::after,
+.sidebar a.active::after,
+.sidebar a[aria-current="page"]::after {
+  content: "CURRENT PAGE";
+  display: block;
+  margin-top: 4px;
+  color: #f5d58a;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .8px;
+}
+body.dashboard-sidebar-page > header nav a:hover:not(.active):not([aria-current="page"]),
+.layout > aside a:hover:not(.active):not([aria-current="page"]),
+.layout aside a:hover:not(.active):not([aria-current="page"]),
+aside.sidebar a:hover:not(.active):not([aria-current="page"]),
+.sidebar a:hover:not(.active):not([aria-current="page"]) {
+  background: rgba(255,255,255,.13) !important;
+  color: #ffffff !important;
+}
+body.dashboard-sidebar-page > header nav a:focus-visible,
+.layout > aside a:focus-visible,
+.layout aside a:focus-visible,
+aside.sidebar a:focus-visible,
+.sidebar a:focus-visible {
+  outline: 3px solid #e7ad42 !important;
+  outline-offset: 2px;
+}

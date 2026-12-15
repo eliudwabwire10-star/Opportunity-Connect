@@ -3,6 +3,8 @@ const express = require('express');
 const router = express.Router();
 
 const authenticateUser = require('../middleware/auth');
+const { requireRoles, SYSTEM_ROLES } = require('../middleware/permissions');
+const requirePublisher = requireRoles(SYSTEM_ROLES.INDIVIDUAL_PUBLISHER, SYSTEM_ROLES.ORGANISATION_PUBLISHER);
 const opportunityController = require('../controllers/opportunityController');
 
 // Public opportunity discovery
@@ -13,11 +15,11 @@ router.get('/:opportunityId/similar', opportunityController.getSimilarOpportunit
 router.get('/:opportunityId', opportunityController.getOpportunity);
 
 // Authenticated opportunity management
-router.post('/', authenticateUser, opportunityController.createOpportunity);
-router.get('/my/list', authenticateUser, opportunityController.listMyOpportunities);
-router.patch('/:opportunityId', authenticateUser, opportunityController.updateOpportunity);
-router.patch('/:opportunityId/publication-status', authenticateUser, opportunityController.changePublicationStatus);
-router.delete('/:opportunityId', authenticateUser, opportunityController.deleteOpportunity);
+router.post('/', authenticateUser, requirePublisher, opportunityController.createOpportunity);
+router.get('/my/list', authenticateUser, requirePublisher, opportunityController.listMyOpportunities);
+router.patch('/:opportunityId', authenticateUser, requirePublisher, opportunityController.updateOpportunity);
+router.patch('/:opportunityId/publication-status', authenticateUser, requirePublisher, opportunityController.changePublicationStatus);
+router.delete('/:opportunityId', authenticateUser, requirePublisher, opportunityController.deleteOpportunity);
 
 // Opportunity interactions
 router.post('/:opportunityId/like', authenticateUser, opportunityController.likeOpportunity);

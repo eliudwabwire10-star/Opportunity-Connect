@@ -22,8 +22,8 @@
 <a href="profile.html">My Profile</a>
 <a href="notifications.html">Notifications</a>
 <a href="notification-settings.html">Notification Settings</a>
-<a href="individual-publisher-dashboard.html">Publisher Dashboard</a>
-<a href="publisher-dashboard.html">Publisher Profile</a>
+<a id="publisherDashboardLink" href="individual-publisher-dashboard.html" hidden>Publisher Dashboard</a>
+<a id="publisherProfileLink" href="publisher-dashboard.html" hidden>Publisher Profile</a>
 <a href="#" id="logoutLink">Log out</a>
 </nav>
 </header>
@@ -60,10 +60,26 @@ const storedUser=JSON.parse(sessionStorage.getItem('opconnectUser')||'null');
 const headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'};
 document.getElementById('year').textContent=new Date().getFullYear();
 function requireLogin(){if(!token){location.href='login.html?redirect=dashboard.html';return false}return true}
+async function showPublisherLinksForAssignedRoles(){
+ try{
+  const response=await fetch(API_BASE+'/users/me/roles',{headers});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.message||'Could not verify account roles.');
+  const roles=(data.roles||[]).map(r=>String(r.role_name||r.name||r||'').trim().toLowerCase().replace(/[_-]+/g,' ').replace(/\\s+/g,' '));
+  const canPublish=roles.includes('individual publisher')||roles.includes('organisation publisher');
+  document.getElementById('publisherDashboardLink').hidden=!roles.includes('individual publisher');
+  document.getElementById('publisherProfileLink').hidden=!canPublish;
+ }catch(error){
+  document.getElementById('publisherDashboardLink').hidden=true;
+  document.getElementById('publisherProfileLink').hidden=true;
+  console.warn('Publisher navigation was hidden because account roles could not be verified.',error);
+ }
+}
 function niceDate(value){if(!value)return 'Date not available';const d=new Date(value);return isNaN(d)?'Date not available':d.toLocaleDateString()}
 function statusLabel(value){return String(value||'pending').replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase())}
 async function loadDashboard(){
 if(!requireLogin())return;
+await showPublisherLinksForAssignedRoles();
 try{
 const [userRes,appsRes,savedRes]=await Promise.all([
 fetch(API_BASE+'/users/me',{headers}),

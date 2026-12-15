@@ -431,3 +431,17 @@ html body nav a[aria-current="page"] .active-label,
 html body nav a.active .active-label {
   display: none !important;
 }
+
+
+/* Moderator and all dashboard sidebars: retain active highlight, hide legacy page labels. */
+html body.dashboard-sidebar-page nav a[aria-current="page"]::before,
+html body.dashboard-sidebar-page nav a[aria-current="page"]::after,
+html body.dashboard-sidebar-page nav a.active::before,
+html body.dashboard-sidebar-page nav a.active::after,
+html body.dashboard-sidebar-page nav a .current-page,
+html body.dashboard-sidebar-page nav a .current-page-label,
+html body.dashboard-sidebar-page nav a .active-label {
+  content: none !important;
+  display: none !important;
+  visibility: hidden !important;
+}

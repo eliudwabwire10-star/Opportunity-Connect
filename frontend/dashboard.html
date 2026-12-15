@@ -90,6 +90,5 @@ function escapeHTML(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':
 document.getElementById('logoutLink').addEventListener('click',async e=>{e.preventDefault();if(token){try{await fetch(API_BASE+'/auth/logout',{method:'POST',headers})}catch(e){}}sessionStorage.removeItem('opconnectSessionToken');sessionStorage.removeItem('opconnectUser');location.href='login.html'});
 loadDashboard();
 </script>
-<script src="dashboard-workspace.js?v=20261215-2"></script>
 </body>
 </html>

@@ -365,7 +365,7 @@ aside.sidebar a.active::after,
 aside.sidebar a[aria-current="page"]::after,
 .sidebar a.active::after,
 .sidebar a[aria-current="page"]::after {
-  content: "CURRENT PAGE";
+  content: "";
   display: block;
   margin-top: 4px;
   color: #f5d58a;

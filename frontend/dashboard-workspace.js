@@ -58,7 +58,7 @@
     main.replaceChildren(loading);
 
     const frame = document.createElement('iframe');
-    frame.title = target.pathname.split('/').pop().replace(/\\.html$/i, '').replace(/[-_]/g, ' ').replace(/\\b\\w/g, letter => letter.toUpperCase()) + ' | Opnect';
+    frame.title = target.pathname.split('/').pop().replace(/\.html$/i, '').replace(/[-_]/g, ' ').replace(/\b\w/g, letter => letter.toUpperCase()) + ' | Opnect';
     frame.loading = 'eager';
     frame.style.cssText = 'display:block;width:100%;height:calc(100vh - 24px);min-height:620px;border:0;background:#e8f2e6;overflow:hidden';
     frame.src = target.href;

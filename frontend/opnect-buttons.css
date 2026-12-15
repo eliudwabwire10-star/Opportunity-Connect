@@ -403,3 +403,31 @@ button[aria-current="page"]::after {
   content: none !important;
   display: none !important;
 }
+
+
+/* Final override: active navigation items retain their highlight only.
+   Suppress any legacy CURRENT PAGE badge, whether generated before or after the link. */
+html body nav a[aria-current="page"]::before,
+html body nav a[aria-current="page"]::after,
+html body nav a.active::before,
+html body nav a.active::after,
+html body aside a[aria-current="page"]::before,
+html body aside a[aria-current="page"]::after,
+html body aside a.active::before,
+html body aside a.active::after,
+html body a[aria-current="page"]::before,
+html body a[aria-current="page"]::after,
+html body a.active::before,
+html body a.active::after {
+  content: none !important;
+  display: none !important;
+  visibility: hidden !important;
+}
+html body nav a[aria-current="page"] .current-page,
+html body nav a.active .current-page,
+html body nav a[aria-current="page"] .current-page-label,
+html body nav a.active .current-page-label,
+html body nav a[aria-current="page"] .active-label,
+html body nav a.active .active-label {
+  display: none !important;
+}
